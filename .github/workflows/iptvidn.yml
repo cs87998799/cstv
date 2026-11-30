@@ -2,6 +2,11 @@ name: IPTVIDN Public Playlist Detector
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "iptvidn.py"
+      - ".github/workflows/iptvidn.yml"
   schedule:
     - cron: "20 2 * * *"
 
