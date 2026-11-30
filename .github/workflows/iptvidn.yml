@@ -1,54 +1,60 @@
-name: IPTVIDN Playlist Update (manual - script missing)
+name: IPTVIDN Public Playlist Detector
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "20 2 * * *"
 
 permissions:
   contents: write
 
+concurrency:
+  group: iptvidn-playlist
+  cancel-in-progress: false
+
 jobs:
-  update:
+  detect:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Check detector script
-        run: |
-          if [ ! -f iptvidn.py ]; then
-            echo "::error::iptvidn.py is missing from the repository. Restore/add the detector script before running this workflow."
-            exit 1
-          fi
-
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
-          python-version: "3.11"
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Install dependencies
-        run: python -m pip install requests
+        run: python -m pip install --upgrade requests beautifulsoup4
 
-      - name: Run script
+      - name: Detect public playlist URLs
         run: python iptvidn.py
-        timeout-minutes: 15
 
-      - name: Upload debug files
+      - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: iptvidn-debug
+          name: iptvidn-diagnostics
           path: |
-            debug_page.html
-            debug_report.txt
+            iptvidn-debug.json
+            iptvidn.json
+            iptvidn.m3u
           if-no-files-found: ignore
+          retention-days: 14
 
-      - name: Commit changes
+      - name: Commit updated playlists
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add iptvidn.json iptvidn.m3u
-          if ! git diff --cached --quiet; then
-            git commit -m "Update IPTVIDN playlist"
-            git push
-          else
+          if git diff --cached --quiet; then
             echo "No playlist changes."
+            exit 0
           fi
+          git commit -m "Update IPTVIDN public playlists"
+          git pull --rebase origin main
+          git push origin HEAD:main
