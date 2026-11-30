@@ -5,6 +5,7 @@ This scanner does not sign in, bypass DRM, or defeat access controls. It only
 records playlist URLs exposed by public HTML/JavaScript and checks whether
 they respond as public playlist resources.
 """
+import html
 import json
 import re
 import sys
@@ -96,7 +97,8 @@ def main():
             try:
                 js = session.get(script_url, timeout=TIMEOUT)
                 if js.ok:
-                    for match in url_re.findall(js.text):
+                    js_text = html.unescape(js.text).replace("\\\\/", "/").replace("\\\\u0026", "&")
+                    for match in url_re.findall(js_text):
                         raw = match.strip("\"'")
                         candidate = clean(raw, script_url)
                         if candidate and playlist_re.search(candidate):
