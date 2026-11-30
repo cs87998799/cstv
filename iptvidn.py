@@ -25,7 +25,7 @@ UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.3
 
 session = requests.Session()
 session.headers.update({"User-Agent": UA, "Accept": "text/html,application/json,*/*"})
-url_re = re.compile(r"""(?:https?:)?//[^\s"'<>\\]+|["']([^"']+\.(?:m3u8?|mpd)(?:\?[^"']*)?)["']""", re.I)
+url_re = re.compile(r"""https?://[^\s"'<>\\]+|(?<!:)//[a-zA-Z0-9.-]+/[^\s"'<>\\]+|["'][^"']+\.(?:m3u8?|mpd)(?:\?[^"']*)?["']""", re.I)
 playlist_re = re.compile(r"\.(?:m3u8?|m3u)(?:$|[?#])", re.I)
 
 
@@ -73,14 +73,14 @@ def main():
             continue
 
         for match in url_re.findall(body):
-            raw = match if isinstance(match, str) else match[0]
+            raw = match.strip("\"'")
             candidate = clean(raw, page_url)
             if candidate and playlist_re.search(candidate):
                 candidates.setdefault(candidate, page_label)
 
         soup = BeautifulSoup(body, "html.parser")
-        for tag in soup.find_all(["a", "iframe", "source"], href=True):
-            href = clean(tag.get("href"), page_url)
+        for tag in soup.find_all(["a", "iframe", "source"]):
+            href = clean(tag.get("href") or tag.get("src"), page_url)
             if not href:
                 continue
             text = label_from_text(tag.get_text(" ", strip=True), page_label)
@@ -97,7 +97,7 @@ def main():
                 js = session.get(script_url, timeout=TIMEOUT)
                 if js.ok:
                     for match in url_re.findall(js.text):
-                        raw = match if isinstance(match, str) else match[0]
+                        raw = match.strip("\"'")
                         candidate = clean(raw, script_url)
                         if candidate and playlist_re.search(candidate):
                             candidates.setdefault(candidate, page_label)
