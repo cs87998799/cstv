@@ -1,79 +1,132 @@
-name: Toffee M3U to channels.json
+name: Refresh Toffee playlist data
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # token expire hoy ~1 ghonta, tai 30 min por por update
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: toffee-json
-  cancel-in-progress: true
+  group: toffee-playlist-refresh
+  cancel-in-progress: false
 
 jobs:
-  convert:
+  refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Download playlist
+      - name: Download latest public playlist
         run: |
-          curl -fsSL --retry 3 \
+          curl --fail --location --silent --show-error \
+            --retry 3 --retry-all-errors --max-time 60 \
             "https://raw.githubusercontent.com/srhady/toffee-bd/main/toffee_playlist.m3u" \
-            -o toffee_playlist.m3u
+            --output toffee_playlist.m3u
+          head -n 1 toffee_playlist.m3u | grep -q '^#EXTM3U$'
 
-      - name: Convert to channels.json
+      - name: Convert and validate Toffee playlist
         run: |
-          python3 - <<'EOF'
-          import json, re
+          python3 - <<'PY'
+          import json
+          import re
+          import sys
           from datetime import datetime, timezone
+          from urllib.parse import urlparse, parse_qs
 
+          source = "toffee_playlist.m3u"
           channels = []
-          meta = None
+          current = None
+          attr_re = re.compile(r'([\\w-]+)="([^"]*)"')
 
-          with open("toffee_playlist.m3u", encoding="utf-8") as f:
+          with open(source, encoding="utf-8-sig") as f:
               for raw in f:
                   line = raw.strip()
                   if not line:
                       continue
                   if line.startswith("#EXTINF"):
-                      attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', line))
-                      name = line.rsplit(",", 1)[-1].strip()
-                      meta = {
-                          "id": attrs.get("tvg-id", ""),
-                          "name": name,
+                      head, _, name = line.partition(",")
+                      attrs = dict(attr_re.findall(head))
+                      current = {
+                          "category_name": attrs.get("group-title", "Toffee"),
+                          "name": name.strip() or attrs.get("tvg-name", "Unknown"),
                           "logo": attrs.get("tvg-logo", ""),
-                          "group": attrs.get("group-title", ""),
+                          "link": "",
+                          "headers": {},
                       }
-                  elif not line.startswith("#") and meta:
-                      meta["url"] = line
-                      channels.append(meta)
-                      meta = None
+                  elif line.startswith("#"):
+                      continue
+                  elif current is not None:
+                      current["link"] = line
+                      host = urlparse(line).netloc
+                      current["headers"] = {
+                          "Host": host,
+                          "user-agent": "okhttp/5.1.0",
+                          "accept-encoding": "gzip",
+                      }
+                      channels.append(current)
+                      current = None
 
-          out = {
-              "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "total": len(channels),
-              "channels": channels,
+          now = int(datetime.now(timezone.utc).timestamp())
+          fresh = []
+          expired = 0
+          for channel in channels:
+              expires = parse_qs(urlparse(channel["link"]).query).get("Expires", [])
+              if expires:
+                  try:
+                      if int(expires[0]) <= now + 60:
+                          expired += 1
+                          continue
+                  except ValueError:
+                      pass
+              fresh.append(channel)
+
+          if len(channels) < 10:
+              raise SystemExit(f"Playlist unexpectedly small: {len(channels)} channel(s); refusing to replace current data.")
+          if not fresh:
+              raise SystemExit(f"All {len(channels)} stream URLs have expired; refusing to publish stale links.")
+
+          stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+          output = {
+              "status": "success",
+              "name": "Toffee Live Channels",
+              "owner": "Public playlist source",
+              "channels_amount": len(fresh),
+              "Last_update": stamp,
+              "response": fresh,
           }
+          with open("toffee_data.json", "w", encoding="utf-8") as f:
+              json.dump(output, f, ensure_ascii=False, indent=2)
 
-          with open("channels.json", "w", encoding="utf-8") as f:
-              json.dump(out, f, ensure_ascii=False, indent=2)
+          normalized = {
+              "updated_at": stamp,
+              "total": len(fresh),
+              "channels": [
+                  {"name": c["name"], "group": c["category_name"],
+                   "logo": c["logo"], "url": c["link"], "headers": c["headers"]}
+                  for c in fresh
+              ],
+          }
+          with open("toffee_playlist.json", "w", encoding="utf-8") as f:
+              json.dump(normalized, f, ensure_ascii=False, indent=2)
 
-          print(f"Saved {len(channels)} channels")
-          EOF
+          print(f"Parsed {len(channels)} channels; retained {len(fresh)} fresh URLs; skipped {expired} expired URLs.")
+          PY
 
-      - name: Commit & push
+      - name: Commit Toffee-only data
         run: |
-          rm -f toffee_playlist.m3u
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add channels.json
-          if git diff --staged --quiet; then
-            echo "No changes"
-          else
-            git commit -m "Update channels.json"
-            git push
+          git add toffee_playlist.m3u toffee_data.json toffee_playlist.json
+          if git diff --cached --quiet; then
+            echo "No Toffee changes."
+            exit 0
           fi
+          git commit -m "Refresh Toffee playlist data"
+          git pull --rebase origin main
+          git push origin HEAD:main
