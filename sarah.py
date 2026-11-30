@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timezone
 from urllib.parse import urlparse
 import urllib.request
 import urllib.error
@@ -73,14 +74,14 @@ def parse_m3u(text: str) -> list[dict]:
 def write_m3u(channels: list[dict]) -> None:
     lines = ["#EXTM3U"]
     for c in channels:
-        safe = lambda value: str(value or "").replace('"', "'").replace("\\r", " ").replace("\\n", " ")
+        safe = lambda value: str(value or "").replace('"', "'").replace("\r", " ").replace("\n", " ")
         lines.append(
             f'#EXTINF:-1 tvg-id="{safe(c["id"])}" tvg-logo="{safe(c["logo"])}" '
             f'group-title="{safe(c["group"])}",{safe(c["name"])}'
         )
         lines.append(c["url"])
     with open(M3U_FILE, "w", encoding="utf-8") as f:
-        f.write("\\n".join(lines) + "\\n")
+        f.write("\n".join(lines) + "\n")
 
 
 def main() -> int:
@@ -104,7 +105,7 @@ def main() -> int:
     write_m3u(channels)
     with open(JSON_FILE, "w", encoding="utf-8") as f:
         json.dump(
-            {"source": safe_source(url), "updated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="seconds"),
+            {"source": safe_source(url), "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
              "total": len(channels), "channels": channels},
             f, ensure_ascii=False, indent=2,
         )
