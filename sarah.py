@@ -13,7 +13,7 @@ SITE = os.environ.get("SARAH_SITE", "https://kbhub.online/").strip()
 M3U_FILE = "sarah.m3u"
 JSON_FILE = "sarah.json"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SarahTV-playlist-updater/2.0)"}
-ATTR_RE = re.compile(r'([\\w-]+)="([^"]*)"')
+ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
 
 
 def fetch(url: str) -> str:
@@ -39,7 +39,7 @@ def find_m3u_url() -> str:
     if not SITE:
         raise ValueError("Set M3U_URL or SARAH_SITE.")
     html = fetch(SITE)
-    match = re.search(r"https?://[^\\s\"'<>]+?\\.m3u8?(?:\\?[^\\s\"'<>]*)?", html, re.I)
+    match = re.search(r"https?://[^\s\"'<>]+?\.m3u8?(?:\?[^\s\"'<>]*)?", html, re.I)
     if match:
         return match.group(0).rstrip("),;")
     raise ValueError(f"No M3U/M3U8 link was exposed by {safe_source(SITE)}. Supply a working M3U_URL in the workflow input.")
