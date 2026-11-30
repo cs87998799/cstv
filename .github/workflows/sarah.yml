@@ -1,11 +1,16 @@
-name: Update Sarah M3U Playlist (manual source check)
+name: Update Sarah TV playlist (manual source)
 
 on:
   workflow_dispatch:
     inputs:
       m3u_url:
-        description: "Optional working M3U/M3U8 URL (overrides the M3U_URL secret)"
+        description: "Working authorized M3U/M3U8 URL (overrides repository secret M3U_URL)"
         required: false
+        type: string
+      source_site:
+        description: "Optional public website to scan for an exposed M3U link"
+        required: false
+        default: "https://kbhub.online/"
         type: string
 
 permissions:
@@ -21,26 +26,41 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - name: Download playlist
+      - name: Generate Sarah TV playlist
         env:
           M3U_URL: ${{ inputs.m3u_url || secrets.M3U_URL }}
+          SARAH_SITE: ${{ inputs.source_site }}
         run: python sarah.py
 
-      - name: Commit changes
+      - name: Upload generated playlist
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sarah-tv-playlist
+          path: |
+            sarah.m3u
+            sarah.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Commit updated playlist
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sarah.m3u sarah.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update Sarah playlist"
-            git push
-          else
+          if git diff --cached --quiet; then
             echo "No playlist changes."
+            exit 0
           fi
+          git commit -m "Update Sarah TV playlist"
+          git pull --rebase origin main
+          git push origin HEAD:main
