@@ -145,7 +145,6 @@ def main():
             try:
                 response = context.request.get(
                     url, headers=headers, timeout=15000,
-                    headers_array=None,
                 )
                 row["http_status"] = response.status
                 row["content_type"] = response.headers.get("content-type", "")
