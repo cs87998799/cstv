@@ -45,8 +45,8 @@ def normalize(raw, base):
         return ""
 
 
-def add(url, source, headers=None):
-    url = normalize(url, SOURCE)
+def add(url, source, headers=None, base=SOURCE):
+    url = normalize(url, base)
     if not url or not PLAYLIST_RE.search(url):
         return
     item = found.setdefault(url, {"name": state["label"], "source": source, "headers": {}})
@@ -61,7 +61,7 @@ def scan_text(text, base, source):
         return
     text = html.unescape(text).replace("\\/", "/").replace("\\u0026", "&")
     for match in URL_RE.finditer(text):
-        add(match.group(0), source)
+        add(match.group(0), source, base=base)
 
 
 def main():
