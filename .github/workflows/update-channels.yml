@@ -2,18 +2,19 @@ name: Update channels.json
 
 on:
   schedule:
-    - cron: "0 */6 * * *"   # every 6 hours
-  workflow_dispatch:         # manual run button
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
   push:
     paths:
-      - "scripts/build_channels.py"
+      - "build_channels.py"
+      - ".github/workflows/update-channels.yml"
 
 permissions:
   contents: write
 
 concurrency:
   group: update-channels
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -26,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Build channels.json
-        run: python scripts/build_channels.py
+        run: python build_channels.py
 
       - name: Commit if changed
         run: |
@@ -39,4 +40,3 @@ jobs:
             git commit -m "chore: update channels.json [skip ci]"
             git push
           fi
-          # Vercel redeploys automatically on push
