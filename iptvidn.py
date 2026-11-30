@@ -1,38 +1,35 @@
 #!/usr/bin/env python3
-"""Discover publicly exposed M3U/HLS URLs from Teleghor pages.
+"""Detect public M3U/HLS playlists exposed by Teleghor's website.
 
-This scanner does not sign in, bypass DRM, or defeat access controls. It only
-records playlist URLs exposed by public HTML/JavaScript and checks whether
-they respond as public playlist resources.
+No login, DRM, paywall, or access-control bypass is attempted.
 """
 import html
 import json
 import re
 import sys
-import time
 from collections import deque
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlparse
 
-import requests
-from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
 SOURCE = "https://teleghor.online/"
 OUT_JSON = "iptvidn.json"
 OUT_M3U = "iptvidn.m3u"
-MAX_PAGES = 80
-TIMEOUT = 20
+MAX_PAGES = 60
+WAIT_MS = 2500
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
+URL_RE = re.compile(r"""https?://[^\s"'<>\\]+|(?<!:)//[a-zA-Z0-9.-]+/[^\s"'<>\\]+|["'][^"']+\.(?:m3u8?|m3u)(?:\?[^"']*)?["']""", re.I)
+PLAYLIST_RE = re.compile(r"\.(?:m3u8?|m3u)(?:$|[?#])", re.I)
 
-session = requests.Session()
-session.headers.update({"User-Agent": UA, "Accept": "text/html,application/json,*/*"})
-url_re = re.compile(r"""https?://[^\s"'<>\\]+|(?<!:)//[a-zA-Z0-9.-]+/[^\s"'<>\\]+|["'][^"']+\.(?:m3u8?|mpd)(?:\?[^"']*)?["']""", re.I)
-playlist_re = re.compile(r"\.(?:m3u8?|m3u)(?:$|[?#])", re.I)
+found = {}
+errors = []
+state = {"label": "Teleghor"}
 
 
-def clean(raw, base):
-    raw = str(raw).replace("\\/", "/").replace("\\u0026", "&").strip().strip("\"'<>")
-    raw = raw.rstrip("),];}")
+def normalize(raw, base):
+    raw = html.unescape(str(raw)).replace("\\/", "/").replace("\\u0026", "&")
+    raw = raw.strip().strip("\"'<>").rstrip("),];}")
     if not raw:
         return ""
     if raw.startswith("//"):
@@ -40,98 +37,132 @@ def clean(raw, base):
     elif not raw.startswith(("http://", "https://")):
         raw = urljoin(base, raw)
     try:
-        p = urlsplit(raw)
-        if p.scheme not in ("http", "https") or not p.hostname:
+        parsed = urlparse(raw)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
             return ""
         return raw
     except ValueError:
         return ""
 
 
-def label_from_text(text, fallback):
-    text = re.sub(r"\s+", " ", text or "").strip()
-    return (text[:90] or fallback)
+def add(url, source, headers=None):
+    url = normalize(url, SOURCE)
+    if not url or not PLAYLIST_RE.search(url):
+        return
+    item = found.setdefault(url, {"name": state["label"], "source": source, "headers": {}})
+    if headers:
+        for key in ("referer", "origin", "user-agent"):
+            if headers.get(key):
+                item["headers"][key] = headers[key]
+
+
+def scan_text(text, base, source):
+    if not text:
+        return
+    text = html.unescape(text).replace("\\/", "/").replace("\\u0026", "&")
+    for match in URL_RE.finditer(text):
+        add(match.group(0), source)
 
 
 def main():
-    root_host = urlsplit(SOURCE).hostname
+    host = urlparse(SOURCE).hostname
     queue = deque([(SOURCE, "Teleghor")])
     visited = set()
-    candidates = {}  # url -> name
-    errors = []
 
-    while queue and len(visited) < MAX_PAGES:
-        page_url, page_label = queue.popleft()
-        if page_url in visited:
-            continue
-        visited.add(page_url)
-        try:
-            response = session.get(page_url, timeout=TIMEOUT)
-            response.raise_for_status()
-            body = html.unescape(response.text).replace("\\/", "/").replace("\\u0026", "&")
-        except requests.RequestException as exc:
-            errors.append(f"{page_url}: {str(exc)[:180]}")
-            continue
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            user_agent=UA,
+            viewport={"width": 1366, "height": 900},
+            ignore_https_errors=False,
+        )
+        page = context.new_page()
 
-        for match in url_re.findall(body):
-            raw = match.strip("\"'")
-            candidate = clean(raw, page_url)
-            if candidate and playlist_re.search(candidate):
-                candidates.setdefault(candidate, page_label)
+        def on_request(request):
+            if PLAYLIST_RE.search(request.url):
+                add(request.url, "network-request", request.headers)
 
-        soup = BeautifulSoup(body, "html.parser")
-        for tag in soup.find_all(["a", "iframe", "source"]):
-            href = clean(tag.get("href") or tag.get("src"), page_url)
-            if not href:
-                continue
-            text = label_from_text(tag.get_text(" ", strip=True), page_label)
-            if playlist_re.search(href):
-                candidates.setdefault(href, text)
-            elif urlsplit(href).hostname == root_host and href not in visited and len(queue) < MAX_PAGES:
-                queue.append((href, text))
-
-        for tag in soup.find_all("script", src=True):
-            script_url = clean(tag.get("src"), page_url)
-            if not script_url:
-                continue
+        def on_response(response):
             try:
-                js = session.get(script_url, timeout=TIMEOUT)
-                if js.ok:
-                    js_text = html.unescape(js.text).replace("\\/", "/").replace("\\u0026", "&")
-                    for match in url_re.findall(js_text):
-                        raw = match.strip("\"'")
-                        candidate = clean(raw, script_url)
-                        if candidate and playlist_re.search(candidate):
-                            candidates.setdefault(candidate, page_label)
-            except requests.RequestException as exc:
-                errors.append(f"{script_url}: {str(exc)[:140]}")
+                ctype = (response.headers.get("content-type") or "").lower()
+                if any(x in ctype for x in ("json", "javascript", "text", "mpegurl", "xml")):
+                    body = response.text()
+                    if len(body) <= 8_000_000:
+                        if body.lstrip().startswith("#EXTM3U"):
+                            add(response.url, "playlist-response")
+                        scan_text(body, response.url, "response-body")
+            except Exception:
+                pass
 
-        print(f"[SCAN] {len(visited)}/{MAX_PAGES} pages; candidates={len(candidates)}")
-        time.sleep(0.15)
+        page.on("request", on_request)
+        page.on("response", on_response)
 
-    results = []
-    for index, (url, name) in enumerate(candidates.items(), 1):
-        row = {"name": name or f"Channel {index}", "url": url, "http_status": "NOT_TESTED"}
-        try:
-            r = session.get(
-                url, headers={"Referer": SOURCE, "Range": "bytes=0-1023"},
-                timeout=TIMEOUT, stream=True, allow_redirects=True
-            )
-            row["http_status"] = r.status_code
-            row["content_type"] = r.headers.get("Content-Type", "")
-            row["final_url"] = r.url
-            r.close()
-        except requests.RequestException as exc:
-            row["http_status"] = "ERROR"
-            row["error"] = str(exc)[:180]
-        results.append(row)
+        while queue and len(visited) < MAX_PAGES:
+            page_url, label = queue.popleft()
+            if page_url in visited:
+                continue
+            visited.add(page_url)
+            state["label"] = label or f"Page {len(visited)}"
+            try:
+                page.goto(page_url, wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_timeout(WAIT_MS)
+                scan_text(page.content(), page_url, "rendered-html")
+
+                links = page.locator("a[href], iframe[src], source[src]").evaluate_all(
+                    """els => els.map(e => ({
+                      url: e.href || e.src || "",
+                      name: (e.innerText || e.getAttribute("aria-label") || e.getAttribute("title") || "").trim()
+                    }))"""
+                )
+                for item in links:
+                    target = normalize(item.get("url", ""), page_url)
+                    if not target:
+                        continue
+                    if PLAYLIST_RE.search(target):
+                        add(target, "dom-link")
+                    elif urlparse(target).hostname == host and target not in visited and len(queue) < MAX_PAGES:
+                        queue.append((target, item.get("name") or state["label"]))
+                media = page.locator("video, source").evaluate_all(
+                    """els => els.map(e => e.currentSrc || e.src || e.getAttribute("src") || "")"""
+                )
+                for media_url in media:
+                    add(media_url, "video-element")
+                print(f"[SCAN] {len(visited)} pages; {len(found)} playlist candidate(s)")
+            except Exception as exc:
+                errors.append(f"{page_url}: {str(exc)[:180]}")
+
+        # Check candidate manifests without trying to defeat provider restrictions.
+        results = []
+        for index, (url, item) in enumerate(found.items(), 1):
+            headers = {"user-agent": UA, "referer": SOURCE}
+            headers.update(item["headers"])
+            row = {
+                "name": item["name"] or f"Channel {index}",
+                "url": url,
+                "found_in": item["source"],
+                "http_status": "NOT_TESTED",
+            }
+            try:
+                response = context.request.get(
+                    url, headers=headers, timeout=15000,
+                    headers_array=None,
+                )
+                row["http_status"] = response.status
+                row["content_type"] = response.headers.get("content-type", "")
+                row["final_url"] = response.url
+                response.dispose()
+            except Exception as exc:
+                row["http_status"] = "ERROR"
+                row["error"] = str(exc)[:180]
+            results.append(row)
+
+        browser.close()
 
     valid = [
-        item for item in results
-        if item["http_status"] in (200, 206)
-        and (playlist_re.search(item["url"]) or "mpegurl" in item.get("content_type", "").lower())
+        x for x in results
+        if x["http_status"] in (200, 206)
+        and (PLAYLIST_RE.search(x["url"]) or "mpegurl" in x.get("content_type", "").lower())
     ]
-
     report = {
         "source": SOURCE,
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -150,7 +181,7 @@ def main():
     if not valid:
         with open("iptvidn-debug.json", "w", encoding="utf-8") as f:
             json.dump({"report": report, "all_candidates": results}, f, ensure_ascii=False, indent=2)
-        print("No publicly reachable playlist candidates found; existing playlist files were left untouched.", file=sys.stderr)
+        print("No publicly reachable playlist candidates found; existing playlists were left untouched.", file=sys.stderr)
         return 1
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
@@ -160,8 +191,7 @@ def main():
         for item in valid:
             name = item["name"].replace("\n", " ").replace("\r", " ")
             f.write(f'#EXTINF:-1 group-title="IPTVIDN",{name}\n{item["url"]}\n')
-
-    print(f"Saved {len(valid)} reachable playlist URL(s) to {OUT_JSON} and {OUT_M3U}")
+    print(f"Saved {len(valid)} publicly reachable playlist(s).")
     return 0
 
 
