@@ -67,6 +67,7 @@ jobs:
                       current["headers"] = {
                           "Host": host,
                           "user-agent": "okhttp/5.1.0",
+                          "client-api-header": "null",
                           "accept-encoding": "gzip",
                       }
                       channels.append(current)
