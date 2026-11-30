@@ -68,7 +68,7 @@ def main():
         try:
             response = session.get(page_url, timeout=TIMEOUT)
             response.raise_for_status()
-            body = response.text
+            body = html.unescape(response.text).replace("\\/", "/").replace("\\u0026", "&")
         except requests.RequestException as exc:
             errors.append(f"{page_url}: {str(exc)[:180]}")
             continue
@@ -97,7 +97,7 @@ def main():
             try:
                 js = session.get(script_url, timeout=TIMEOUT)
                 if js.ok:
-                    js_text = html.unescape(js.text).replace("\\\\/", "/").replace("\\\\u0026", "&")
+                    js_text = html.unescape(js.text).replace("\\/", "/").replace("\\u0026", "&")
                     for match in url_re.findall(js_text):
                         raw = match.strip("\"'")
                         candidate = clean(raw, script_url)
