@@ -42,7 +42,7 @@ jobs:
           source = "toffee_playlist.m3u"
           channels = []
           current = None
-          attr_re = re.compile(r'([\\w-]+)="([^"]*)"')
+          attr_re = re.compile(r'([\w-]+)="([^"]*)"')
 
           with open(source, encoding="utf-8-sig") as f:
               for raw in f:
