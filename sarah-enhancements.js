@@ -129,7 +129,12 @@
       if(series.length){
         list.insertAdjacentHTML('beforeend','<h4 style="font-weight:800;margin:16px 0 6px">🏏 Cricket Series & Fixtures</h4>'+
           series.slice(0,10).map(x=>'<div class="sarah-match"><strong>'+esc(x.name||x.shortName||'Cricket Series')+'</strong><small>'+esc((x.events||[]).length)+' listed events • free ESPN series feed</small></div>').join(''));
-        if(cricketEvents.length) list.insertAdjacentHTML('beforeend',cricketEvents.slice(0,15).map(ev=>'<div class="sarah-match"><span class="sarah-pill">CRICKET</span><strong>'+esc(ev.name||ev.shortName||'Cricket fixture')+'</strong><small>'+esc(formatKickoff(ev.date||ev.startDate||''))+' • '+esc(ev._series)+'</small></div>').join(''));
+        if(cricketEvents.length) list.insertAdjacentHTML('beforeend',cricketEvents.slice(0,18).map(ev=>{
+          const teams=ev.competitors||[], score=teams.map(t=>(t.displayName||t.name||'Team')+' '+(t.score||'')).join('  •  ');
+          const state=ev.fullStatus&&ev.fullStatus.type&&ev.fullStatus.type.state||ev.status||'';
+          const status=state==='in'?'LIVE':state==='post'?'RESULT':state==='pre'?'UPCOMING':'CRICKET';
+          return '<div class="sarah-match"><span class="sarah-pill">'+status+'</span><strong>'+esc(ev.name||ev.shortName||'Cricket fixture')+'</strong><small>'+esc(score||ev.summary||ev.fullStatus&&ev.fullStatus.longSummary||'Score details not supplied')+'</small><small>'+esc(formatKickoff(ev.date||ev.startDate||''))+' • '+esc(ev._series)+'</small></div>';
+        }).join(''));
       } else {
         list.insertAdjacentHTML('beforeend','<p>Cricket series feed is currently unavailable. Football data can still be used.</p>');
       }
@@ -137,8 +142,8 @@
       getChannels().forEach(ch=>{
         const text=[ch.name,ch.ticker,ch.shortLabel,ch.subLabel,ch.sourceName].join(' ').toLowerCase();
         cricketEvents.concat(events).forEach(ev=>{
-          const comp=(ev.competitions||[])[0]||{}, teams=comp.competitors||[];
-          const labels=teams.map(t=>(t.team&& (t.team.displayName||t.team.name))||'').filter(Boolean);
+          const comp=(ev.competitions||[])[0]||{}, teams=ev.competitors||comp.competitors||[];
+          const labels=teams.map(t=>(t.team&&(t.team.displayName||t.team.name))||t.displayName||t.name||'').filter(Boolean);
           if(labels.length>=2 && labels.every(label=>text.includes(String(label).toLowerCase()))) channelRows.push({channel:ch.name,match:ev.name||labels.join(' vs ')});
         });
       });
