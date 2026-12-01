@@ -17,7 +17,7 @@
   const nameKey = (s) => String(s || '').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\b(hd|sd|fhd|uhd|4k|live|tv|channel|1080p|720p|576p|480p|360p)\b/g,' ').replace(/[^a-z0-9\u0980-\u09ff]+/g,'').trim(); 
   const pendingIds = () => read(KEY.pending, []);
   const blockedIds = () => read(KEY.blocked, []);
-  const favIds = () => read(KEY.favorites, []);
+  const favIds = () => { try { return Array.isArray(state.favorites) ? state.favorites.map(String) : read(KEY.favorites, []); } catch (_) { return read(KEY.favorites, []); } };
   const byId = (id) => getChannels().find(c => String(c.id) === String(id));
   const notify = (msg) => {
     const box = $('toastBox');
