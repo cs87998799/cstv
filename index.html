@@ -2165,7 +2165,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       try {
         const u = new URL(String(raw || '').trim());
         if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) return '';
-        return (u.origin + u.pathname).replace(/\\/+$/, '');
+        return (u.origin + u.pathname).replace(/\/+$/, '');
       } catch (e) { return ''; }
     }
     let STREAM_PROXY = DEFAULT_STREAM_PROXY;
@@ -2661,7 +2661,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
 
     // ===== Root folder er sokol .json + .m3u file auto-discover =====
-    const ROOT_SKIP = /^(package(-lock)?|manifest|composer|tsconfig|jsconfig|vercel|netlify|firebase|renovate|\.eslintrc|\.prettierrc)\.json$/i;
+    const ROOT_SKIP = /^(package(-lock)?|manifest|composer|tsconfig|jsconfig|vercel|netlify|firebase|renovate|khusbu|channels\(1\)|\.eslintrc|\.prettierrc)\.json$/i;
     // Repo er sokol .json + .m3u (pordax, m3u_sources shoho) load hobe
     const ROOT_FILES = [
       'aynaott_data.json', 'channels.json',
@@ -9729,7 +9729,7 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
           try {
             var u = new URL(raw);
             if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) throw new Error('invalid');
-            v = (u.origin + u.pathname).replace(/\\/+$/, '');
+            v = (u.origin + u.pathname).replace(/\/+$/, '');
           } catch (e) {
             if (window.showToast) window.showToast('সঠিক HTTPS Cloudflare Worker URL দিন');
             return;
