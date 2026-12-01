@@ -124,7 +124,26 @@
       }).join('');
       const cr=await fetch('https://site.api.espn.com/apis/personalized/v2/scoreboard/header?sport=cricket&region=in&tz=Asia/Calcutta',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
       const series=cr&&cr.sports&&cr.sports[0]&&cr.sports[0].leagues||[];
-      if(series.length){list.insertAdjacentHTML('beforeend','<h4 style="font-weight:800;margin:16px 0 6px">Cricket Series</h4>'+series.slice(0,12).map(x=>'<div class="sarah-match"><strong>'+esc(x.name||x.shortName||'Cricket Series')+'</strong><small>'+esc((x.events||[]).length)+' listed events • series discovery</small></div>').join(''));}
+      const cricketEvents=[];
+      series.forEach(x=>(x.events||[]).forEach(ev=>cricketEvents.push({...ev,_series:x.name||x.shortName||'Cricket'})));
+      if(series.length){
+        list.insertAdjacentHTML('beforeend','<h4 style="font-weight:800;margin:16px 0 6px">🏏 Cricket Series & Fixtures</h4>'+
+          series.slice(0,10).map(x=>'<div class="sarah-match"><strong>'+esc(x.name||x.shortName||'Cricket Series')+'</strong><small>'+esc((x.events||[]).length)+' listed events • free ESPN series feed</small></div>').join(''));
+        if(cricketEvents.length) list.insertAdjacentHTML('beforeend',cricketEvents.slice(0,15).map(ev=>'<div class="sarah-match"><span class="sarah-pill">CRICKET</span><strong>'+esc(ev.name||ev.shortName||'Cricket fixture')+'</strong><small>'+esc(formatKickoff(ev.date||ev.startDate||''))+' • '+esc(ev._series)+'</small></div>').join(''));
+      } else {
+        list.insertAdjacentHTML('beforeend','<p>Cricket series feed is currently unavailable. Football data can still be used.</p>');
+      }
+      const channelRows=[];
+      getChannels().forEach(ch=>{
+        const text=[ch.name,ch.ticker,ch.shortLabel,ch.subLabel,ch.sourceName].join(' ').toLowerCase();
+        cricketEvents.concat(events).forEach(ev=>{
+          const comp=(ev.competitions||[])[0]||{}, teams=comp.competitors||[];
+          const labels=teams.map(t=>(t.team&& (t.team.displayName||t.team.name))||'').filter(Boolean);
+          if(labels.length>=2 && labels.every(label=>text.includes(String(label).toLowerCase()))) channelRows.push({channel:ch.name,match:ev.name||labels.join(' vs ')});
+        });
+      });
+      list.insertAdjacentHTML('beforeend','<h4 style="font-weight:800;margin:16px 0 6px">📺 Channel–Match Detection</h4>'+
+        (channelRows.length?channelRows.slice(0,10).map(x=>'<div class="sarah-match"><strong>'+esc(x.channel)+'</strong><small>'+esc(x.match)+'</small></div>').join(''):'<p>No high-confidence channel/match match found. Sarah TV will not guess a match name when the channel metadata does not support it.</p>'));
     };
     $('sarahSportsRefresh').onclick=load; await load();
   }
