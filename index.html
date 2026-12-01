@@ -9154,6 +9154,7 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
 
 
 
+<script src="./firebase-config.js"></script>
 <script>
 (function initRealtimeAuth() {
   // Replace placeholders with Firebase Console > Project settings > Web app config.
@@ -9250,7 +9251,7 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
       const data = snap.data() || {};
       if (Array.isArray(data.favorites)) {
         state.favorites = data.favorites;
-        if (typeof saveState === 'function') saveState();
+        if (typeof originalSaveState === 'function') originalSaveState();
         if (typeof renderMyList === 'function') renderMyList();
       }
     }, err => console.warn('Sarah TV realtime sync:', err));
