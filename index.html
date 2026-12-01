@@ -3390,7 +3390,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         return;
       }
 
-      track.innerHTML = filtered.map(ch => `
+      renderChannelItemsBatched(track, filtered, ch => `
         <button data-play-channel="${ch.id}" class="channel-ring relative flex-shrink-0 flex flex-col items-center group snap-start-item focus:outline-none">
           ${ch.premium ? `
             <span class="absolute -top-1 z-10 w-5 h-5 rounded-full toffee-gradient flex items-center justify-center shadow-md border border-white/40">
@@ -3400,7 +3400,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           ${getChannelCircleAvatarHtml(ch, 'w-14 h-14 sm:w-16 sm:h-16')}
           <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[62px] truncate">${ch.name}</span>
         </button>
-      `).join('');
+      `, 48);
     }
 
     function buildChannelCardHtml(ch, idx) {
@@ -3410,6 +3410,31 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[62px] truncate">${ch.name}</span>
         </button>
       `;
+    }
+
+    // Render large channel lists in small batches so the first screen stays interactive.
+    function renderChannelItemsBatched(target, items, renderItem, batchSize = 48) {
+      if (!target) return;
+      const token = (target.__channelBatchToken || 0) + 1;
+      target.__channelBatchToken = token;
+      target.innerHTML = '';
+      let index = 0;
+      const appendBatch = () => {
+        if (target.__channelBatchToken !== token) return;
+        const end = Math.min(index + batchSize, items.length);
+        const html = items.slice(index, end).map(renderItem).join('');
+        if (html) {
+          const template = document.createElement('template');
+          template.innerHTML = html;
+          target.appendChild(template.content);
+        }
+        index = end;
+        if (index < items.length) {
+          if ('requestIdleCallback' in window) window.requestIdleCallback(appendBatch, { timeout: 500 });
+          else window.setTimeout(appendBatch, 35);
+        }
+      };
+      appendBatch();
     }
 
     function renderContentRowsFromChannels() {
@@ -3436,13 +3461,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       });
 
       document.getElementById('row1Title').textContent = catNames[0] ? `${catNames[0]} Channels` : 'Featured Live Channels';
-      document.getElementById('eplRowTrack').innerHTML = group1.map((ch, i) => buildChannelCardHtml(ch, i)).join('');
+      renderChannelItemsBatched(document.getElementById('eplRowTrack'), group1, (ch, i) => buildChannelCardHtml(ch, i), 36);
 
       document.getElementById('row2Title').textContent = catNames[1] ? `${catNames[1]} Channels` : 'Popular on Sarah TV';
-      document.getElementById('saffRowTrack').innerHTML = group2.map((ch, i) => buildChannelCardHtml(ch, i + 2)).join('');
+      renderChannelItemsBatched(document.getElementById('saffRowTrack'), group2, (ch, i) => buildChannelCardHtml(ch, i + 2), 36);
 
       document.getElementById('row3Title').textContent = catNames[2] ? `${catNames[2]} Channels` : 'All Sarah TV Streams';
-      document.getElementById('dramaRowTrack').innerHTML = group3.map((ch, i) => buildChannelCardHtml(ch, i + 4)).join('');
+      renderChannelItemsBatched(document.getElementById('dramaRowTrack'), group3, (ch, i) => buildChannelCardHtml(ch, i + 4), 36);
 
       const extraContainer = document.getElementById('dynamicCategorySections');
       if (catNames.length > 3) {
@@ -3506,13 +3531,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         return;
       }
 
-      grid.innerHTML = list.map(ch => `
+      renderChannelItemsBatched(grid, list, ch => `
         <button data-play-channel="${ch.id}" class="p-3 rounded-2xl bg-[#141416] hover:bg-[#1f1f23] border border-white/10 hover:border-pink-500/50 flex flex-col items-center text-center group transition active:scale-95 shadow-md">
           ${getChannelCircleAvatarHtml(ch, 'w-16 h-16')}
           <span class="text-xs font-bold text-white mt-2 line-clamp-1 w-full text-center">${ch.name}</span>
           <span class="text-[10px] text-slate-400 font-medium truncate w-full text-center mt-0.5">${ch.category}</span>
         </button>
-      `).join('');
+      `, 48);
     }
 
     function renderMyList() {
@@ -10156,5 +10181,22 @@ add('bot',esc('আসসালামু আলাইকুম! আমি সা�
 </script>
 <!-- ===== /SARAH CHATBOT ===== -->
 
+<style id="sarah-superfast-v8">
+/* Keep long off-screen sections out of the rendering pipeline until needed. */
+#dynamicCategorySections > .px-4,
+#viewDiscover,
+#viewMyList,
+#viewScore,
+#viewSettings {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 420px;
+}
+#liveTvCirclesTrack, #eplRowTrack, #saffRowTrack, #dramaRowTrack, #discoverGrid {
+  contain: layout style;
+}
+@media (max-width: 700px) {
+  .channel-ring, #discoverGrid > button { transition-duration: .12s !important; }
+}
+</style>
 </body>
 </html>
