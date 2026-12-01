@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <noscript></noscript>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
@@ -124,8 +124,8 @@
     if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
   })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/shaka-player@4.11.15/dist/shaka-player.compiled.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/shaka-player@4.11.15/dist/shaka-player.compiled.min.js"></script>
   <style>
     * {
       -webkit-tap-highlight-color: transparent;
@@ -1029,6 +1029,15 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
   .hs.in .hs-art.vid img { transform: none; transition: none; }
 }
 </style>
+<style id="sarah-performance-fixes">
+  html.perf-lite #heroTrack .hs.in .hs-art.vid img,
+  html.perf-lite #upTrack .hs.in .hs-art.vid img { animation: none !important; }
+  html.perf-lite #heroWrap, html.perf-lite #upCard { will-change: auto !important; }
+  html.perf-lite .hs, html.perf-lite .channel-card, html.perf-lite .cat-tab { transition-duration: .12s !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
 </head>
 <body class="min-h-screen bg-[#000000] text-white flex flex-col justify-between pb-20">
 
@@ -1384,7 +1393,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
   <div id="playerModal" class="fixed inset-0 z-50 bg-black hidden flex-col select-none overflow-hidden">
 
     <div id="playerViewport" class="absolute inset-0 bg-black flex items-center justify-center cursor-pointer">
-      <video id="liveVideoEl" class="w-full h-full object-contain" autoplay playsinline webkit-playsinline></video>
+      <video id="liveVideoEl" class="w-full h-full object-contain" autoplay playsinline webkit-playsinline preload="none"></video>
       <iframe id="liveIframeEl" class="hidden w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       <div id="ytHost" class="hidden w-full h-full" style="pointer-events:none"></div>
       <div id="playerSpinner" class="hidden absolute pointer-events-none"><div class="cs-spinner"></div></div>
@@ -2152,12 +2161,23 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     // Worker URL ekhane boshan ba site er link e ?proxy=https://your-worker.workers.dev joure din (browser e save thake).
     // Cloudflare Worker link ekhane boshan (ba ?proxy=... diye ekbar khulun)
     const DEFAULT_STREAM_PROXY = '';
+    function normalizeWorkerUrl(raw) {
+      try {
+        const u = new URL(String(raw || '').trim());
+        if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) return '';
+        return (u.origin + u.pathname).replace(/\\/+$/, '');
+      } catch (e) { return ''; }
+    }
     let STREAM_PROXY = DEFAULT_STREAM_PROXY;
     try {
       const q = new URLSearchParams(location.search).get('proxy');
-      if (q !== null) localStorage.setItem('sarah_stream_proxy', q);
-      STREAM_PROXY = (localStorage.getItem('sarah_stream_proxy') || STREAM_PROXY || '').trim().replace(/\/+$/, '');
-    } catch (e) {}
+      if (q !== null) {
+        const valid = normalizeWorkerUrl(q);
+        if (valid) localStorage.setItem('sarah_stream_proxy', valid);
+        else localStorage.removeItem('sarah_stream_proxy');
+      }
+      STREAM_PROXY = normalizeWorkerUrl(localStorage.getItem('sarah_stream_proxy') || STREAM_PROXY);
+    } catch (e) { STREAM_PROXY = ''; }
     function proxify(url, headers) {
       if (!STREAM_PROXY) return url;
       // Sudhu header lagbe emon ba SonyLIV/Akamai stream proxy te jabe (Worker er free limit bachate)
@@ -2362,17 +2382,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       return new TextDecoder().decode(pt);
     }
     async function fetchLocalText(url) {
-      const base = String(url).split('?')[0];
-      const bust = (u) => u + '?t=' + Date.now();
+      const base = String(url || '').split('?')[0];
+      const bucket = Math.floor(Date.now() / 60000);
       try {
-        const r = await fetchTimeout(bust(base + '.dat'), { cache: 'no-store' });
-        if (r.ok) { const t = (await r.text()).trim(); if (t && t[0] !== '<') { try { return await plDecrypt(t); } catch (e) {} } }
+        const r = await fetchTimeout(base + '.dat?v=' + bucket, { cache: 'default' });
+        if (r.ok) {
+          const t = (await r.text()).trim();
+          if (t && t[0] !== '<') { try { return await plDecrypt(t); } catch (e) {} }
+        }
       } catch (e) {}
       try {
-        const r = await fetchTimeout(bust(base), { cache: 'no-store' });
+        const r = await fetchTimeout(base + '?v=' + bucket, { cache: 'default' });
         if (!r.ok) return null;
         const t = await r.text();
-        return /^\s*<(!doctype|html)/i.test(t) ? null : t;
+        return /^\\s*<(!doctype|html)/i.test(t) ? null : t;
       } catch (e) { return null; }
     }
 
@@ -2641,7 +2664,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     const ROOT_SKIP = /^(package(-lock)?|manifest|composer|tsconfig|jsconfig|vercel|netlify|firebase|renovate|\.eslintrc|\.prettierrc)\.json$/i;
     // Repo er sokol .json + .m3u (pordax, m3u_sources shoho) load hobe
     const ROOT_FILES = [
-      'aynaott_data.json', 'channels.json', 'channels(1).json',
+      'aynaott_data.json', 'channels.json',
       'iptvidn.json', 'iptvidn.m3u',
       'pordax.json', 'pordax.m3u',
       'm3u_sources.json',
@@ -2657,7 +2680,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     // Ayna OTT: 'unique' = sudhu je channel onno source e nai; 'off' = Ayna ekdom bondho
     const AYNA_MODE = 'unique';
     async function discoverRootFiles() {
-      const CK = 'sarah_root_files_v6';
+      const CK = 'sarah_root_files_v7';
       try {
         const c = JSON.parse(sessionStorage.getItem(CK) || 'null');
         if (c && Date.now() - c.t < 5 * 60 * 1000 && c.files && c.files.length) return c.files;
@@ -9128,53 +9151,39 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
 
 
 <!-- Firebase Real-Time Auth + Firestore SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+
+
 <script>
 (function initRealtimeAuth() {
-  // এখানে আপনার Firebase Console (Project Settings -> Web App) থেকে পাওয়া config বসান
-  const FIREBASE_CONFIG = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    appId: "YOUR_APP_ID"
+  // Replace placeholders with Firebase Console > Project settings > Web app config.
+  // Firebase client config is public; protect all Firestore data with security rules.
+  const FIREBASE_CONFIG = window.SARAH_FIREBASE_CONFIG || {
+    apiKey: "YOUR_API_KEY", authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID", appId: "YOUR_APP_ID"
   };
-
-  const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_');
+  const isConfigured = !!(FIREBASE_CONFIG.apiKey && !/^YOUR_/i.test(FIREBASE_CONFIG.apiKey) &&
+    FIREBASE_CONFIG.authDomain && !/YOUR_PROJECT/i.test(FIREBASE_CONFIG.authDomain) &&
+    FIREBASE_CONFIG.projectId && !/YOUR_PROJECT/i.test(FIREBASE_CONFIG.projectId) &&
+    FIREBASE_CONFIG.appId && !/YOUR_APP/i.test(FIREBASE_CONFIG.appId));
   let auth = null, db = null, unsubUserDoc = null, isSignupMode = false;
-
-  if (isConfigured && window.firebase) {
-    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    auth = firebase.auth();
-    db = firebase.firestore();
-  }
-
-  const $ = (id) => document.getElementById(id);
-  const modal = $('phoneLoginModal');
-  const errEl = $('rtAuthError');
-
+  let firebaseInitPromise = null, authListenerBound = false;
+  const $ = id => document.getElementById(id);
+  const modal = $('phoneLoginModal'), errEl = $('rtAuthError');
   function showErr(msg) {
     if (!errEl) return;
     errEl.textContent = msg || '';
     errEl.classList.toggle('hidden', !msg);
   }
-
   function openLoginModal() {
     showErr('');
-    if (!modal) return;
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
   }
   function closeLoginModal() {
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
   }
-
   function setMode(signup) {
-    isSignupMode = signup;
-    showErr('');
+    isSignupMode = signup; showErr('');
     $('rtNameWrap')?.classList.toggle('hidden', !signup);
     $('createAccountBtn')?.classList.toggle('hidden', !signup);
     $('loginAccountBtn')?.classList.toggle('hidden', signup);
@@ -9183,130 +9192,135 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
     if ($('accountSwitchPrompt')) $('accountSwitchPrompt').textContent = signup ? 'আগে Account আছে?' : 'অ্যাকাউন্ট নেই?';
     if ($('switchAccountModeBtn')) $('switchAccountModeBtn').textContent = signup ? 'Login করুন' : 'নতুন Account খুলুন';
   }
-
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script'); el.src = src; el.async = true;
+      el.onload = resolve; el.onerror = () => reject(new Error('Firebase SDK load failed'));
+      document.head.appendChild(el);
+    });
+  }
+  async function ensureFirebase() {
+    if (!isConfigured) throw new Error('Firebase config সেট করা হয়নি। Guest Mode চালু আছে; Firebase চালু করতে Web App config বসাতে হবে।');
+    if (auth && db) return auth;
+    if (firebaseInitPromise) return firebaseInitPromise;
+    firebaseInitPromise = (async () => {
+      if (!window.firebase) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      if (!window.firebase.auth) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+      if (!window.firebase.firestore) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      auth = firebase.auth(); db = firebase.firestore();
+      if (!authListenerBound) {
+        authListenerBound = true;
+        auth.onAuthStateChanged(user => { paintAuthUI(user); startRealtimeSync(user); });
+      }
+      return auth;
+    })().catch(err => { firebaseInitPromise = null; throw err; });
+    return firebaseInitPromise;
+  }
   function paintAuthUI(user) {
-    const topText = $('signInTopText');
-    const sName = $('settingsUserName');
-    const sPhone = $('settingsUserPhone');
-    const sAv = $('settingsAvatar');
-    const sBtn = $('settingsAuthActionBtn');
-
+    const top = $('signInTopText'), name = $('settingsUserName'), phone = $('settingsUserPhone');
+    const avatar = $('settingsAvatar'), btn = $('settingsAuthActionBtn');
     if (user) {
       const display = user.displayName || (user.email ? user.email.split('@')[0] : 'Member');
       state.userName = display;
-      if (topText) topText.textContent = display.slice(0, 12);
-      if (sName) sName.textContent = display;
-      if (sPhone) sPhone.textContent = `● Online • ${user.email || ''}`;
-      if (sAv) sAv.textContent = display.charAt(0).toUpperCase();
-      if (sBtn) sBtn.textContent = 'Logout';
+      if (top) top.textContent = display.slice(0, 12);
+      if (name) name.textContent = display;
+      if (phone) phone.textContent = '● Online • ' + (user.email || '');
+      if (avatar) avatar.textContent = display.charAt(0).toUpperCase();
+      if (btn) btn.textContent = 'Logout';
     } else {
       state.userName = null;
-      if (topText) topText.textContent = 'Sign In';
-      if (sName) sName.textContent = 'Guest User';
-      if (sPhone) sPhone.textContent = 'Not signed in • Real-Time Login';
-      if (sAv) sAv.textContent = 'G';
-      if (sBtn) sBtn.textContent = 'Sign In';
+      if (top) top.textContent = 'Sign In';
+      if (name) name.textContent = 'Guest User';
+      if (phone) phone.textContent = 'Not signed in • Guest Mode';
+      if (avatar) avatar.textContent = 'G';
+      if (btn) btn.textContent = 'Sign In';
     }
-    saveState();
+    if (typeof saveState === 'function') saveState();
   }
-
   function startRealtimeSync(user) {
-    if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+    if (unsubUserDoc) { try { unsubUserDoc(); } catch (e) {} unsubUserDoc = null; }
     if (!db || !user) return;
     const ref = db.collection('users').doc(user.uid);
-    ref.set({
-      name: user.displayName || '',
-      email: user.email || '',
-      online: true,
-      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true }).catch(() => {});
-
-    unsubUserDoc = ref.onSnapshot((snap) => {
+    ref.set({ name: user.displayName || '', email: user.email || '', online: true,
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+      .catch(err => console.warn('Sarah TV profile sync:', err));
+    unsubUserDoc = ref.onSnapshot(snap => {
       if (!snap.exists) return;
       const data = snap.data() || {};
       if (Array.isArray(data.favorites)) {
         state.favorites = data.favorites;
-        saveState();
+        if (typeof saveState === 'function') saveState();
         if (typeof renderMyList === 'function') renderMyList();
       }
-    });
+    }, err => console.warn('Sarah TV realtime sync:', err));
   }
-
-  const _origSaveState = window.saveState;
+  const originalSaveState = window.saveState;
   window.saveState = function () {
-    if (typeof _origSaveState === 'function') _origSaveState();
+    if (typeof originalSaveState === 'function') originalSaveState();
     if (auth && auth.currentUser && db) {
       db.collection('users').doc(auth.currentUser.uid)
         .set({ favorites: state.favorites || [] }, { merge: true })
-        .catch(() => {});
+        .catch(err => console.warn('Sarah TV favorites sync:', err));
     }
   };
-
-  if (auth) {
-    auth.onAuthStateChanged((user) => {
-      paintAuthUI(user);
-      startRealtimeSync(user);
-    });
+  async function signOutUser() {
+    try {
+      await ensureFirebase();
+      if (auth.currentUser) { await auth.signOut(); showToast('Logged out'); }
+      else { setMode(false); openLoginModal(); }
+    } catch (e) { setMode(false); openLoginModal(); showErr(e.message); }
   }
-
-  let _logoutTap = 0;
-  $('signInTopBtn')?.addEventListener('click', () => {
-    if (auth && auth.currentUser) {
-      const now = Date.now();
-      if (now - _logoutTap < 4000) { _logoutTap = 0; auth.signOut().then(() => showToast('Logged out')); }
-      else { _logoutTap = now; showToast('Logout করতে আরেকবার চাপুন'); }
-    } else {
-      setMode(false);
-      openLoginModal();
-    }
+  let logoutTap = 0;
+  $('signInTopBtn')?.addEventListener('click', async () => {
+    if (!isConfigured) { setMode(false); openLoginModal(); showErr('Firebase config সেট করা হয়নি। আপাতত Guest Mode ব্যবহার করুন।'); return; }
+    try {
+      await ensureFirebase();
+      if (auth.currentUser) {
+        const now = Date.now();
+        if (now - logoutTap < 4000) { logoutTap = 0; await auth.signOut(); showToast('Logged out'); }
+        else { logoutTap = now; showToast('Logout করতে আরেকবার চাপুন'); }
+      } else { setMode(false); openLoginModal(); }
+    } catch (e) { setMode(false); openLoginModal(); showErr(e.message); }
   });
-  $('settingsAuthActionBtn')?.addEventListener('click', () => {
-    if (auth && auth.currentUser) {
-      auth.signOut().then(() => showToast('Logged out'));
-    } else {
-      setMode(false);
-      openLoginModal();
-    }
-  });
+  $('settingsAuthActionBtn')?.addEventListener('click', signOutUser);
   $('closeLoginModalBtn')?.addEventListener('click', closeLoginModal);
   $('switchAccountModeBtn')?.addEventListener('click', () => setMode(!isSignupMode));
-
   $('loginAccountBtn')?.addEventListener('click', async () => {
-    if (!auth) return showErr('আগে FIREBASE_CONFIG এ আপনার Firebase key বসান।');
-    const email = ($('accountEmailInput').value || '').trim();
-    const pass = $('accountPasswordInput').value || '';
-    if (!email || !pass) return showErr('Email ও Password দিন।');
     try {
+      await ensureFirebase();
+      const email = ($('accountEmailInput')?.value || '').trim(), pass = $('accountPasswordInput')?.value || '';
+      if (!email || !pass) return showErr('Email ও Password দিন।');
       await auth.signInWithEmailAndPassword(email, pass);
-      closeLoginModal();
-      showToast('রিয়েল-টাইম লগইন সফল হয়েছে!');
+      closeLoginModal(); showToast('লগইন সফল হয়েছে!');
     } catch (e) { showErr(e.message); }
   });
-
   $('createAccountBtn')?.addEventListener('click', async () => {
-    if (!auth) return showErr('আগে FIREBASE_CONFIG এ আপনার Firebase key বসান।');
-    const name = ($('accountUsernameInput').value || '').trim();
-    const email = ($('accountEmailInput').value || '').trim();
-    const pass = $('accountPasswordInput').value || '';
-    if (!name || !email || pass.length < 6) return showErr('নাম, Email এবং কমপক্ষে ৬ অক্ষরের Password দিন।');
     try {
+      await ensureFirebase();
+      const name = ($('accountUsernameInput')?.value || '').trim();
+      const email = ($('accountEmailInput')?.value || '').trim(), pass = $('accountPasswordInput')?.value || '';
+      if (!name || !email || pass.length < 6) return showErr('নাম, Email এবং কমপক্ষে ৬ অক্ষরের Password দিন।');
       const cred = await auth.createUserWithEmailAndPassword(email, pass);
       await cred.user.updateProfile({ displayName: name });
-      paintAuthUI(cred.user);
-      closeLoginModal();
-      showToast('অ্যাকাউন্ট তৈরি ও লগইন সম্পন্ন!');
+      paintAuthUI(cred.user); closeLoginModal(); showToast('অ্যাকাউন্ট তৈরি ও লগইন সম্পন্ন!');
     } catch (e) { showErr(e.message); }
   });
-
   $('googleLoginBtn')?.addEventListener('click', async () => {
-    if (!auth) return showErr('আগে FIREBASE_CONFIG এ আপনার Firebase key বসান।');
     try {
+      await ensureFirebase();
       const provider = new firebase.auth.GoogleAuthProvider();
-      await auth.signInWithPopup(provider);
-      closeLoginModal();
-      showToast('Google লগইন সফল হয়েছে!');
+      try { await auth.signInWithPopup(provider); }
+      catch (e) {
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+          await auth.signInWithRedirect(provider); return;
+        }
+        throw e;
+      }
+      closeLoginModal(); showToast('Google লগইন সফল হয়েছে!');
     } catch (e) { showErr(e.message); }
   });
+  if (isConfigured) ensureFirebase().catch(err => console.warn('Sarah TV Firebase init:', err));
 })();
 </script>
 
@@ -9710,9 +9724,19 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
     if (btn && !btn.__bound) {
       btn.__bound = true;
       btn.addEventListener('click', function () {
-        var v = (inp ? inp.value : '').trim().replace(/\/+$/, '');
-        try { localStorage.setItem('sarah_stream_proxy', v); } catch (e) {}
-        if (window.showToast) window.showToast(v ? 'Proxy সেভ হয়েছে — রিলোড হচ্ছে…' : 'Proxy রিমুভ হয়েছে — রিলোড হচ্ছে…');
+        var raw = (inp ? inp.value : '').trim(), v = '';
+        if (raw) {
+          try {
+            var u = new URL(raw);
+            if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) throw new Error('invalid');
+            v = (u.origin + u.pathname).replace(/\\/+$/, '');
+          } catch (e) {
+            if (window.showToast) window.showToast('সঠিক HTTPS Cloudflare Worker URL দিন');
+            return;
+          }
+        }
+        try { if (v) localStorage.setItem('sarah_stream_proxy', v); else localStorage.removeItem('sarah_stream_proxy'); } catch (e) {}
+        if (window.showToast) window.showToast(v ? 'Proxy URL সেভ হয়েছে — রিলোড হচ্ছে…' : 'Proxy রিমুভ হয়েছে — রিলোড হচ্ছে…');
         setTimeout(function () { location.reload(); }, 450);
       });
     }
