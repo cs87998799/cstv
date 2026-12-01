@@ -240,6 +240,23 @@
     pm.appendChild(btn);
   }
 
+  function renderHomeQuickAccess() {
+    const hero=$('heroWrap'); if(!hero||$('sarahHomeQuickAccess'))return;
+    const strip=document.createElement('div');strip.id='sarahHomeQuickAccess';strip.className='px-4 -mt-2';
+    strip.innerHTML='<div class="flex gap-2 overflow-x-auto" style="scrollbar-width:none">'+
+      '<button class="sarah-action" data-sarah-home="sports">⚽ Sports Center</button>'+
+      '<button class="sarah-action secondary" data-sarah-home="mylist">★ My List</button>'+
+      '<button class="sarah-action secondary" data-sarah-home="tools">🧰 Smart Center</button>'+
+      '<button class="sarah-action secondary" data-sarah-home="utilities">🌙 Moon & Timer</button></div>';
+    hero.insertAdjacentElement('afterend',strip);
+    strip.addEventListener('click',e=>{const btn=e.target.closest('[data-sarah-home]');if(!btn)return;const k=btn.dataset.sarahHome;
+      if(k==='sports'){try{document.querySelector('[data-nav="score"]').click();setTimeout(sportsHub,180);}catch(_){sportsHub();}}
+      if(k==='mylist'){try{document.querySelector('[data-nav="mylist"]').click();}catch(_){}}
+      if(k==='tools'){try{document.querySelector('[data-nav="score"]').click();}catch(_){}}
+      if(k==='utilities')utilityHub();
+    });
+  }
+
   function renderPanel() {
     const score=$('viewScore'); if(!score||$('sarahToolsPanel'))return;
     const panel=document.createElement('div');panel.id='sarahToolsPanel';
@@ -289,7 +306,7 @@
     if(typeof isBlockedTitle==='function' && blocked.length) {
       // The main channel filter calls this function; manual blocks are merged by the base file.
     }
-    renderPanel(); setupKeyboard(); updateSleepStatus(); addMiniButton();
+    renderPanel(); renderHomeQuickAccess(); setupKeyboard(); updateSleepStatus(); addMiniButton();
     window.sarahShouldHideChannel = function(c) {
       const p=read(KEY.parental,{pinHash:'',lockedCats:[]});
       const cat=String(c&&c.category||'').trim().toLowerCase();
