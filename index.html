@@ -10197,6 +10197,66 @@ add('bot',esc('আসসালামু আলাইকুম! আমি সা�
 @media (max-width: 700px) {
   .channel-ring, #discoverGrid > button { transition-duration: .12s !important; }
 }
+
+<style id="sarah-device-tuning-v1">
+/* Mobile: prioritize responsive scrolling and reduce expensive visual effects. */
+@media (max-width: 700px) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  body { -webkit-tap-highlight-color: transparent; }
+  #liveTvCirclesTrack, #eplRowTrack, #saffRowTrack, #dramaRowTrack,
+  #topCategoryNav, #appCatBar, #appGrid {
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: auto;
+  }
+  .channel-ring:hover, #discoverGrid > button:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  html.perf-lite #discoverGrid > button,
+  html.perf-lite .channel-ring,
+  html.perf-lite .hero-bg-1,
+  html.perf-lite .hero-bg-2,
+  html.perf-lite .hero-bg-3,
+  html.perf-lite .hero-bg-4 {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #discoverGrid { contain: layout paint; }
+}
+/* TV / remote: make the currently focused control obvious and easy to track. */
+html.tv-mode :focus {
+  outline: 3px solid rgba(255,255,255,.95) !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 5px rgba(124,58,237,.45) !important;
+}
+html.tv-mode button,
+html.tv-mode [role="button"],
+html.tv-mode a,
+html.tv-mode input,
+html.tv-mode select {
+  scroll-margin: 28px;
+}
+html.tv-mode button:focus,
+html.tv-mode [role="button"]:focus,
+html.tv-mode a:focus {
+  transform: scale(1.035);
+  z-index: 2;
+}
+html.tv-mode button,
+html.tv-mode [role="button"],
+html.tv-mode a {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.tv-mode button:focus,
+  html.tv-mode [role="button"]:focus,
+  html.tv-mode a:focus { transform: none; }
+}
+</style>
 </style>
 </body>
 </html>
