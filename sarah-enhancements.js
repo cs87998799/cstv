@@ -171,7 +171,7 @@
       const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(entered));
       const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
       if(hash!==current.pinHash){$('sarahParentalMsg').textContent='Incorrect PIN.';return;}
-      window.__sarahUnlockedCats=window.__sarahUnlockedCats||new Set(); window.__sarahUnlockedCats.add(btn.dataset.sarahUnlockcat);
+      window.__sarahUnlockedCats=window.__sarahUnlockedCats||new Set(); window.__sarahUnlockedCats.add(String(btn.dataset.sarahUnlockcat).trim().toLowerCase());
       try { if(typeof rebuildChannels==='function') rebuildChannels(); if(typeof renderAllFromChannelsJson==='function') renderAllFromChannelsJson(); } catch(_){}
       notify('Category unlocked for this session'); $('sarahEnhModal').classList.remove('open');
     });
@@ -311,7 +311,7 @@
       const p=read(KEY.parental,{pinHash:'',lockedCats:[]});
       const cat=String(c&&c.category||'').trim().toLowerCase();
       const locked=(p.lockedCats||[]).some(x=>String(x).trim().toLowerCase()===cat);
-      return locked && !(window.__sarahUnlockedCats&&window.__sarahUnlockedCats.has(String(c&&c.category||'')));
+      return !!p.pinHash && locked && !(window.__sarahUnlockedCats&&window.__sarahUnlockedCats.has(cat));
     };
     try { if(read(KEY.parental,{lockedCats:[]}).lockedCats?.length && typeof rebuildChannels==='function'){rebuildChannels();if(typeof renderAllFromChannelsJson==='function')renderAllFromChannelsJson();} } catch(_){}
     const s=read(KEY.sleep,null); if(s&&s.until>Date.now()){sleepTimeout=setTimeout(stopPlayback,s.until-Date.now());} else if(s){write(KEY.sleep,null);}
