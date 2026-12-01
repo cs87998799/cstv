@@ -1461,7 +1461,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           <button id="toggleChannelPopupBtn" class="pl-ic" title="Channels"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg></button>
           <button id="playerAspectBtn" class="pl-ic" title="Screen Ratio"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M19 12h-2v3h-3v2h5v-5zM7 9h3V7H5v5h2V9zm14-6H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z"/></svg></button>
           <button id="playerFullscreenBtn" class="pl-ic" title="Fullscreen"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
-          <button id="playerInfoBtn" class="pl-ic" title="Quality"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></button>
+          <button id="playerInfoBtn" class="pl-ic" title="Video Quality" aria-label="Video Quality"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v12H4zM2 4v16h20V4H2zm7 3v10l8-5-8-5z"/></svg></button>
         </div>
       </div>
       <div class="vid-only flex items-center gap-2 mt-0.5 px-1">
@@ -7130,7 +7130,9 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
 .sc-pred { margin-top:4px; font-size:10.5px; color:#d1d1d6; display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
 .sc-pred button { border:0; border-radius:999px; background:#2c2c2e; color:#fff; font-size:10.5px; padding:3px 7px; }
 /* Quality chip */
-#sxQ, #sxCC, #playerInfoBtn, #playerQualityBtn { display:none !important; }
+#sxQ, #sxCC, #playerQualityBtn { display:none !important; }
+#playerInfoBtn { display:inline-flex !important; align-items:center; justify-content:center; gap:5px; min-width:54px; font-size:11px; font-weight:800; white-space:nowrap; }
+#playerInfoBtn::after { content:'Quality'; }
 #sxQ { position:absolute; right:12px; top:calc(56px + env(safe-area-inset-top)); z-index:25; display:inline-flex; align-items:center; gap:5px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.55); color:#fff; border-radius:999px; padding:5px 10px; font-size:11.5px; font-weight:700; backdrop-filter:blur(6px); }
 #playerModal.pl-locked #sxQ, #playerModal.app-inline:not(.app-fs) #sxQ, html.tv-mode #sxQ { display:none !important; }
 </style>
