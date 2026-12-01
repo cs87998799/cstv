@@ -2313,6 +2313,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           if (hdr.cookie) streamLine = attachCookieToken(streamLine, hdr.cookie);
 
           let name = (meta && meta.name) || `Channel ${i + 1}`;
+          // Skip channels whose displayed M3U name ends with WIFI (known non-working streams).
+          if (/\bWIFI\s*$/i.test(String((meta && meta.name) || '').trim()) || /\bWIFI\s*$/i.test(String((function () { const ci = line.lastIndexOf(','); return ci >= 0 ? line.slice(ci + 1).trim() : ''; })()).trim())) { meta = null; continue; }
           const source = M3U_SOURCES.find(src => src.prefix === prefix);
           const sourceName = source ? source.sourceName : prefix.toUpperCase();
           const defaultCat = (source && source.defaultCategory) || sourceName;
