@@ -47,6 +47,8 @@
       .sarah-match{padding:11px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.045);margin:8px 0}
       .sarah-match strong{font-size:13px}.sarah-match small{display:block;color:#9ca3af;margin-top:4px}
       @media(min-width:700px){.sarah-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+      #playerModal.sarah-mini-player{position:fixed!important;inset:auto 12px 78px auto!important;width:min(360px,calc(100vw - 24px))!important;height:220px!important;max-height:42vh!important;display:block!important;z-index:100000!important;border-radius:18px!important;overflow:hidden!important;background:#000!important;box-shadow:0 16px 48px #000b!important}
+      #playerModal.sarah-mini-player #playerViewport{height:100%!important;max-height:100%!important}
       @media(prefers-reduced-motion:reduce){#sarahToolsPanel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
     `;
     document.head.appendChild(st);
@@ -60,10 +62,13 @@
 
   function renderPending() {
     const ids = pendingIds(); const rows = ids.map(id => byId(id)).filter(Boolean);
+    const blocked = blockedIds().map(id=>byId(id)).filter(Boolean);
     const html = rows.length ? rows.map(c => '<div class="sarah-row"><div><b>'+esc(c.name)+'</b><div class="sarah-muted">'+esc(c.category || 'Live TV')+'</div></div><div class="flex gap-2"><button class="sarah-action danger" data-sarah-block="'+esc(c.id)+'">Block</button><button class="sarah-action secondary" data-sarah-keep="'+esc(c.id)+'">Keep</button></div></div>').join('') : '<p>No channels are waiting for review. Failed channels will remain visible until you approve blocking.</p>';
-    const b = modal('Failed Channel Review', '<p>শুধু আপনার অনুমোদনেই Channel Block হবে।</p>'+html);
+    const blockedHtml = blocked.length ? '<h4 style="font-weight:800;margin-top:16px">Manually blocked channels</h4>'+blocked.map(c=>'<div class="sarah-row"><span>'+esc(c.name)+'</span><button class="sarah-action secondary" data-sarah-unblock="'+esc(c.id)+'">Unblock</button></div>').join('') : '';
+    const b = modal('Failed Channel Review', '<p>শুধু আপনার অনুমোদনেই Channel Block হবে।</p>'+html+blockedHtml);
     b.querySelectorAll('[data-sarah-block]').forEach(btn => btn.onclick = () => { const id=String(btn.dataset.sarahBlock); const a=blockedIds(); if(!a.includes(id)) a.push(id); write(KEY.blocked,a); write(KEY.pending,pendingIds().filter(x=>String(x)!==id)); notify('Channel manually blocked'); location.reload(); });
     b.querySelectorAll('[data-sarah-keep]').forEach(btn => btn.onclick = () => { write(KEY.pending,pendingIds().filter(x=>String(x)!==btn.dataset.sarahKeep)); notify('Channel kept available'); renderPending(); });
+    b.querySelectorAll('[data-sarah-unblock]').forEach(btn => btn.onclick = () => { write(KEY.blocked,blockedIds().filter(x=>String(x)!==btn.dataset.sarahUnblock)); notify('Channel unblocked'); location.reload(); });
   }
 
   function duplicateScan() {
@@ -75,6 +80,7 @@
   async function playlistHealth() {
     const ch = getChannels(), dups=duplicateScan(), pending=pendingIds().length, blocked=blockedIds().length;
     const body = modal('Playlist Health Report',
+      '<div class="sarah-row"><span>Auto refresh</span><span class="sarah-pill">Every 6 hours when idle</span></div><button class="sarah-action secondary" id="sarahPlaylistRefresh">↻ Refresh playlists now</button>'+
       '<div class="sarah-tools-grid">'+
       '<div class="sarah-match"><strong>'+ch.length+'</strong><small>Loaded channels</small></div>'+
       '<div class="sarah-match"><strong>'+dups.length+'</strong><small>Possible duplicates</small></div>'+
@@ -85,6 +91,8 @@
       '<div class="sarah-row"><span>Duplicate detection</span><span class="sarah-pill">Completed</span></div>'+
       '<div class="sarah-row"><span>Stream verification</span><span class="sarah-pill">Requires playback test</span></div>'+
       (dups.length ? '<h4 style="font-weight:800;margin-top:14px">Possible duplicates</h4>'+dups.slice(0,30).map(x=>'<div class="sarah-row"><span>'+esc(x.name)+'</span><span class="sarah-muted">Duplicate candidate</span></div>').join('') : '<p>No duplicate names found.</p>'));
+    const refreshBtn=$('sarahPlaylistRefresh');
+    if(refreshBtn) refreshBtn.onclick=async()=>{refreshBtn.disabled=true;refreshBtn.textContent='Refreshing…';try{if(typeof refreshDynamicSources==='function'){await refreshDynamicSources();notify('Playlist refresh completed');}else notify('Refresh function unavailable');}catch(e){notify('Playlist refresh failed');}finally{refreshBtn.disabled=false;refreshBtn.textContent='↻ Refresh playlists now';}};
     return body;
   }
 
@@ -123,15 +131,25 @@
 
   function setupParental() {
     const p=read(KEY.parental,{pinHash:'',lockedCats:[]});
-    const body=modal('Parental Control', '<p>PIN lock is a convenience restriction stored on this device, not tamper-proof security.</p><label class="sarah-muted">Set or change 4–8 digit PIN</label><input id="sarahPinInput" class="sarah-input" inputmode="numeric" maxlength="8" placeholder="Enter new PIN"><label class="sarah-muted" style="display:block;margin-top:12px">Locked categories (comma-separated)</label><input id="sarahLockCats" class="sarah-input" value="'+esc((p.lockedCats||[]).join(', '))+'" placeholder="Kids, Movies"><button class="sarah-action" id="sarahSaveParental" style="margin-top:12px">Save PIN & Categories</button><p id="sarahParentalMsg"></p>');
+    const body=modal('Parental Control', '<p>PIN lock is a convenience restriction stored on this device, not tamper-proof security.</p><label class="sarah-muted">Set or change 4–8 digit PIN</label><input id="sarahPinInput" class="sarah-input" inputmode="numeric" maxlength="8" placeholder="Enter new PIN"><label class="sarah-muted" style="display:block;margin-top:12px">Locked categories (comma-separated)</label><input id="sarahLockCats" class="sarah-input" value="'+esc((p.lockedCats||[]).join(', '))+'" placeholder="Kids, Movies"><button class="sarah-action" id="sarahSaveParental" style="margin-top:12px">Save PIN & Categories</button><div style="margin-top:14px"><b>Unlock category for this session</b>'+((p.lockedCats||[]).map(c=>'<div class="sarah-row"><span>'+esc(c)+'</span><button class="sarah-action secondary" data-sarah-unlockcat="'+esc(c)+'">Unlock</button></div>').join('')||'<p>No locked categories configured.</p>')+'</div><p id="sarahParentalMsg"></p>');
     $('sarahSaveParental').onclick=async()=>{
       const pin=$('sarahPinInput').value.trim(), cats=$('sarahLockCats').value.split(',').map(x=>x.trim()).filter(Boolean);
       if(pin && !/^\d{4,8}$/.test(pin)){ $('sarahParentalMsg').textContent='PIN must contain 4–8 digits.'; return; }
       let hash=p.pinHash;
       if(pin){ const bytes=new TextEncoder().encode(pin); const digest=await crypto.subtle.digest('SHA-256',bytes); hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
       write(KEY.parental,{pinHash:hash,lockedCats:cats}); $('sarahParentalMsg').textContent='Saved on this device.';
-      notify('Parental settings saved');
+      notify('Parental settings saved'); window.location.reload();
     };
+    body.querySelectorAll('[data-sarah-unlockcat]').forEach(btn=>btn.onclick=async()=>{
+      const current=read(KEY.parental,{pinHash:'',lockedCats:[]});
+      if(!current.pinHash){$('sarahParentalMsg').textContent='Set a PIN first.';return;}
+      const entered=prompt('Enter parental PIN'); if(entered==null)return;
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(entered));
+      const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+      if(hash!==current.pinHash){$('sarahParentalMsg').textContent='Incorrect PIN.';return;}
+      window.__sarahUnlockedCats=window.__sarahUnlockedCats||new Set(); window.__sarahUnlockedCats.add(btn.dataset.sarahUnlockcat);
+      notify('Category unlocked for this session'); location.reload();
+    });
   }
 
   function moonPhase(date) {
@@ -187,7 +205,14 @@
   function openMiniPlayer() {
     const pm=$('playerModal'); if(!pm){notify('Open a channel first');return;}
     pm.classList.toggle('sarah-mini-player');
-    if(pm.classList.contains('sarah-mini-player')) notify('Mini Player mode — tap Mini Player again to restore');
+    if(pm.classList.contains('sarah-mini-player')) notify('Mini Player mode — use Restore to return to full screen');
+  }
+  function addMiniButton() {
+    const pm=$('playerModal'); if(!pm||$('sarahMiniToggle'))return;
+    const btn=document.createElement('button');btn.id='sarahMiniToggle';btn.type='button';btn.className='sarah-action secondary';btn.textContent='▣ Mini';
+    btn.style.cssText='position:absolute;top:12px;right:58px;z-index:100010;padding:7px 10px';
+    btn.onclick=()=>{pm.classList.toggle('sarah-mini-player');btn.textContent=pm.classList.contains('sarah-mini-player')?'↗ Restore':'▣ Mini';};
+    pm.appendChild(btn);
   }
 
   function renderPanel() {
@@ -239,9 +264,19 @@
     if(typeof isBlockedTitle==='function' && blocked.length) {
       // The main channel filter calls this function; manual blocks are merged by the base file.
     }
-    renderPanel(); setupKeyboard(); updateSleepStatus();
+    renderPanel(); setupKeyboard(); updateSleepStatus(); addMiniButton();
+    window.sarahShouldHideChannel = function(c) {
+      const p=read(KEY.parental,{pinHash:'',lockedCats:[]});
+      const cat=String(c&&c.category||'').trim().toLowerCase();
+      const locked=(p.lockedCats||[]).some(x=>String(x).trim().toLowerCase()===cat);
+      return locked && !(window.__sarahUnlockedCats&&window.__sarahUnlockedCats.has(String(c&&c.category||'')));
+    };
     const s=read(KEY.sleep,null); if(s&&s.until>Date.now()){sleepTimeout=setTimeout(stopPlayback,s.until-Date.now());} else if(s){write(KEY.sleep,null);}
     // The pre-existing favorite button remains the canonical save action; mirror it into local storage when available.
+    setInterval(async()=>{
+      if(document.hidden || (typeof playerIsOpen==='function' && playerIsOpen())) return;
+      try { if(typeof refreshDynamicSources==='function') await refreshDynamicSources(); } catch(err){ console.warn('Sarah playlist refresh',err); }
+    }, 6*60*60*1000);
     document.addEventListener('click',e=>{
       const fav=e.target.closest('#playerFavBtn');
       if(fav){setTimeout(()=>{try{const current=CHANNELS[state.currentChannelIndex];if(current){let ids=favIds();const active=fav.classList.contains('fav-on');if(active&&!ids.includes(String(current.id)))ids.push(String(current.id));if(!active)ids=ids.filter(x=>String(x)!==String(current.id));write(KEY.favorites,ids);}}catch(_){}},80);}
