@@ -4098,6 +4098,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const i = c.indexOf('hls');
       const vTest = document.createElement('video');
       const canNativeHls = !!(vTest.canPlayType && vTest.canPlayType('application/vnd.apple.mpegurl'));
+      const isSkyM3U = /^sky-copy(?:-|$)/i.test(String(channel && channel.id || '')) || /sky m3u/i.test(String(channel && channel.sourceName || ''));
+      // Sky M3U signed HLS streams: prefer the device's native HLS stack when available.
+      // This avoids browser XHR CORS restrictions for manifests and media segments.
+      if (isSkyM3U && canNativeHls && baseType === 'hls' && !hasDrm) {
+        const nativeIndex = c.indexOf('native');
+        if (nativeIndex > 0) { c.splice(nativeIndex, 1); c.unshift('native'); }
+      }
       if (i >= 0 && !STREAM_PROXY && !hasDrm && type !== 'drm') {
         if (isHttpOnHttps) {
           // HTTPS page e HTTP (:8080/BDIX) link: native (if supported) + proxy chain
@@ -4655,7 +4662,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       // Startup timeout -> auto next channel
       const isToffeeChannel = /toffee/i.test(String(ch.sourceName || '') + ' ' + (ch.servers || []).map(sv => sv && sv.sourceName || '').join(' '));
-      streamCheckTimer = setTimeout(() => handleStreamFailure(token, 'timeout'), (isToffeeChannel ? 90000 : 24000) + (engineChain.length - 1) * 8000);
+      const isSkyM3UChannel = /^sky-copy(?:-|$)/i.test(String(ch.id || '')) || /sky m3u/i.test(String(ch.sourceName || ''));
+      // Signed Sky HLS endpoints can take longer to initialize through native/proxy fallback.
+      streamCheckTimer = setTimeout(() => handleStreamFailure(token, 'timeout'), (isToffeeChannel ? 90000 : (isSkyM3UChannel ? 90000 : 24000)) + (engineChain.length - 1) * 8000);
 
       armStartWatch(token);
       runEngine(token);
@@ -4740,7 +4749,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       clearTimeout(engineTimer);
       engineTimer = null;
-      if (!isLast) engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), /^hlsproxy/.test(engine) ? 6500 : 7500);
+      if (!isLast) {
+        const activeCh = CHANNELS[state.currentChannelIndex] || {};
+        const isSkyM3UChannel = /^sky-copy(?:-|$)/i.test(String(activeCh.id || '')) || /sky m3u/i.test(String(activeCh.sourceName || ''));
+        const engineWaitMs = isSkyM3UChannel ? (/^(?:hls|hlsproxy|hlsproxy2|hlsproxy3)$/.test(engine) ? 14000 : 12000) : (/^hlsproxy/.test(engine) ? 6500 : 7500);
+        engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), engineWaitMs);
+      }
 
       try {
         if (engine === 'shaka') {
