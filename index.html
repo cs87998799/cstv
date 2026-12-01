@@ -2946,7 +2946,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       }, 2600);
     }
 
+    // Keep the first visible channel UI responsive; build secondary, larger grids
+    // during browser idle time and discard stale queued renders.
+    let __channelRenderVersion = 0;
     function renderAllFromChannelsJson() {
+      const version = ++__channelRenderVersion;
       window.__sarahCH = CHANNELS;
       try { if (window.__sarahCW) window.__sarahCW.render(); } catch (e) {}
       notifyLiveOnce();
@@ -2954,9 +2958,18 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       renderHeroFromChannels();
       renderLiveTvCircles();
       renderContentRowsFromChannels();
-      renderDiscoverGrid(document.getElementById('channelSearchInput')?.value || '');
-      renderMyList();
-      renderPlayerHorizontalPopup();
+
+      const renderSecondary = () => {
+        if (version !== __channelRenderVersion) return;
+        renderDiscoverGrid(document.getElementById('channelSearchInput')?.value || '');
+        renderMyList();
+        renderPlayerHorizontalPopup();
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(renderSecondary, { timeout: 900 });
+      } else {
+        window.setTimeout(renderSecondary, 100);
+      }
       if (typeof appOnChannelsReady === 'function') appOnChannelsReady();
     }
 
