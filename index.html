@@ -2466,6 +2466,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       /spy[\s_.\-x\u00d7]*family[^0-9]{0,15}s0*3[\s_.\-]*e(?:p(?:isode)?)?[\s_.\-]*0*(?:[1-9]|1[0-3])(?![0-9])/i
     ];
     function isBlockedTitle(c) {
+      const name = String(c && c.name != null ? c.name : '').trim();
+      // Unplayable BD: and IN: prefixed channels are hidden from all Sarah TV channel views.
+      if (/^(?:BD|IN)\s*:/i.test(name)) return true;
       const t = [c && c.name, c && c.category, c && c.shortLabel, c && c.subLabel, c && c.ticker]
         .map(v => String(v == null ? '' : v)).join(' ');
       return BLOCKED_TITLES.some(re => re.test(t));
