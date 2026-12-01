@@ -2469,7 +2469,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     function getFailedChannelIds() {
       try { const v = JSON.parse(localStorage.getItem(FAILED_CHANNELS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
     }
+    const MANUAL_BLOCKED_CHANNELS_KEY = 'sarah_tv_manual_blocked_channels_v1';
+    function getManualBlockedChannelIds() {
+      try { const v = JSON.parse(localStorage.getItem(MANUAL_BLOCKED_CHANNELS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
     function blockFailedChannel(c) {
+      // Failed playback is a review suggestion only. The channel remains visible until the user approves blocking.
       if (!c || !c.id) return;
       const ids = getFailedChannelIds();
       if (!ids.includes(String(c.id))) ids.push(String(c.id));
@@ -2477,7 +2482,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
     function isBlockedTitle(c) {
       const name = String(c && c.name != null ? c.name : '').trim();
-      if (c && c.id && getFailedChannelIds().includes(String(c.id))) return true;
+      if (c && c.id && getManualBlockedChannelIds().includes(String(c.id))) return true;
       // Unplayable BD: and IN: prefixed channels are hidden from all Sarah TV channel views.
       if (/^(?:(?:BD|IN)(?:\b|_)|HINDI-)/i.test(name)) return true;
       const t = [c && c.name, c && c.category, c && c.shortLabel, c && c.subLabel, c && c.ticker]
@@ -10198,6 +10203,7 @@ add('bot',esc('আসসালামু আলাইকুম! আমি সা�
   .channel-ring, #discoverGrid > button { transition-duration: .12s !important; }
 }
 
+</style>
 <style id="sarah-device-tuning-v1">
 /* Mobile: prioritize responsive scrolling and reduce expensive visual effects. */
 @media (max-width: 700px) {
@@ -10257,6 +10263,6 @@ html.tv-mode a {
   html.tv-mode a:focus { transform: none; }
 }
 </style>
-</style>
+<script src="./sarah-enhancements.js?v=1" defer></script>
 </body>
 </html>
