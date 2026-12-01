@@ -2,6 +2,7 @@
    Defensive add-on: preserves the existing player and channel data model. */
 (function () {
   'use strict';
+  const SMART_CENTER_ENABLED = false; // user requested the Smart Center interface to stay off
   const KEY = {
     pending: 'sarah_tv_failed_channels_v1',
     blocked: 'sarah_tv_manual_blocked_channels_v1',
@@ -246,18 +247,17 @@
     strip.innerHTML='<div class="flex gap-2 overflow-x-auto" style="scrollbar-width:none">'+
       '<button class="sarah-action" data-sarah-home="sports">⚽ Sports Center</button>'+
       '<button class="sarah-action secondary" data-sarah-home="mylist">★ My List</button>'+
-      '<button class="sarah-action secondary" data-sarah-home="tools">🧰 Smart Center</button>'+
       '<button class="sarah-action secondary" data-sarah-home="utilities">🌙 Moon & Timer</button></div>';
     hero.insertAdjacentElement('afterend',strip);
     strip.addEventListener('click',e=>{const btn=e.target.closest('[data-sarah-home]');if(!btn)return;const k=btn.dataset.sarahHome;
       if(k==='sports'){try{document.querySelector('[data-nav="score"]').click();setTimeout(sportsHub,180);}catch(_){sportsHub();}}
       if(k==='mylist'){try{document.querySelector('[data-nav="mylist"]').click();}catch(_){}}
-      if(k==='tools'){try{document.querySelector('[data-nav="score"]').click();}catch(_){}}
       if(k==='utilities')utilityHub();
     });
   }
 
   function renderPanel() {
+    if(!SMART_CENTER_ENABLED){const old=$('sarahToolsPanel');if(old)old.remove();return;}
     const score=$('viewScore'); if(!score||$('sarahToolsPanel'))return;
     const panel=document.createElement('div');panel.id='sarahToolsPanel';
     panel.innerHTML='<div class="sarah-tools-head"><div><b style="font-size:16px">Sarah TV Smart Center</b><div class="sarah-muted">Live entertainment • device-local tools</div></div><span class="sarah-pill">Enhanced</span></div>'+
