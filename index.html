@@ -2153,6 +2153,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         defaultCategory: 'Sports',
         isEvent: true
       },
+      // 📡 User-requested Sky M3U Copy playlist (399 channels)
+      {
+        url: 'https://raw.githubusercontent.com/Mrbotrx/Skym3u-copy/refs/heads/main/txyz.m3u',
+        prefix: 'sky-copy',
+        sourceName: 'Sky M3U',
+        defaultCategory: 'Sky M3U',
+        corsFallback: true
+      },
     ];
     const FETCH_TIMEOUT_MS = 14000; // ekta source atke gele baki gulo jeno na atke
     const M3U_REFRESH_MS = 5 * 60 * 1000; // token expire hoy tai 5 min por por refresh
