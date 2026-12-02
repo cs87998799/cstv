@@ -1370,8 +1370,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
   <div id="playerModal" class="fixed inset-0 z-50 bg-black hidden flex-col select-none overflow-hidden">
 
     <div id="playerViewport" class="absolute inset-0 bg-black flex items-center justify-center cursor-pointer">
-      <video id="liveVideoEl" class="w-full h-full object-contain" autoplay playsinline webkit-playsinline preload="none"></video>
-      <iframe id="liveIframeEl" class="hidden w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <video id="liveVideoEl" class="w-full h-full object-contain" autoplay playsinline webkit-playsinline preload="none" disablepictureinpicture></video>
+      <iframe id="liveIframeEl" class="hidden w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       <div id="ytHost" class="hidden w-full h-full" style="pointer-events:none"></div>
       <div id="playerSpinner" class="hidden absolute pointer-events-none"><div class="cs-spinner"></div></div>
       <div id="playerSkipFlash" class="hidden absolute top-1/2 -translate-y-1/2 px-4 py-3 rounded-full bg-black/60 text-white text-sm font-extrabold pointer-events-none"></div>
@@ -3840,7 +3840,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const ifr = document.createElement('iframe');
       ifr.id = 'ytFrame';
       ifr.src = u.href;
-      ifr.allow = 'autoplay; encrypted-media; picture-in-picture';
+      ifr.allow = 'autoplay; encrypted-media';
       ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       host.appendChild(ifr);
 
@@ -7252,6 +7252,23 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
     }
     setInterval(function () { if (!m.classList.contains('hidden')) sync(); }, 1200); sync();
   }
+
+  // Sarah TV: disable browser/native Picture-in-Picture (mini player) on every video.
+  (function disableNativeMiniPlayer() {
+    function lockPiP() {
+      document.querySelectorAll('video').forEach(function (v) {
+        try { v.disablePictureInPicture = true; v.setAttribute('disablepictureinpicture', ''); } catch (e) {}
+      });
+      document.querySelectorAll('iframe').forEach(function (f) {
+        try {
+          f.allow = (f.getAttribute('allow') || '').split(';').map(function (x) { return x.trim(); }).filter(function (x) { return x && x !== 'picture-in-picture'; }).join('; ');
+        } catch (e) {}
+      });
+      try { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function () {}); } catch (e) {}
+    }
+    lockPiP();
+    if (window.MutationObserver) new MutationObserver(lockPiP).observe(document.documentElement, { childList: true, subtree: true });
+  })();
 
   /* ================= INIT / EVENTS ================= */
   function build() {
