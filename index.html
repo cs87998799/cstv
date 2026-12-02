@@ -236,7 +236,7 @@
     .cs-menu-item:hover { background: rgba(255,255,255,.08); }
     .cs-menu-item.active { background: rgba(255,255,255,.2); color: #fff; }
     .cs-center-btn { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-    .yt-mode #playerPipBtn, .yt-mode #playerQualityBtn { display: none !important; }
+    .yt-mode #playerQualityBtn { display: none !important; }
     #ytHost iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
     .iframe-mode .vid-only { display: none !important; }
     .iframe-mode #playerPlayPauseBtn { display: none; }
@@ -1433,7 +1433,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       <button id="playerBackBtn"></button><button id="playerFwdBtn"></button>
       <button id="playerSpeedBtn"><span id="playerSpeedLabel">1x</span></button>
       <button id="playerQualityBtn"><span id="playerQualityBadge">Auto</span></button>
-      <button id="playerPipBtn"></button>
       <span id="playerAspectLabel"></span><span id="playerFavText"></span><span id="autoHideTimerBadge"></span>
       <button id="hidePopupDrawerBtn"></button>
     </div>
@@ -4974,19 +4973,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       syncFsClass();
     }
 
-    async function togglePip() {
-      const v = $p('liveVideoEl');
-      try {
-        if (document.pictureInPictureElement) await document.exitPictureInPicture();
-        else if (v.requestPictureInPicture) await v.requestPictureInPicture();
-        else if (v.webkitSupportsPresentationMode && v.webkitSetPresentationMode) {
-          v.webkitSetPresentationMode(v.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
-        } else throw new Error('unsupported');
-      } catch (e) {
-        setPlayerStatus('এই ডিভাইসে পিকচার-ইন-পিকচার সাপোর্ট করে না', 2200);
-      }
-    }
-
     function syncVolumeUI() {
       if (ytMode) return;
       const v = $p('liveVideoEl');
@@ -5275,12 +5261,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         closePlayerMenu();
         showPlayerOverlaysAndStart5sTimer();
       });
-
-      // PiP / Fullscreen
-      const pipOk = !!(document.pictureInPictureEnabled || (video.webkitSupportsPresentationMode && video.webkitSetPresentationMode));
-      if (!pipOk) $p('playerPipBtn').classList.add('hidden');
-      $p('playerPipBtn').addEventListener('click', togglePip);
-      $p('playerFullscreenBtn').addEventListener('click', togglePlayerFullscreen);
+        // Fullscreen
+        $p('playerFullscreenBtn').addEventListener('click', togglePlayerFullscreen);
       const fsSync = () => syncFsClass();
       document.addEventListener('fullscreenchange', fsSync);
       document.addEventListener('webkitfullscreenchange', fsSync);
@@ -5333,8 +5315,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         else if (e.key === ' ' || e.key.toLowerCase() === 'k') { e.preventDefault(); if (ytMode && ytPlayer) { try { (ytPlayer.getPlayerState() === 1) ? ytPlayer.pauseVideo() : ytPlayer.playVideo(); } catch (er) {} } else if (!playerIframeMode) { video.paused ? video.play().catch(() => {}) : video.pause(); } }
         else if (e.key.toLowerCase() === 'm') { if (ytMode && ytPlayer) { try { ytPlayer.isMuted() ? ytPlayer.unMute() : ytPlayer.mute(); } catch (er) {} } else video.muted = !video.muted; }
         else if (e.key.toLowerCase() === 'f') { togglePlayerFullscreen(); }
-        else if (e.key.toLowerCase() === 'p') { togglePip(); }
-        else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
+else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         else if (e.key.toLowerCase() === 'l') { skipBy(10); }
       });
     }
@@ -10289,5 +10270,51 @@ html.tv-mode a {
 }
 </style>
 <script src="./sarah-enhancements.js?v=3" defer></script>
+
+<style id="sarah-fast-browse-v9">
+/* Faster homepage browsing: remove decorative motion and expensive hover effects. */
+#liveTvCirclesTrack, #eplRowTrack, #saffRowTrack, #dramaRowTrack,
+#topCategoryNav, #appCatBar, #appGrid, #heroTrack, #upTrack {
+  scroll-behavior: auto !important;
+  overscroll-behavior-x: contain;
+}
+.channel-ring, #discoverGrid > button, .app-chip, .app-card,
+#heroTrack .hs, #upTrack .hs, .hero-dot {
+  transition: none !important;
+  animation: none !important;
+}
+.channel-ring:hover, .channel-ring:active,
+#discoverGrid > button:hover, #discoverGrid > button:active,
+.app-chip:active, .app-card:active {
+  transform: none !important;
+  box-shadow: none !important;
+}
+#heroTrack .hs .hs-art, #upTrack .hs .hs-art,
+#heroTrack .hs .hs-art img, #upTrack .hs .hs-art img,
+#heroTrack .hs .hs-vid, #upTrack .hs .hs-vid,
+#heroTrack .hs .hs-body > *, #upTrack .hs .hs-body > * {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+}
+#heroTrack .hs .hs-body > *, #upTrack .hs .hs-body > * {
+  opacity: 1 !important;
+  transform: none !important;
+}
+#heroTrack .hs-live i, #upTrack .hs-live i, .live-dot {
+  animation: none !important;
+}
+#heroTrack .hs-art, #upTrack .hs-art,
+#heroTrack .hs-body, #upTrack .hs-body {
+  will-change: auto !important;
+}
+@media (max-width: 900px) {
+  #heroWrap, #upCard, #discoverGrid, .channel-ring {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+</style>
+
 </body>
 </html>
