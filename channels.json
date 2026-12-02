@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-01T01:29:40+00:00",
-  "count": 802,
+  "updated": "2026-12-02T01:42:51+00:00",
+  "count": 804,
   "channels": [
     {
       "id": "AnandaTV.bd",
@@ -1744,6 +1744,18 @@
       "backups": []
     },
     {
+      "id": "CCTVKunnamkulam.in",
+      "name": "CCTV Kunnamkulam",
+      "country": "IN",
+      "categories": [
+        "entertainment"
+      ],
+      "languages": [],
+      "logo": "https://i.ibb.co/ndPywxZ/cctv-logo.jpg",
+      "url": "https://96vd9q4kyxq7-hls-live.5centscdn.com/livestream/f25aeb3e9210967d546a077de6e105e4.sdp/chunks.m3u8",
+      "backups": []
+    },
+    {
       "id": "CCV.in",
       "name": "CCV",
       "country": "IN",
@@ -1898,7 +1910,7 @@
         "entertainment"
       ],
       "languages": [],
-      "logo": "https://play-lh.googleusercontent.com/jVbypmZKBHnQD2xcN_p_6CitA-oxAzm_iU5HePN8mmAppOwH5BJaV5taGNdbsIpUyqM",
+      "logo": "https://play-lh.googleusercontent.com/i1oMnqeHg0lx5Dz-cndC9KWlDiwcY12_fif6YIVRYWZbw2CgpuGzabrWTPeh2aAa61PYXxSvWPtYlbSOLPbYmDs",
       "url": "https://live.skystream.in/live/citytv2924/index.m3u8",
       "backups": []
     },
@@ -3238,8 +3250,8 @@
       "logo": "https://dtil.tmsimg.com/assets/s143032_ld_h15_aa.png?lock=720x540",
       "url": "https://d2iclbsmm559pr.cloudfront.net/7dda7e8e5e4a49ff9ac6e6e78a5e6ae0/etv0NXKE.m3u8",
       "backups": [
-        "https://d37d7pfp7vjqhh.cloudfront.net/v1/master/9d43eacaed199f8d5883927e7aef514a8a08e108/ETV_TS_H264_cloud_in/index.m3u8",
-        "https://dsfx2j049ew4p.cloudfront.net/v1/9c5e28cb0cfc44c4b533592a24e2e939/airtCITR1.m3u8"
+        "https://dsfx2j049ew4p.cloudfront.net/v1/9c5e28cb0cfc44c4b533592a24e2e939/airtCITR1.m3u8",
+        "https://mumbai-edge.smartplaytv.in/ETVTG/index.m3u8"
       ]
     },
     {
@@ -6742,6 +6754,18 @@
         "https://vglivessai.akamaized.net/ptnr-lg/title-NKR_TV/sg/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/3e4833d1-e98f-4fc4-8868-6d31dc2ea843/index.m3u8",
         "https://vglivessai.akamaized.net/sg/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/bd25b31b-5ce2-453d-a544-d073555d85f3/index.m3u8"
       ]
+    },
+    {
+      "id": "NMMediaChannelHD.in",
+      "name": "NM Media Channel HD",
+      "country": "IN",
+      "categories": [
+        "entertainment"
+      ],
+      "languages": [],
+      "logo": "https://play-lh.googleusercontent.com/bS6HNpsLqv-Irw64TaPYqk3o8AlMiA96GJjD8qUfIzgtoeC23CCLrGW5iReGh1jMlP7djBZhxsJ_2wFLWpHB",
+      "url": "https://live.skystream.in/live/newmedia2924/index.m3u8",
+      "backups": []
     },
     {
       "id": "NonStopBharat.in",
@@ -10360,8 +10384,7 @@
       "logo": "https://i.imgur.com/mxx05Z9.png",
       "url": "https://vidaa.kableone.com/hls/live/2111218/YrfMusic/1.m3u8",
       "backups": [
-        "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-yrfmusic-xiaomi/playlist.m3u8",
-        "https://d14c63magvk61v.cloudfront.net/strm/channels/yrfmusic/master.m3u8"
+        "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01412-xiaomiasia-yrfmusic-xiaomi/playlist.m3u8"
       ]
     },
     {
