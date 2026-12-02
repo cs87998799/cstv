@@ -245,7 +245,7 @@
     /* ===== App UI (WebView / installed app) ===== */
     #appUI { display: none; position: fixed; inset: 0; flex-direction: column; background: #000; color: #fff; z-index: 10; }
     html.app-mode body { background: #000; padding-bottom: 0 !important; display: block; min-height: 0; }
-    html.app-mode body > *:not(#appUI):not(#toastBox):not(#splashScreen):not(#phoneLoginModal):not(#customStreamModal):not(#dailyModal):not(style):not(script) { display: none !important; }
+    html.app-mode body > *:not(#appUI):not(#toastBox):not(#splashScreen):not(#customStreamModal):not(#dailyModal):not(style):not(script) { display: none !important; }
     html.app-mode #appUI { display: flex; }
     #appCatBar, #appGrid { -webkit-overflow-scrolling: touch; }
     .app-chip { padding: 11px 22px; border-radius: 999px; background: #2c2c2e; color: #e5e5e5; font-size: 16px; font-weight: 500; white-space: nowrap; flex-shrink: 0; transition: background .15s, transform .15s; }
@@ -772,14 +772,6 @@ html[data-sx-theme]:not([data-sx-theme="pink"]) .shadow-pink-600\/30 { --tw-shad
     border-bottom: 2.5px solid #ec4899 !important;
     transform: none !important;
   }
-  /* Subscribe / Profile Pill in Header */
-  #signInTopBtn {
-    background: linear-gradient(90deg, #9333ea 0%, #ec4899 100%) !important;
-    border: 0 !important;
-    box-shadow: 0 4px 18px rgba(236, 72, 153, 0.45);
-    font-weight: 700 !important;
-  }
-
   /* Full-Bleed Vertical Poster Hero */
   #heroWrap {
     margin: -8px 0 0 !important;
@@ -1069,10 +1061,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         <button id="headerSearchBtn" aria-label="Search" class="w-9 h-9 rounded-full bg-white/8 border border-white/15 text-white flex items-center justify-center active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>
-<button id="signInTopBtn" class="border border-white/60 hover:border-pink-400 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-full transition active:scale-95 flex items-center gap-1.5">
-          <span id="signInTopText">Sign In</span>
-        </button>
-      </div>
+</div>
     </div>
 
     <!-- Dynamic Horizontal Category Bar -->
@@ -1209,19 +1198,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     <!-- SETTINGS VIEW -->
     <section id="viewSettings" class="hidden px-4 py-4 space-y-5">
       <h2 class="text-xl font-bold">Sarah TV Account & App Settings</h2>
-
-      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div id="settingsAvatar" class="w-12 h-12 rounded-full toffee-gradient flex items-center justify-center text-lg font-extrabold">G</div>
-          <div>
-            <h3 id="settingsUserName" class="font-bold text-base">Guest User</h3>
-            <p id="settingsUserPhone" class="text-xs text-slate-400">Not signed in • Create Account / Login</p>
-          </div>
-        </div>
-        <button id="settingsAuthActionBtn" class="px-4 py-2 rounded-xl toffee-gradient text-xs font-bold shadow">Sign In</button>
-      </div>
-
-      <div id="layoutCard" class="p-4 rounded-2xl bg-white/5 border border-white/10">
+<div id="layoutCard" class="p-4 rounded-2xl bg-white/5 border border-white/10">
         <p class="font-semibold text-sm">Layout</p>
         <p class="text-xs text-slate-400 mb-3">Phone বা TV, যেটা বেছে নেবেন অ্যাপ সেই layout-এই চলবে</p>
         <div id="layoutSeg" class="grid grid-cols-3 gap-2">
@@ -1499,52 +1476,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     </div>
     <div id="appCatBar" class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-4 flex-shrink-0"></div>
     <div id="appGrid" class="flex-1 overflow-y-auto"></div>
-  </div>
-
-  <!-- REAL-TIME LOGIN MODAL (Firebase) -->
-  <div id="phoneLoginModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-[#14101f] border border-pink-500/35 p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="accountModalTitle" class="text-lg font-extrabold text-white">Sarah TV Login</h3>
-          <p id="accountModalSub" class="text-xs text-slate-400">রিয়েল-টাইম অ্যাকাউন্টে সাইন-ইন করুন</p>
-        </div>
-        <button id="closeLoginModalBtn" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
-      </div>
-
-      <div class="space-y-3">
-        <div id="rtNameWrap" class="hidden">
-          <label class="block text-xs font-semibold text-slate-300 mb-1">আপনার নাম</label>
-          <input id="accountUsernameInput" type="text" maxlength="32" placeholder="যেমন: Sarah" class="w-full bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Email</label>
-          <input id="accountEmailInput" type="email" autocomplete="email" placeholder="example@gmail.com" class="w-full bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
-          <input id="accountPasswordInput" type="password" minlength="6" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500" />
-        </div>
-
-        <p id="rtAuthError" class="hidden text-xs text-rose-400 font-medium"></p>
-
-        <button id="loginAccountBtn" type="button" class="w-full py-3 rounded-xl toffee-gradient font-bold text-sm text-white shadow-lg active:scale-95 transition">Login</button>
-        <button id="createAccountBtn" type="button" class="hidden w-full py-3 rounded-xl toffee-gradient font-bold text-sm text-white shadow-lg active:scale-95 transition">Create Account</button>
-
-        <div class="flex items-center gap-2 text-[11px] text-slate-500">
-          <span class="flex-1 h-px bg-white/10"></span>অথবা<span class="flex-1 h-px bg-white/10"></span>
-        </div>
-
-        <button id="googleLoginBtn" type="button" class="w-full py-2.5 rounded-xl bg-white text-slate-900 font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
-          <span>G</span><span>Continue with Google</span>
-        </button>
-
-        <p class="text-center text-xs text-slate-400">
-          <span id="accountSwitchPrompt">অ্যাকাউন্ট নেই?</span>
-          <button id="switchAccountModeBtn" type="button" class="font-bold text-pink-400 ml-1">নতুন Account খুলুন</button>
-        </p>
-      </div>
-    </div>
   </div>
 
   <!-- TOAST BOX & CUSTOM STREAM MODAL -->
@@ -5830,24 +5761,6 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
     }
 
     function syncAuthAndSettingsUI() {
-      const signInTopText = document.getElementById('signInTopText');
-      const settingsUserName = document.getElementById('settingsUserName');
-      const settingsUserPhone = document.getElementById('settingsUserPhone');
-      const settingsAvatar = document.getElementById('settingsAvatar');
-      const settingsAuthActionBtn = document.getElementById('settingsAuthActionBtn');
-      if (state.userName) {
-        if (signInTopText) signInTopText.textContent = state.userName;
-        if (settingsUserName) settingsUserName.textContent = state.userName;
-        if (settingsUserPhone) settingsUserPhone.textContent = 'Username Account • Logged In';
-        if (settingsAvatar) settingsAvatar.textContent = state.userName.slice(0,1).toUpperCase();
-        if (settingsAuthActionBtn) settingsAuthActionBtn.textContent = 'Sign Out';
-      } else {
-        if (signInTopText) signInTopText.textContent = 'Sign In';
-        if (settingsUserName) settingsUserName.textContent = 'Guest User';
-        if (settingsUserPhone) settingsUserPhone.textContent = 'Not signed in • Create Account / Login';
-        if (settingsAvatar) settingsAvatar.textContent = 'G';
-        if (settingsAuthActionBtn) settingsAuthActionBtn.textContent = 'Sign In';
-      }
       document.getElementById('settingQualitySelect').value = state.quality;
       document.getElementById('customJsonUrlInput').value = state.jsonUrl || './channels.json';
     }
@@ -9227,181 +9140,6 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
 </style>
 
 
-<!-- Firebase Real-Time Auth + Firestore SDK -->
-
-
-
-<script src="./firebase-config.js"></script>
-<script>
-(function initRealtimeAuth() {
-  // Replace placeholders with Firebase Console > Project settings > Web app config.
-  // Firebase client config is public; protect all Firestore data with security rules.
-  const FIREBASE_CONFIG = window.SARAH_FIREBASE_CONFIG || {
-    apiKey: "YOUR_API_KEY", authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID", appId: "YOUR_APP_ID"
-  };
-  const isConfigured = !!(FIREBASE_CONFIG.apiKey && !/^YOUR_/i.test(FIREBASE_CONFIG.apiKey) &&
-    FIREBASE_CONFIG.authDomain && !/YOUR_PROJECT/i.test(FIREBASE_CONFIG.authDomain) &&
-    FIREBASE_CONFIG.projectId && !/YOUR_PROJECT/i.test(FIREBASE_CONFIG.projectId) &&
-    FIREBASE_CONFIG.appId && !/YOUR_APP/i.test(FIREBASE_CONFIG.appId));
-  let auth = null, db = null, unsubUserDoc = null, isSignupMode = false;
-  let firebaseInitPromise = null, authListenerBound = false;
-  const $ = id => document.getElementById(id);
-  const modal = $('phoneLoginModal'), errEl = $('rtAuthError');
-  function showErr(msg) {
-    if (!errEl) return;
-    errEl.textContent = msg || '';
-    errEl.classList.toggle('hidden', !msg);
-  }
-  function openLoginModal() {
-    showErr('');
-    if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
-  }
-  function closeLoginModal() {
-    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-  }
-  function setMode(signup) {
-    isSignupMode = signup; showErr('');
-    $('rtNameWrap')?.classList.toggle('hidden', !signup);
-    $('createAccountBtn')?.classList.toggle('hidden', !signup);
-    $('loginAccountBtn')?.classList.toggle('hidden', signup);
-    if ($('accountModalTitle')) $('accountModalTitle').textContent = signup ? 'Create Sarah TV Account' : 'Sarah TV Login';
-    if ($('accountModalSub')) $('accountModalSub').textContent = signup ? 'নতুন রিয়েল-টাইম অ্যাকাউন্ট তৈরি করুন' : 'রিয়েল-টাইম অ্যাকাউন্টে সাইন-ইন করুন';
-    if ($('accountSwitchPrompt')) $('accountSwitchPrompt').textContent = signup ? 'আগে Account আছে?' : 'অ্যাকাউন্ট নেই?';
-    if ($('switchAccountModeBtn')) $('switchAccountModeBtn').textContent = signup ? 'Login করুন' : 'নতুন Account খুলুন';
-  }
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const el = document.createElement('script'); el.src = src; el.async = true;
-      el.onload = resolve; el.onerror = () => reject(new Error('Firebase SDK load failed'));
-      document.head.appendChild(el);
-    });
-  }
-  async function ensureFirebase() {
-    if (!isConfigured) throw new Error('Firebase config সেট করা হয়নি। Guest Mode চালু আছে; Firebase চালু করতে Web App config বসাতে হবে।');
-    if (auth && db) return auth;
-    if (firebaseInitPromise) return firebaseInitPromise;
-    firebaseInitPromise = (async () => {
-      if (!window.firebase) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-      if (!window.firebase.auth) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
-      if (!window.firebase.firestore) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
-      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-      auth = firebase.auth(); db = firebase.firestore();
-      if (!authListenerBound) {
-        authListenerBound = true;
-        auth.onAuthStateChanged(user => { paintAuthUI(user); startRealtimeSync(user); });
-      }
-      return auth;
-    })().catch(err => { firebaseInitPromise = null; throw err; });
-    return firebaseInitPromise;
-  }
-  function paintAuthUI(user) {
-    const top = $('signInTopText'), name = $('settingsUserName'), phone = $('settingsUserPhone');
-    const avatar = $('settingsAvatar'), btn = $('settingsAuthActionBtn');
-    if (user) {
-      const display = user.displayName || (user.email ? user.email.split('@')[0] : 'Member');
-      state.userName = display;
-      if (top) top.textContent = display.slice(0, 12);
-      if (name) name.textContent = display;
-      if (phone) phone.textContent = '● Online • ' + (user.email || '');
-      if (avatar) avatar.textContent = display.charAt(0).toUpperCase();
-      if (btn) btn.textContent = 'Logout';
-    } else {
-      state.userName = null;
-      if (top) top.textContent = 'Sign In';
-      if (name) name.textContent = 'Guest User';
-      if (phone) phone.textContent = 'Not signed in • Guest Mode';
-      if (avatar) avatar.textContent = 'G';
-      if (btn) btn.textContent = 'Sign In';
-    }
-    if (typeof saveState === 'function') saveState();
-  }
-  function startRealtimeSync(user) {
-    if (unsubUserDoc) { try { unsubUserDoc(); } catch (e) {} unsubUserDoc = null; }
-    if (!db || !user) return;
-    const ref = db.collection('users').doc(user.uid);
-    ref.set({ name: user.displayName || '', email: user.email || '', online: true,
-      lastSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
-      .catch(err => console.warn('Sarah TV profile sync:', err));
-    unsubUserDoc = ref.onSnapshot(snap => {
-      if (!snap.exists) return;
-      const data = snap.data() || {};
-      if (Array.isArray(data.favorites)) {
-        state.favorites = data.favorites;
-        if (typeof originalSaveState === 'function') originalSaveState();
-        if (typeof renderMyList === 'function') renderMyList();
-      }
-    }, err => console.warn('Sarah TV realtime sync:', err));
-  }
-  const originalSaveState = window.saveState;
-  window.saveState = function () {
-    if (typeof originalSaveState === 'function') originalSaveState();
-    if (auth && auth.currentUser && db) {
-      db.collection('users').doc(auth.currentUser.uid)
-        .set({ favorites: state.favorites || [] }, { merge: true })
-        .catch(err => console.warn('Sarah TV favorites sync:', err));
-    }
-  };
-  async function signOutUser() {
-    try {
-      await ensureFirebase();
-      if (auth.currentUser) { await auth.signOut(); showToast('Logged out'); }
-      else { setMode(false); openLoginModal(); }
-    } catch (e) { setMode(false); openLoginModal(); showErr(e.message); }
-  }
-  let logoutTap = 0;
-  $('signInTopBtn')?.addEventListener('click', async () => {
-    if (!isConfigured) { setMode(false); openLoginModal(); showErr('Firebase config সেট করা হয়নি। আপাতত Guest Mode ব্যবহার করুন।'); return; }
-    try {
-      await ensureFirebase();
-      if (auth.currentUser) {
-        const now = Date.now();
-        if (now - logoutTap < 4000) { logoutTap = 0; await auth.signOut(); showToast('Logged out'); }
-        else { logoutTap = now; showToast('Logout করতে আরেকবার চাপুন'); }
-      } else { setMode(false); openLoginModal(); }
-    } catch (e) { setMode(false); openLoginModal(); showErr(e.message); }
-  });
-  $('settingsAuthActionBtn')?.addEventListener('click', signOutUser);
-  $('closeLoginModalBtn')?.addEventListener('click', closeLoginModal);
-  $('switchAccountModeBtn')?.addEventListener('click', () => setMode(!isSignupMode));
-  $('loginAccountBtn')?.addEventListener('click', async () => {
-    try {
-      await ensureFirebase();
-      const email = ($('accountEmailInput')?.value || '').trim(), pass = $('accountPasswordInput')?.value || '';
-      if (!email || !pass) return showErr('Email ও Password দিন।');
-      await auth.signInWithEmailAndPassword(email, pass);
-      closeLoginModal(); showToast('লগইন সফল হয়েছে!');
-    } catch (e) { showErr(e.message); }
-  });
-  $('createAccountBtn')?.addEventListener('click', async () => {
-    try {
-      await ensureFirebase();
-      const name = ($('accountUsernameInput')?.value || '').trim();
-      const email = ($('accountEmailInput')?.value || '').trim(), pass = $('accountPasswordInput')?.value || '';
-      if (!name || !email || pass.length < 6) return showErr('নাম, Email এবং কমপক্ষে ৬ অক্ষরের Password দিন।');
-      const cred = await auth.createUserWithEmailAndPassword(email, pass);
-      await cred.user.updateProfile({ displayName: name });
-      paintAuthUI(cred.user); closeLoginModal(); showToast('অ্যাকাউন্ট তৈরি ও লগইন সম্পন্ন!');
-    } catch (e) { showErr(e.message); }
-  });
-  $('googleLoginBtn')?.addEventListener('click', async () => {
-    try {
-      await ensureFirebase();
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try { await auth.signInWithPopup(provider); }
-      catch (e) {
-        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-          await auth.signInWithRedirect(provider); return;
-        }
-        throw e;
-      }
-      closeLoginModal(); showToast('Google লগইন সফল হয়েছে!');
-    } catch (e) { showErr(e.message); }
-  });
-  if (isConfigured) ensureFirebase().catch(err => console.warn('Sarah TV Firebase init:', err));
-})();
-</script>
-
 <style id="sarah-ppt-banner-smooth">
   /* ===== SMOOTH PPT-STYLE SLIDESHOW BANNER ANIMATIONS ===== */
   #heroWrap, #upCard {
@@ -9704,20 +9442,17 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
     background: linear-gradient(135deg, var(--sx-acc), var(--sx-acc3)) !important;
     color: #ffffff !important;
   }
-  html[data-sx-mode="light"] #phoneLoginModal > div,
-  html[data-sx-mode="light"] #customStreamModal > div,
+  html[data-sx-mode="light"] html[data-sx-mode="light"] #customStreamModal > div,
   html[data-sx-mode="light"] #sxSheet {
     background: #ffffff !important;
     color: #0f172a !important;
   }
-  html[data-sx-mode="light"] #phoneLoginModal input,
-  html[data-sx-mode="light"] #customStreamModal input {
+  html[data-sx-mode="light"] html[data-sx-mode="light"] #customStreamModal input {
     background: #f1f5f9 !important;
     color: #0f172a !important;
     border-color: rgba(15, 23, 42, .16) !important;
   }
-  html[data-sx-mode="light"] #phoneLoginModal .text-white,
-  html[data-sx-mode="light"] #customStreamModal .text-white {
+  html[data-sx-mode="light"] html[data-sx-mode="light"] #customStreamModal .text-white {
     color: #0f172a !important;
   }
   /* App Mode Light Theme */
@@ -10025,172 +9760,7 @@ img{-webkit-user-drag:none}
   }catch(e){console.warn('compact-v6',e)}
 })();
 </script>
-<!-- ===== SARAH CHATBOT (Sarah TV assistant) ===== -->
-<style id="sarah-bot-css">
-#sbFab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:0;color:#fff;font:700 22px/1 system-ui;z-index:9998;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
-#sbPanel{position:fixed;right:10px;left:10px;margin:auto;max-width:420px;bottom:calc(84px + env(safe-area-inset-bottom,0px));height:min(72vh,580px);z-index:9999;display:none;flex-direction:column;border-radius:18px;overflow:hidden;background:#15151a;color:#eee;border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 40px rgba(0,0,0,.6);font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif}
-#sbPanel.open{display:flex}
-html[data-sx-mode=light] #sbPanel{background:#fff;color:#16181d;border-color:#d8dce6}
-#sbHead{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff}
-#sbHead b{font-size:16px}#sbHead small{display:block;opacity:.85;font-size:11px}
-#sbHead .sp{flex:1}#sbHead button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:5px 9px;font-size:12px;cursor:pointer}
-#sbLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.sbm{max-width:86%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
-.sbm.bot{align-self:flex-start;background:rgba(127,127,140,.18)}
-.sbm.me{align-self:flex-end;color:#fff}
-.sbm .ar{display:block;direction:rtl;text-align:right;font:22px/1.9 'Amiri','Scheherazade New','Noto Naskh Arabic',serif;margin-bottom:6px}
-.sbc{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.sbc button,#sbChips button{border:1px solid rgba(127,127,140,.45);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
-#sbChips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}#sbChips button{white-space:nowrap}
-#sbForm{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(127,127,140,.25)}
-#sbIn{flex:1;min-width:0;border-radius:12px;border:1px solid rgba(127,127,140,.4);background:transparent;color:inherit;padding:9px 11px;font-size:14px;outline:none}
-#sbForm button{border:0;border-radius:12px;width:42px;color:#fff;font-size:17px;cursor:pointer}
-#sbMic.on{animation:sbp 1s infinite}@keyframes sbp{50%{opacity:.4}}
-#sbFab:focus-visible,#sbPanel button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){#sbMic.on{animation:none}}
-</style>
-<div id="sbPanel" role="dialog" aria-label="Sarah chatbot">
-  <div id="sbHead" class="toffee-gradient"><div style="font-size:24px">🤖</div><div><b>Sarah</b><small>Sarah TV সহকারী</small></div><span class="sp"></span><button id="sbVl" title="Voice language">বাং</button><button id="sbX" aria-label="Close">✕</button></div>
-  <div id="sbLog" aria-live="polite"></div>
-  <div id="sbChips"></div>
-  <form id="sbForm"><button type="button" id="sbMic" class="toffee-gradient" aria-label="Voice">🎤</button><input id="sbIn" autocomplete="off" placeholder="লিখুন বা বলুন… / Type or speak…"><button class="toffee-gradient" aria-label="Send">➤</button></form>
-</div>
-<button id="sbFab" class="toffee-gradient" aria-label="Sarah chatbot">💬</button>
-<script id="sarah-bot-js">
-(function(){
-'use strict';
-var $=function(i){return document.getElementById(i)},LS=window.localStorage;
-function g(k,d){try{var v=LS.getItem(k);return v==null?d:v}catch(e){return d}}
-function s(k,v){try{LS.setItem(k,v)}catch(e){}}
-var S={l:0,vbn:true};
-var BD='০১২৩৪৫৬৭৮৯';
-function bnd(x){return String(x).replace(/\d/g,function(d){return BD[d]})}
-function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
-function norm(t){return t.toLowerCase().replace(/[০-৯]/g,function(d){return BD.indexOf(d)}).replace(/[?!।,.]/g,' ').replace(/\s+/g,' ').trim()}
-function lang(t){if(/[\u0980-\u09FF]/.test(t))return 0;if(/(koro|korun|dao|din |dekhao|chalao|chalu|bondho|kemon|ache|amar|namaj|namaz|rojar|roja|ayat|kothay|bolo|bolun|khobor|khela|khelar|jonno|boro|choto|shob|kore|hobe|lagbe|nai|ekta|kholo|jao|golapi|nil|sobuj)/.test(t.toLowerCase()))return 1;return 2}
-function has(n,re){return re.test(n)}
-function P(a){return a[S.l]||a[2]}
-var log=$('sbLog');
-function add(cls,html,acts){var m=document.createElement('div');m.className='sbm '+cls+(cls==='me'?' toffee-gradient':'');m.innerHTML=html;
-  if(acts&&acts.length){var c=document.createElement('div');c.className='sbc';acts.forEach(function(a){var b=document.createElement('button');b.type='button';b.textContent=a[0];b.onclick=a[1];c.appendChild(b)});m.appendChild(c)}
-  log.appendChild(m);log.scrollTop=log.scrollHeight;return m}
-function say(a,acts){return add('bot',P(a),acts)}
-function toast(m){try{if(window.showToast)window.showToast(m)}catch(e){}}
-/* ---------- settings ---------- */
-function applyFont(p){document.documentElement.style.fontSize=p+'%'}
-applyFont(+g('sarah_bot_font',100));
-function setMode(m){s('sarah_mode',m);var h=document.documentElement;if(m==='light'){h.setAttribute('data-sx-mode','light');h.classList.remove('dark')}else{h.removeAttribute('data-sx-mode');h.classList.add('dark')}
-  var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',m==='light'?'#f3f5fa':'#0b0b0d');
-  document.querySelectorAll('#modeSeg [data-mode-pick]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-mode-pick')===m)})}
-var COLORS={pink:/golapi|gola?pi|গোলাপি|pink/,blue:/nil|নীল|blue/,green:/sobuj|সবুজ|green/,purple:/beguni|বেগুনি|purple/,orange:/komola|কমলা|orange/,teal:/teal|টিল/,gold:/shonali|সোনালি|gold/,red:/\blal\b|লাল|red/,ocean:/ocean|সাগর|সমুদ্র/,sunset:/sunset|সূর্যাস্ত/,aurora:/aurora|অরোরা/,lava:/lava|লাভা/,candy:/candy|ক্যান্ডি/,mint:/mint|মিন্ট/,royal:/royal|রয়্যাল/};
-var CNAME={pink:['গোলাপি','golapi','pink'],blue:['নীল','nil','blue'],green:['সবুজ','sobuj','green'],purple:['বেগুনি','beguni','purple'],orange:['কমলা','komola','orange'],teal:['টিল','teal','teal'],gold:['সোনালি','shonali','gold'],red:['লাল','lal','red'],ocean:['ওশান','ocean','ocean'],sunset:['সানসেট','sunset','sunset'],aurora:['অরোরা','aurora','aurora'],lava:['লাভা','lava','lava'],candy:['ক্যান্ডি','candy','candy'],mint:['মিন্ট','mint','mint'],royal:['রয়্যাল','royal','royal']};
-function setTheme(k){s('sarah_theme',k);var h=document.documentElement;if(k==='pink')h.removeAttribute('data-sx-theme');else h.setAttribute('data-sx-theme',k)}
-var CITIES={Dhaka:/dhaka|ঢাকা/,Chittagong:/chattogram|chittagong|ctg|চট্টগ্রাম|চিটাগাং/,Sylhet:/sylhet|সিলেট/,Rajshahi:/rajshahi|রাজশাহী/,Khulna:/khulna|খুলনা/,Barisal:/barishal|barisal|বরিশাল/,Rangpur:/rangpur|রংপুর/,Mymensingh:/mymensingh|ময়মনসিংহ/,Comilla:/cumilla|comilla|কুমিল্লা/,"Cox's Bazar":/cox|কক্সবাজার/};
-function cityIn(n){for(var k in CITIES)if(CITIES[k].test(n))return k;return null}
-var CBN={Dhaka:'ঢাকা',Chittagong:'চট্টগ্রাম',Sylhet:'সিলেট',Rajshahi:'রাজশাহী',Khulna:'খুলনা',Barisal:'বরিশাল',Rangpur:'রংপুর',Mymensingh:'ময়মনসিংহ',Comilla:'কুমিল্লা',"Cox's Bazar":'কক্সবাজার'};
-function cname(c){return S.l===0?(CBN[c]||c):c}
-/* ---------- navigation ---------- */
-var PAGES={home:/home|হোম/,discover:/discover|explore|ডিসকভার/,score:/score|স্কোর/,namaz:/namaz|namaj|নামাজ/,mylist:/mylist|my list|favou?rite|মাইলিস্ট|প্রিয়/,settings:/setting|সেটিং/};
-var PN={home:['হোম','Home','Home'],discover:['ডিসকভার','Discover','Discover'],score:['স্কোর','Score','Score'],namaz:['নামাজ','Namaz','Namaz'],mylist:['মাইলিস্ট','My List','My List'],settings:['সেটিংস','Settings','Settings']};
-function nav(k){var b=document.querySelector('.bottom-nav-btn[data-nav="'+k+'"]');if(b){b.click();return true}return false}
-/* ---------- channels ---------- */
-var BNMAP=[['টি স্পোর্টস','t sports'],['গাজী','gazi'],['জমুনা','jamuna'],['এটিএন','atn'],['বাংলা','bangla'],['স্টার','star'],['স্পোর্টস','sports'],['নিউজ','news'],['সোনি','sony'],['চ্যানেল আই','channel i'],['এনটিভি','ntv'],['আরটিভি','rtv'],['ডিজনি','disney'],['কার্টুন','cartoon'],['মুভি','movie'],['ক্রিকেট','cricket'],['ফুটবল','football']];
-var STOP=/\b(chalao|chalu|chalan|play|open|dekhao|dekhbo|dekhi|dekhte|channel|khuj|khujo|khujun|find|search|watch|lagao|koro|korun|dao|din|ta|ke|er|tv|the|please|plz|a|to|ki|kon|ekta|amake|amar|me|show)\b/g;
-var BSTOP=/(দেখাও|দেখবো|দেখতে|দেখি|চালাও|চালু|চালান|খুলো|খুলুন|চ্যানেল|খুঁজে|খুঁজ|খুজ|লাগাও|করো|করুন|দাও|দিন|টা|টি|কে|আমাকে|আমি|একটা)/g;
-var PV=/(chalao|chalu|chalan|play|open|dekhao|dekhbo|dekhi|dekhte|channel|khuj|find|search|watch|lagao|দেখাও|দেখবো|দেখতে|চালাও|চালু|চালান|খুলো|চ্যানেল|খুঁজ|খুজ|লাগাও)/;
-function chList(){try{return CHANNELS}catch(e){return []}}
-function findCh(n){var q=n;BNMAP.forEach(function(p){q=q.split(p[0]).join(' '+p[1]+' ')});q=q.replace(BSTOP,' ').replace(STOP,' ').replace(/\s+/g,' ').trim();if(!q)return null;
-  var tk=q.split(' ').filter(Boolean),L=chList(),sc=[];
-  L.forEach(function(c){var h=((c.name||'')+' '+(c.shortLabel||'')+' '+(c.category||'')).toLowerCase(),hit=0;tk.forEach(function(t){if(h.indexOf(t)>-1)hit++});if(hit)sc.push({c:c,f:hit/tk.length,e:((c.name||'').toLowerCase()===q)?1:0})});
-  sc.sort(function(a,b){return b.e-a.e||b.f-a.f});if(!sc.length||sc[0].f<.5)return null;return {q:q,list:sc.filter(function(x){return x.f===sc[0].f}).map(function(x){return x.c})}}
-function playCh(c){try{openPlayerByChannelId(c.id)}catch(e){try{playAppChannel(chList().indexOf(c))}catch(e2){}}}
-function chBtns(a){return a.slice(0,5).map(function(c){return [c.shortLabel||c.name,function(){playCh(c)}]})}
-/* ---------- prayer ---------- */
-function t12(t){var p=t.split(':'),h=+p[0],m=p[1].slice(0,2),ap=h>=12?'PM':'AM';h=h%12||12;var r=h+':'+m+' '+ap;return S.l===0?bnd(r).replace('PM','অপরাহ্ণ').replace('AM','পূর্বাহ্ণ'):r}
-var PR=[['Fajr','ফজর','Fajr'],['Dhuhr','যোহর','Zuhr'],['Asr','আসর','Asr'],['Maghrib','মাগরিব','Maghrib'],['Isha','এশা','Isha']];
-async function prayer(n,roja){var c=cityIn(n)||g('sarah_bot_city','Dhaka');
-  var m=say(['⏳ সময় আনছি…','⏳ Shomoy ante6hi…'.replace('6','c'),'⏳ Fetching times…']);
-  try{var r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(c)+'&country=Bangladesh&method=1&school=1'),j=await r.json(),t=j.data.timings;
-    var now=new Date(),nm=now.getHours()*60+now.getMinutes(),nx=null;PR.forEach(function(p){var q=t[p[0]].split(':');if(!nx&&(+q[0])*60+(+q[1])>nm)nx=p});
-    var L=S.l,out;
-    if(roja){out=['🌙 '+cname(c)+'-এর আজকের সময়:\nসেহরি শেষ: '+t12(t.Fajr)+'\nইফতার: '+t12(t.Maghrib),'🌙 '+c+'-er ajker shomoy:\nSehri shesh: '+t12(t.Fajr)+'\nIftar: '+t12(t.Maghrib),'🌙 Today in '+c+':\nSehri ends: '+t12(t.Fajr)+'\nIftar: '+t12(t.Maghrib)][L]}
-    else{var rows=PR.map(function(p){return p[L===0?1:2]+': '+t12(t[p[0]])}).join('\n');var nt=nx?(L===0?'\n\n⏭ পরবর্তী: '+nx[1]+' '+t12(t[nx[0]]):'\n\n⏭ '+(L===1?'Porer namaj: ':'Next: ')+nx[2]+' '+t12(t[nx[0]])):'';
-      out=['🕌 '+cname(c)+'-এর আজকের নামাজের সময়:\n'+rows+nt,'🕌 '+c+'-er ajker namajer shomoy:\n'+rows+nt,'🕌 Prayer times for '+c+' today:\n'+rows+nt][L]}
-    m.textContent=out}catch(e){m.textContent=P(['সময় আনা গেল না। ইন্টারনেট চেক করে আবার চেষ্টা করুন, অথবা নামাজ ট্যাব দেখুন।','Shomoy ana gelo na. Internet check kore abar try korun, othoba Namaz tab dekhun.','Could not load times. Check your connection or open the Namaz tab.'])}
-  log.scrollTop=log.scrollHeight}
-/* ---------- quran ---------- */
-var SUR={fatiha:1,ফাতিহা:1,baqara:2,baqarah:2,বাকারা:2,imran:3,ইমরান:3,nisa:4,নিসা:4,kahf:18,কাহফ:18,yasin:36,ইয়াসিন:36,rahman:55,রহমান:55,waqia:56,ওয়াকিয়া:56,mulk:67,মূলক:67,ikhlas:112,ইখলাস:112,falaq:113,ফালাক:113,nas:114,নাস:114,kawsar:108,kausar:108,কাউসার:108,asr:103,kafirun:109,কাফিরুন:109,duha:93,দুহা:93,sharh:94};
-async function ayat(n){var ref,nums=(n.match(/\d+/g)||[]).map(Number);
-  if(/kursi|কুরসি|কুরছি/.test(n))ref='2:255';
-  else{var sn=null;for(var k in SUR)if(n.indexOf(k)>-1){sn=SUR[k];break}
-    if(sn&&nums.length)ref=sn+':'+nums[0];else if(sn)ref=sn+':1';
-    else if(nums.length>=2)ref=nums[0]+':'+nums[1];else if(nums.length===1&&nums[0]<=114)ref=nums[0]+':1';else ref=String(1+Math.floor(Math.random()*6236))}
-  var m=say(['⏳ আয়াত আনছি…','⏳ Ayat anchi…','⏳ Fetching ayah…']);
-  try{var r=await fetch('https://api.alquran.cloud/v1/ayah/'+ref+'/editions/quran-uthmani,bn.bengali,en.sahih'),j=await r.json();if(j.code!==200)throw 0;var d=j.data,ar=d[0],bn=d[1],en=d[2];
-    var tr=S.l===2?en.text:bn.text,nm=ar.surah.englishName+' ('+(S.l===0?bnd(ar.surah.number+':'+ar.numberInSurah):ar.surah.number+':'+ar.numberInSurah)+')';
-    m.innerHTML='<span class="ar">'+esc(ar.text)+'</span>'+esc(tr)+'\n— '+esc(nm);
-    if(S.l===1&&nums.length<2&&!/kursi/.test(n))m.innerHTML+='\n(Surah:ayat number dile ami thik ayat ta dekhabo, jemon "surah 2 ayat 255")'}
-  catch(e){m.textContent=P(['আয়াত আনা যায়নি। সূরা ও আয়াত নম্বর দিয়ে আবার বলুন, যেমন "সূরা ২ আয়াত ২৫৫"।','Ayat ana jayni. Surah ar ayat number diye abar bolun, jemon "surah 2 ayat 255".','Could not load the ayah. Try again with surah and ayah numbers, e.g. "surah 2 ayah 255".'])}
-  log.scrollTop=log.scrollHeight}
-/* ---------- scores / schedule ---------- */
-var LG=['eng.1','esp.1','uefa.champions','ger.1','ita.1','fra.1'];
-async function scores(upcoming){var m=say(['⏳ খেলার তথ্য আনছি…','⏳ Khelar tothyo anchi…','⏳ Loading matches…']);
-  try{var rs=await Promise.allSettled(LG.map(function(l){return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+l+'/scoreboard').then(function(r){return r.json()})})),ev=[];
-    rs.forEach(function(r){if(r.status==='fulfilled'&&r.value.events)ev=ev.concat(r.value.events)});
-    if(!ev.length)throw 0;
-    var st=function(e){return e.status.type.state},tm=function(e){return new Date(e.date).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dhaka'})},dt=function(e){return new Date(e.date).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Asia/Dhaka'})};
-    var line=function(e){var c=e.competitions[0].competitors,h=c.filter(function(x){return x.homeAway==='home'})[0]||c[0],a=c.filter(function(x){return x.homeAway==='away'})[0]||c[1];return h.team.shortDisplayName+' '+(st(e)==='pre'?'vs':h.score+'–'+a.score)+' '+a.team.shortDisplayName};
-    var live=ev.filter(function(e){return st(e)==='in'}),pre=ev.filter(function(e){return st(e)==='pre'}).sort(function(a,b){return new Date(a.date)-new Date(b.date)}),post=ev.filter(function(e){return st(e)==='post'});
-    var L=S.l,out;
-    if(upcoming||!live.length&&!post.length){out=pre.slice(0,7).map(function(e){return '• '+line(e)+' — '+dt(e)+', '+tm(e)+' (BD)'}).join('\n');
-      out=out?[ '📅 আসন্ন ফুটবল ম্যাচ:\n','📅 Asha khelagulo:\n','📅 Upcoming football matches:\n'][L]+out:P(['এখন কোনো ম্যাচের তথ্য নেই।','Ekhon kono match er info nai.','No matches found right now.'])}
-    else{var a=live.length?live:post.slice(0,7);out=([ '⚽ '+(live.length?'লাইভ খেলা':'সাম্প্রতিক ফলাফল')+':\n','⚽ '+(live.length?'Live khela':'Shomprotik result')+':\n','⚽ '+(live.length?'Live now':'Recent results')+':\n'][L])+a.slice(0,7).map(function(e){return '• '+line(e)+(live.length?' ('+e.status.type.shortDetail+')':'')}).join('\n')}
-    m.textContent=out;
-    var b=document.createElement('div');b.className='sbc';var x=document.createElement('button');x.textContent=P(['স্কোর ট্যাব খুলুন','Score tab kholo','Open Score tab']);x.onclick=function(){nav('score');close()};b.appendChild(x);m.appendChild(b)}
-  catch(e){m.textContent=P(['লাইভ তথ্য আনা যায়নি। স্কোর ট্যাব দেখুন।','Live tothyo ana jayni. Score tab dekhun.','Could not load live data. Check the Score tab.']);nav('score')}
-  log.scrollTop=log.scrollHeight}
-/* ---------- brain ---------- */
-function helpMsg(){say(['আমি সারাহ 👋 যা পারি:\n• চ্যানেল খোঁজা/চালানো — "টি স্পোর্টস চালাও"\n• নামাজ ও সেহরি-ইফতারের সময়\n• খেলার স্কোর ও আসন্ন সূচি\n• কুরআনের আয়াত — "সূরা ২ আয়াত ২৫৫"\n• সেটিংস — "ডার্ক মোড চালু করো", "নীল থিম", "ফন্ট বড় করো", "শহর সিলেট করো"','Ami Sarah 👋 ja parbo:\n• Channel khuja/chalano — "t sports chalao"\n• Namaj o sehri-iftar er shomoy\n• Khelar score o upcoming schedule\n• Quran er ayat — "surah 2 ayat 255"\n• Settings — "dark mode chalu koro", "nil theme", "font boro koro", "city Sylhet koro"','I\'m Sarah 👋 I can:\n• Find and play channels — "play T Sports"\n• Prayer, sehri and iftar times\n• Live scores and upcoming matches\n• Quran verses — "surah 2 ayah 255"\n• Change settings — "dark mode", "blue theme", "bigger font", "city Sylhet"'])}
-async function handle(raw){var n=norm(raw);S.l=lang(raw);add('me',esc(raw));
-  var navV=/(kholo|khulo|khol|jao|jan|open|go to|যাও|যান|খোলো|খুলো|খুলুন|ওপেন|নিয়ে)/.test(n),pw=null;for(var k in PAGES)if(PAGES[k].test(n)){pw=k;break}
-  if(/^(hi|hello|hey|salam|assalam|সালাম|আসসালাম|হাই|হ্যালো|হেলো|kemon acho|কেমন আছ)/.test(n)){say(['ওয়ালাইকুম আসসালাম! আমি সারাহ 😊 কী করতে পারি?','Assalamu alaikum! Ami Sarah 😊 ki korte pari?','Hello! I\'m Sarah 😊 How can I help?']);return}
-  if(/^(help|sahajjo|সাহায্য)|ki ki (parbe|paro|korte)|কি কি পার|কী কী পার|what can you/.test(n)){helpMsg();return}
-  /* settings */
-  if(/font|ফন্ট|অক্ষর|akhor|লেখা/.test(n)){var cur=+g('sarah_bot_font',100),up=/boro|বড়|big|large|increase|বাড়|bar/.test(n),dn=/choto|ছোট|small|decrease|কম|komao/.test(n);if(/normal|reset|স্বাভাবিক/.test(n))cur=100;else if(up)cur=Math.min(140,cur+10);else if(dn)cur=Math.max(90,cur-10);else{say(['ফন্ট "বড়" নাকি "ছোট" করবো?','Font "boro" korbo na "choto"?','Should I make the font bigger or smaller?']);return}
-    s('sarah_bot_font',cur);applyFont(cur);say(['✅ ফন্ট '+bnd(cur)+'% করা হয়েছে।','✅ Font '+cur+'% kora hoyeche.','✅ Font size is now '+cur+'%.']);return}
-  if(/\b(dark|light)\b|ডার্ক|লাইট|অন্ধকার/.test(n)&&!/theme color/.test(n)){var lt=/light|লাইট|সাদা/.test(n);setMode(lt?'light':'dark');say([lt?'☀️ লাইট মোড চালু হয়েছে।':'🌙 ডার্ক মোড চালু হয়েছে।',lt?'☀️ Light mode chalu hoyeche.':'🌙 Dark mode chalu hoyeche.',lt?'☀️ Light mode is on.':'🌙 Dark mode is on.']);return}
-  var col=null;for(var ck in COLORS)if(COLORS[ck].test(n)){col=ck;break}
-  if(col&&/theme|থিম|rong|রঙ|color|colour|koro|করো|করুন|dao|দাও/.test(n)&&!/ayat|surah/.test(n)){setTheme(col);say(['🎨 থিম '+CNAME[col][0]+' করা হয়েছে।','🎨 Theme '+CNAME[col][1]+' kora hoyeche.','🎨 Theme changed to '+CNAME[col][2]+'.']);return}
-  var cty=cityIn(n);
-  if(cty&&/city|shohor|শহর|jela|জেলা|location|koro|করো|করুন|set/.test(n)&&!/namaj|namaz|নামাজ|নামায|roja|rojar|রোজা|সেহরি|ইফতার|sehri|iftar|prayer|azan|আজান/.test(n)){s('sarah_bot_city',cty);say(['📍 শহর '+cname(cty)+' সেট হয়েছে। এখন থেকে নামাজের সময় এই শহরের হবে।','📍 City '+cty+' set hoyeche. Ekhon theke namajer shomoy ei shohorer hobe.','📍 City set to '+cty+'. Prayer times will use it.']);return}
-  /* navigation */
-  if(navV&&pw){nav(pw);say(['✅ '+PN[pw][0]+' খোলা হলো।','✅ '+PN[pw][1]+' kholا hoyeche.'.replace('ا',''),'✅ Opened '+PN[pw][2]+'.']);close();return}
-  /* topics */
-  if(/ayat|ayah|আয়াত|quran|কুরআন|কোরআন|surah|sura\b|সূরা|সুরা|কুরসি|kursi/.test(n)||Object.keys(SUR).some(function(k){return n.indexOf(k)>-1&&/\d/.test(n)})){ayat(n);return}
-  if(/roja|rojar|রোজা|রোজার|sehri|সেহরি|সাহরি|iftar|ইফতার/.test(n)){prayer(n,true);return}
-  if(/namaj|namaz|নামাজ|নামায|azan|আজান|salat|prayer|waqt|ওয়াক্ত|fajr|zuhr|asr|maghrib|isha|ফজর|যোহর|আসর|মাগরিব|এশা/.test(n)){prayer(n,false);return}
-  var chm=findCh(n);
-  if(chm&&PV.test(n)){var c0=chm.list[0];playCh(c0);say(['▶️ "'+(c0.name)+'" চালু করছি।','▶️ "'+c0.name+'" chalu korchi.','▶️ Playing "'+c0.name+'".'],chm.list.length>1?chBtns(chm.list.slice(1)):null);return}
-  if(/upcoming|schedule|shomoysuchi|সময়সূচি|সূচি|kokhon|কখন|porer khela|পরবর্তী|next match|আসন্ন/.test(n)){scores(true);return}
-  if(/score|স্কোর|khela|খেলা|match|ম্যাচ|football|ফুটবল|cricket|ক্রিকেট|result|ফলাফল|live/.test(n)){scores(false);return}
-  if(chm){say(['এই চ্যানেলগুলো পেলাম, কোনটা চালাবো?','Ei channelgulo pelam, konta chalabo?','Found these channels — which one?'],chBtns(chm.list));return}
-  if(PV.test(n)){say(['এই নামে কোনো চ্যানেল পাইনি। অন্য নামে চেষ্টা করুন বা ডিসকভার ট্যাব দেখুন।','Ei name e kono channel pai ni. Onno name e try korun ba Discover tab dekhun.','No channel matched that name. Try another name or browse Discover.'],[[P(['ডিসকভার খুলুন','Discover kholo','Open Discover']),function(){nav('discover');close()}]]);return}
-  say(['দুঃখিত, বুঝতে পারিনি। "সাহায্য" লিখলে আমি কী কী পারি দেখতে পাবেন।','Sorry, bujhte parini. "help" likhle ami ki ki pari dekhte parben.','Sorry, I didn\'t get that. Type "help" to see what I can do.'])}
-/* ---------- UI ---------- */
-function open_(){$('sbPanel').classList.add('open');$('sbIn').focus()}
-function close(){$('sbPanel').classList.remove('open')}
-$('sbFab').onclick=function(){$('sbPanel').classList.contains('open')?close():open_()};$('sbX').onclick=close;
-$('sbForm').onsubmit=function(e){e.preventDefault();var v=$('sbIn').value.trim();if(!v)return;$('sbIn').value='';handle(v)};
-[['নামাজের সময়','namaj time'],['লাইভ স্কোর','live score'],['আয়াতুল কুরসি','ayatul kursi'],['ডার্ক মোড','dark mode'],['আসন্ন খেলা','upcoming match']].forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c[0];b.onclick=function(){handle(c[1]===('namaj time')?'নামাজের সময়':c[0])};$('sbChips').appendChild(b)});
-$('sbVl').onclick=function(){S.vbn=!S.vbn;this.textContent=S.vbn?'বাং':'EN'};
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
-$('sbMic').onclick=function(){var b=this;if(!SR){say(['এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।','Ei browser e voice choley na. Chrome use korun.','Voice input isn\'t supported in this browser. Try Chrome.']);return}
-  if(rec){rec.stop();return}rec=new SR();rec.lang=S.vbn?'bn-BD':'en-US';rec.interimResults=false;b.classList.add('on');
-  rec.onresult=function(e){var t=e.results[0][0].transcript;handle(t)};rec.onend=function(){b.classList.remove('on');rec=null};rec.onerror=function(){b.classList.remove('on');rec=null};try{rec.start()}catch(e){rec=null;b.classList.remove('on')}};
-add('bot',esc('আসসালামু আলাইকুম! আমি সারাহ 😊\nবাংলা, Banglish বা English — যেভাবে বলবেন সেভাবেই উত্তর দেব। লিখুন অথবা 🎤 চেপে বলুন।'));
-})();
-</script>
-<!-- ===== /SARAH CHATBOT ===== -->
+
 
 <style id="sarah-superfast-v8">
 /* Keep long off-screen sections out of the rendering pipeline until needed. */
