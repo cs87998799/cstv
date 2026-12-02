@@ -2068,6 +2068,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         corsFallback: true
       },
       // Root folder er sokol .m3u file auto-discover hoye ekhane add hoy (discoverRootFiles)
+      {
+        url: 'https://raw.githubusercontent.com/bushmr263-ship-it/PB.PLEX.IPTV/refs/heads/main/PBTV',
+        prefix: 'pb-plex',
+        sourceName: 'PB PLEX IPTV',
+        defaultCategory: 'Live TV',
+        corsFallback: true
+      },
       // 📡 Ayna OTT Playlist
       {
         url: 'https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u',
@@ -2131,7 +2138,35 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     let M3U_CHANNELS = [];
 
     function parseM3U(text, prefix = 'm3u', offset = 0) {
-      const lines = String(text || '').split(/\r?\n/);
+      // Expand entries that list several fallback stream URLs on one line.
+      // Each fallback gets the same EXTINF / DRM / HTTP metadata so channel merging
+      // can present them as alternate servers for one channel.
+      const rawLines = String(text || '').split(/\r?\n/);
+      const lines = [];
+      let pendingMeta = [];
+      for (const raw of rawLines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (/^#EXTINF/i.test(line)) {
+          if (pendingMeta.length) lines.push(...pendingMeta);
+          pendingMeta = [line];
+        } else if (/^https?:\/\//i.test(line)) {
+          const urls = line.match(/https?:\/\/[^\s]+/gi) || [line];
+          if (pendingMeta.length && urls.length > 1) {
+            urls.forEach(url => lines.push(...pendingMeta, url));
+          } else {
+            lines.push(...pendingMeta, line);
+          }
+          pendingMeta = [];
+        } else if (line[0] === '#') {
+          if (pendingMeta.length) pendingMeta.push(line);
+          else lines.push(line);
+        } else {
+          if (pendingMeta.length) pendingMeta.push(line);
+          else lines.push(line);
+        }
+      }
+      if (pendingMeta.length) lines.push(...pendingMeta);
       const out = [];
       let meta = null;
       const attr = (str, key) => {
