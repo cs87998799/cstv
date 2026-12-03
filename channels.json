@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T01:42:51+00:00",
+  "updated": "2026-12-03T06:39:50+00:00",
   "count": 804,
   "channels": [
     {
@@ -285,8 +285,10 @@
       ],
       "languages": [],
       "logo": "https://i.imgur.com/MBm2gPz.jpeg",
-      "url": "https://stream.shariarsuvo.com/hls5/rajdhanicable.m3u8",
-      "backups": []
+      "url": "https://stream.shariarsuvo.com/hls6/rajdhaniweb.m3u8",
+      "backups": [
+        "https://stream.shariarsuvo.com/hls5/rajdhanicable.m3u8"
+      ]
     },
     {
       "id": "RTV.bd",
