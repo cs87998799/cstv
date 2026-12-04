@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T06:39:50+00:00",
+  "updated": "2026-12-04T07:38:26+00:00",
   "count": 804,
   "channels": [
     {
@@ -4697,6 +4697,18 @@
       "backups": [
         "https://vglivessai.akamaized.net/sg/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/d0f1a078-3293-4f87-80ac-34cff3279b0d/index.m3u8"
       ]
+    },
+    {
+      "id": "KasargodVision.in",
+      "name": "Kasargod Vision",
+      "country": "IN",
+      "categories": [
+        "entertainment"
+      ],
+      "languages": [],
+      "logo": "https://coakerala.com/wp-content/uploads/2014/11/KSD-VISION-district-channel.jpg",
+      "url": "https://live.skystream.in/live/kasaragodvsn/index.m3u8",
+      "backups": []
     },
     {
       "id": "KashishNews.in",
@@ -10580,18 +10592,6 @@
       "languages": [],
       "logo": "https://d3bd0tgyk368z1.cloudfront.net/zeelg/LG%20logo%20artwork/400x200/zcinecla.png",
       "url": "https://amg00862-amg00862c8-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c8-amgplt0173/playlist.m3u8",
-      "backups": []
-    },
-    {
-      "id": "ZeeCinema.in",
-      "name": "Zee Cinema",
-      "country": "IN",
-      "categories": [
-        "movies"
-      ],
-      "languages": [],
-      "logo": "https://dtil.tmsimg.com/assets/GNLZZGG0022HVX3.png?lock=720x540",
-      "url": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/sg/YuppTV/ZeeCinemaAPAC.m3u8",
       "backups": []
     },
     {
