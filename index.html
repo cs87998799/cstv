@@ -1192,6 +1192,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     <section id="viewDramaName" class="hidden drama-toffee-view pb-28">
       <div class="drama-feature" id="dramaFeature">
         <img id="dramaHeroImage" alt="Drama banner" src="https://i.ytimg.com/vi/PLCOi0U3guskE/hqdefault.jpg" />
+        <iframe id="dramaHeroTeaser" class="drama-hero-teaser" title="Drama teaser preview" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe>
         <div class="drama-feature-shade"></div>
         <div class="drama-feature-content">
           <div class="drama-feature-brand">SARAH TV <span>•</span> ORIGINALS</div>
@@ -1225,6 +1226,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       #viewDramaName.drama-toffee-view{background:#0b0b0b;color:#fff;min-height:calc(100vh - 68px);padding-top:0!important;gap:0!important}
       .drama-feature{touch-action:pan-y;user-select:none;-webkit-user-select:none;height:clamp(570px,112vw,790px);max-height:82vh;min-height:540px;position:relative;overflow:hidden;background:#062c2a}
       .drama-feature>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 24%;opacity:.94}
+      .drama-feature>.drama-hero-teaser{position:absolute;left:50%;top:50%;width:177.78%;height:100%;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+      .drama-feature.teaser-ready>.drama-hero-teaser{opacity:.88}
+      .drama-feature.teaser-ready>img{opacity:0}
+      @media(min-aspect-ratio:16/9){.drama-feature>.drama-hero-teaser{width:100%;height:177.78%;min-height:100%;min-width:56.25vh}}
       .drama-feature-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,transparent 34%,rgba(0,0,0,.12) 55%,#0b0b0b 100%),linear-gradient(90deg,rgba(0,0,0,.2),transparent 70%)}
       .drama-feature-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:24px 24px 18px}
       .drama-feature-brand{position:absolute;top:24px;left:22px;font-size:10px;font-weight:900;letter-spacing:.18em;color:#fff;text-shadow:0 2px 8px #0008}
@@ -3979,9 +3984,27 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     let dramaCatalogPlayer = null;
     let dramaCatalogLoading = false;
     function selectedDrama() { return DRAMA_PLAYLISTS[selectedDramaKey] || DRAMA_PLAYLISTS.aangan; }
+    const DRAMA_TEASERS = {
+      'aangan': 'Du8VqUNEBng',
+      'dar-e-nijat': 'oBu20gLPMZs',
+      'ishq-murshid': 'x5_nP5AKSgw',
+      'meem-se-mohabbat': 'XCj2pRRS3J4'
+    };
+    function setDramaTeaser(key) {
+      const hero = document.getElementById('dramaFeature');
+      const frame = document.getElementById('dramaHeroTeaser');
+      if (!hero || !frame) return;
+      const id = DRAMA_TEASERS[key];
+      if (!id) { hero.classList.remove('teaser-ready'); frame.removeAttribute('src'); return; }
+      const src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=' + id + '&rel=0&modestbranding=1&iv_load_policy=3';
+      if (frame.dataset.videoId !== id) { frame.dataset.videoId = id; frame.src = src; }
+      hero.classList.add('teaser-ready');
+    }
+    document.addEventListener('DOMContentLoaded', () => setDramaTeaser(selectedDramaKey), {once:true});
     function selectDramaPlaylist(key) {
       if (!DRAMA_PLAYLISTS[key] || selectedDramaKey === key && dramaEpisodeIds.length) return;
       selectedDramaKey = key;
+      setDramaTeaser(key);
       const d = selectedDrama();
       const token = ++dramaLoadToken;
       dramaEpisodeIds = (dramaEpisodeCache[key] || []).slice();
