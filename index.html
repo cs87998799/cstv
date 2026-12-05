@@ -1194,10 +1194,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         <div class="flex items-center justify-between mb-3"><div><p class="text-[10px] tracking-[.28em] text-pink-300 font-bold">SARAH TV COLLECTION</p><h2 class="text-2xl font-black text-white">Drama</h2></div><span class="text-xs text-slate-400">Select a series</span></div>
         <div class="grid grid-cols-2 gap-3">
           <button type="button" data-select-drama="aangan" class="text-left rounded-xl overflow-hidden border border-pink-500 bg-pink-500/10">
-            <img src="https://i.ytimg.com/vi/PLCOi0U3guskE/hqdefault.jpg" alt="Aangan" class="w-full aspect-video object-cover" loading="lazy"><span class="block p-3 text-sm font-bold text-white">Aangan</span>
+            <div class="w-full aspect-video bg-gradient-to-br from-fuchsia-900 via-purple-900 to-slate-950 flex items-center justify-center"><span class="text-3xl">🎬</span></div><span class="block p-3 text-sm font-bold text-white">Aangan</span>
           </button>
           <button type="button" data-select-drama="dar-e-nijat" class="text-left rounded-xl overflow-hidden border border-white/10 bg-white/5">
-            <img src="https://i.ytimg.com/vi/PLSRofOhAwpGU/hqdefault.jpg" alt="Dar e Nijat" class="w-full aspect-video object-cover" loading="lazy"><span class="block p-3 text-sm font-bold text-white">Dar e Nijat</span>
+            <div class="w-full aspect-video bg-gradient-to-br from-amber-900 via-rose-950 to-slate-950 flex items-center justify-center"><span class="text-3xl">🎬</span></div><span class="block p-3 text-sm font-bold text-white">Dar e Nijat</span>
           </button>
         </div>
       </div>
@@ -3929,7 +3929,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       selectedDramaKey = key;
       const d = selectedDrama();
       dramaEpisodeIds = [];
-      dramaCatalogLoading = false;
+      dramaCatalogLoading = !!dramaCatalogPlayer;
       document.querySelectorAll('[data-select-drama]').forEach(b => {
         const on = b.dataset.selectDrama === key;
         b.classList.toggle('border-pink-500', on);
@@ -3954,7 +3954,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           dramaCatalogPlayer.cuePlaylist(d.id);
           setTimeout(() => {
             try { const ids = dramaCatalogPlayer.getPlaylist(); if (selectedDramaKey === key && ids && ids.length) renderDramaEpisodes(ids); } catch (e) {}
-          }, 1500);
+            if (selectedDramaKey === key) dramaCatalogLoading = false;
+          }, 1800);
         } catch (e) { dramaCatalogPlayer = null; preloadDramaPlaylistCatalog(); }
       } else preloadDramaPlaylistCatalog();
     }
