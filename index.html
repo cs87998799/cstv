@@ -3600,6 +3600,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const track = document.getElementById('playerPopupTrack');
       if (!track) return;
       if (dramaPlayback) {
+        __stripSig = '';
         const ids = dramaEpisodeIds || [];
         const current = ytPlayer && ytMode && ytPlayer.getPlaylistIndex ? Math.max(0, ytPlayer.getPlaylistIndex()) : 0;
         const sig = 'drama|' + activeDramaName + '|' + ids.join(',');
@@ -4438,10 +4439,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     function applyQuality(q) {
       qSel = q;
-      if (ytMode && ytPlayer && ytPlayer.setPlaybackQuality) {
-        try { ytPlayer.setPlaybackQuality(q === 'Auto' ? 'default' : q); } catch (e) {}
-        const names = { highres:'2160p', hd2160:'2160p', hd1440:'1440p', hd1080:'1080p', hd720:'720p', large:'480p', medium:'360p', small:'240p', tiny:'144p' };
-        $p('playerQualityBadge').textContent = q === 'Auto' || q === 'default' ? 'Auto' : (names[q] || q);
+      if (ytMode && ytPlayer) {
+        $p('playerQualityBadge').textContent = 'Auto';
+        setPlayerStatus('YouTube ভিডিওর Quality স্বয়ংক্রিয়ভাবে নির্বাচন করে', 2200);
         return;
       }
       if (hlsInstance) {
@@ -4518,13 +4518,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         items = ASPECTS.map(a => ({ val: a.k, label: a.l, active: (state.aspect || 'fit') === a.k }));
       } else {
         title = 'Video Quality';
-        if (ytMode && ytPlayer && ytPlayer.getAvailableQualityLevels) {
-          let levels = [];
-          try { levels = ytPlayer.getAvailableQualityLevels() || []; } catch (e) {}
-          const names = { highres:'2160p / 4K', hd2160:'2160p / 4K', hd1440:'1440p', hd1080:'1080p', hd720:'720p', large:'480p', medium:'360p', small:'240p', tiny:'144p' };
-          items = [{ val:'default', label:'Auto (Recommended)', active:qSel==='Auto'||qSel==='default' }]
-            .concat(levels.map(level => ({ val:level, label:names[level]||level, active:qSel===level })));
-          items = items.filter((item,index,all)=>all.findIndex(x=>x.val===item.val)===index);
+        if (ytMode && ytPlayer) {
+          items = [{ val:'default', label:'Auto • YouTube selects the available quality', active:true }];
         } else {
           const hs = levelHeights();
           if (!hs.length) items = [{ val:'Auto', label:'Auto (Recommended)', active:qSel==='Auto' }];
