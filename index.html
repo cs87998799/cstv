@@ -1543,7 +1543,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       <button data-nav="dramaname" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative">
         <span id="navIndicatorDrama" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
         <span class="text-lg leading-5">🎬</span>
-        <span>Aangan</span>
+        <span>Drama</span>
       </button>
 <button data-nav="score" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative">
         <span id="navIndicatorScore" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
@@ -3585,6 +3585,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     // Player er niche channel strip: ekbar e sob channel render (DOM bar bar bhange na), tai swipe smooth.
     let __stripSig = '';
+    let dramaPlayback = false;
+    let activeDramaName = 'Aangan';
     function centerPlayerStrip(instant) {
       const track = document.getElementById('playerPopupTrack');
       if (!track) return;
@@ -3596,27 +3598,43 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
     function renderPlayerHorizontalPopup() {
       const track = document.getElementById('playerPopupTrack');
+      if (!track) return;
+      if (dramaPlayback) {
+        const ids = dramaEpisodeIds || [];
+        const current = ytPlayer && ytMode && ytPlayer.getPlaylistIndex ? Math.max(0, ytPlayer.getPlaylistIndex()) : 0;
+        const sig = 'drama|' + activeDramaName + '|' + ids.join(',');
+        if (track.dataset.stripSig !== sig) {
+          track.dataset.stripSig = sig;
+          track.innerHTML = ids.length ? ids.map((id, idx) => {
+            const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/default.jpg';
+            return '<button type="button" data-popup-drama-index="' + idx + '" class="pl-chip" style="width:92px"><div class="lg" style="width:76px;height:43px;border-radius:6px;background:#171321;overflow:hidden"><img loading="lazy" decoding="async" src="' + thumb + '" alt="" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg\'"></div><span class="nm">' + activeDramaName + ' • EP ' + String(idx + 1).padStart(2, '0') + '</span></button>';
+          }).join('') : '<span class="text-xs text-slate-300 px-3 py-2">Episode list loading…</span>';
+        }
+        const old = track.querySelector('[data-current="1"]');
+        const nowEl = track.querySelector('[data-popup-drama-index="' + current + '"]');
+        if (old && old !== nowEl) { old.removeAttribute('data-current'); old.classList.remove('cur'); }
+        if (nowEl) {
+          nowEl.setAttribute('data-current', '1'); nowEl.classList.add('cur');
+          const first = !track.__centered || !track.clientWidth;
+          if (track.clientWidth) { centerPlayerStrip(first); track.__centered = true; }
+          else { track.__centered = false; requestAnimationFrame(() => requestAnimationFrame(() => centerPlayerStrip(true))); }
+        }
+        return;
+      }
+      track.dataset.stripSig = '';
       const n = CHANNELS.length;
-      if (!track || !n) return;
+      if (!n) return;
       const cur = Math.min(Math.max(state.currentChannelIndex, 0), n - 1);
-      const activeCh = CHANNELS[cur];
-
       const sig = n + '|' + CHANNELS.map(c => c.id).join(',');
       if (sig !== __stripSig) {
         __stripSig = sig;
         track.innerHTML = CHANNELS.map((ch, idx) => `
           <button data-popup-channel-index="${idx}" data-ch-id="${appEsc(String(ch.id))}" class="pl-chip">
             <div class="lg ${ch.badgeColor || ''}">
-              ${ch.logo
-                ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${appEsc(ch.logo)}" alt="" draggable="false" class="w-full h-full object-contain" onerror="logoFail(this,'block')" /><span style="display:none">${appEsc(ch.shortLabel)}</span>`
-                : `<span>${appEsc(ch.shortLabel)}</span>`
-              }
-            </div>
-            <span class="nm">${appEsc(ch.name)}</span>
+              ${ch.logo ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${appEsc(ch.logo)}" alt="" draggable="false" class="w-full h-full object-contain" onerror="logoFail(this,'block')" /><span style="display:none">${appEsc(ch.shortLabel)}</span>` : `<span>${appEsc(ch.shortLabel)}</span>`}
+            </div><span class="nm">${appEsc(ch.name)}</span>
           </button>`).join('');
       }
-
-      // sudhu "cur" class bodlano (re-render nai)
       const old = track.querySelector('[data-current="1"]');
       const nowEl = track.children[cur];
       if (old && old !== nowEl) { old.removeAttribute('data-current'); old.classList.remove('cur'); }
@@ -3989,10 +4007,17 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
               clearInterval(ytTimer);
               ytTimer = setInterval(ytTick, 500);
               try { ytPlayer.playVideo(); } catch (e) {}
-              if (embedUrl.includes('videoseries') && embedUrl.includes('PLCOi0U3guskE')) {
+              if (dramaPlayback && embedUrl.includes('videoseries')) {
                 setTimeout(() => {
                   if (token !== loadToken || !ytPlayer) return;
-                  try { const ids = ytPlayer.getPlaylist(); if (ids && ids.length) { renderDramaEpisodes(ids); if (dramaPendingIndex > 0) { ytPlayer.playVideoAt(dramaPendingIndex); dramaPendingIndex = 0; } } } catch (e) {}
+                  try {
+                    const ids = ytPlayer.getPlaylist();
+                    if (ids && ids.length) {
+                      renderDramaEpisodes(ids);
+                      renderPlayerHorizontalPopup();
+                      if (dramaPendingIndex > 0) { ytPlayer.playVideoAt(dramaPendingIndex); dramaPendingIndex = 0; }
+                    }
+                  } catch (e) {}
                 }, 900);
               }
               ytTick();
@@ -4413,6 +4438,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     function applyQuality(q) {
       qSel = q;
+      if (ytMode && ytPlayer && ytPlayer.setPlaybackQuality) {
+        try { ytPlayer.setPlaybackQuality(q === 'Auto' ? 'default' : q); } catch (e) {}
+        const names = { highres:'2160p', hd2160:'2160p', hd1440:'1440p', hd1080:'1080p', hd720:'720p', large:'480p', medium:'360p', small:'240p', tiny:'144p' };
+        $p('playerQualityBadge').textContent = q === 'Auto' || q === 'default' ? 'Auto' : (names[q] || q);
+        return;
+      }
       if (hlsInstance) {
         try {
           hlsInstance.currentLevel = pickLevelIndex(q);
@@ -4487,14 +4518,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         items = ASPECTS.map(a => ({ val: a.k, label: a.l, active: (state.aspect || 'fit') === a.k }));
       } else {
         title = 'Video Quality';
-        const hs = levelHeights();
-        if (!hs.length) {
-          items = [{ val: 'Auto', label: 'Auto (single stream)', active: true }];
+        if (ytMode && ytPlayer && ytPlayer.getAvailableQualityLevels) {
+          let levels = [];
+          try { levels = ytPlayer.getAvailableQualityLevels() || []; } catch (e) {}
+          const names = { highres:'2160p / 4K', hd2160:'2160p / 4K', hd1440:'1440p', hd1080:'1080p', hd720:'720p', large:'480p', medium:'360p', small:'240p', tiny:'144p' };
+          items = [{ val:'default', label:'Auto (Recommended)', active:qSel==='Auto'||qSel==='default' }]
+            .concat(levels.map(level => ({ val:level, label:names[level]||level, active:qSel===level })));
+          items = items.filter((item,index,all)=>all.findIndex(x=>x.val===item.val)===index);
         } else {
-          const effIdx = pickLevelIndex(qSel);
-          const effH = effIdx >= 0 && hlsInstance.levels[effIdx] ? hlsInstance.levels[effIdx].height : 0;
-          items = [{ val: 'Auto', label: 'Auto (Recommended)', active: qSel === 'Auto' }]
-            .concat(hs.map(h => ({ val: `${h}p`, label: `${h}p${h >= 1080 ? ' Full HD' : h >= 720 ? ' HD' : ''}`, active: qSel !== 'Auto' && effH === h })));
+          const hs = levelHeights();
+          if (!hs.length) items = [{ val:'Auto', label:'Auto (Recommended)', active:qSel==='Auto' }];
+          else {
+            const effIdx=pickLevelIndex(qSel), effH=effIdx>=0&&hlsInstance.levels[effIdx]?hlsInstance.levels[effIdx].height:0;
+            items=[{val:'Auto',label:'Auto (Recommended)',active:qSel==='Auto'}].concat(hs.map(h=>({val:`${h}p`,label:`${h}p${h>=1080?' Full HD':h>=720?' HD':''}`,active:qSel!=='Auto'&&effH===h})));
+          }
         }
       }
       m.innerHTML = `<div class="cs-menu-title">${title}</div>` + items.map(i =>
@@ -4658,6 +4695,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       const token = ++loadToken;
       currentIsCustom = !!customUrl;
+      dramaPlayback = !!(customUrl && /[?&]list=PLCOi0U3guskE/i.test(String(customUrl)));
+      if (dramaPlayback) activeDramaName = 'Aangan';
       clearStreamCheck();
       destroyHls();
       netRetry = 0; mediaRetry = 0; waitStrike = 0;
@@ -4691,7 +4730,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       // Iframe / embed channel (YouTube, Vimeo, Dailymotion, embed page)
       const embedUrl = (!customUrl && curSrv.iframe) ? curSrv.iframe : toEmbedUrl(streamSrc);
       if (embedUrl && isYtEmbed(embedUrl)) {
-        $p('playerChannelSub').textContent = `${ch.category} • YouTube`;
+        $p('playerChannelSub').textContent = dramaPlayback ? 'Drama • ' + activeDramaName : `${ch.category} • YouTube`;
+        if (dramaPlayback) $p('playerChannelTitle').textContent = activeDramaName;
         loadYouTubeOwnPlayer(token, embedUrl);
         return;
       }
@@ -6099,8 +6139,8 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
           setTimeout(() => {
             const title = document.getElementById('playerChannelTitle');
             const sub = document.getElementById('playerChannelSub');
-            if (title) title.textContent = 'Drama Playlist';
-            if (sub) sub.textContent = 'YouTube Playlist • Drama Name';
+            if (title) title.textContent = 'Aangan';
+            if (sub) sub.textContent = 'Drama • Aangan';
           }, 0);
           return;
         }
@@ -6136,6 +6176,13 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
           return;
         }
 
+        const dramaPopupItem = e.target.closest('[data-popup-drama-index]');
+        if (dramaPopupItem && dramaPlayback && ytPlayer && ytMode) {
+          e.stopPropagation();
+          const episodeIndex = Number(dramaPopupItem.dataset.popupDramaIndex) || 0;
+          try { ytPlayer.playVideoAt(episodeIndex); renderPlayerHorizontalPopup(); } catch (err) {}
+          return;
+        }
         const popupItem = e.target.closest('[data-popup-channel-index]');
         if (popupItem) {
           e.stopPropagation();
