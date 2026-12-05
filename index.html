@@ -4004,9 +4004,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       updateDramaDots();
       if (dramaEpisodeIds.length) renderDramaEpisodes(dramaEpisodeIds);
       else loadDramaPlaylistFast(key, token);
-      if (dramaCatalogPlayer) {
-        try { dramaCatalogPlayer.cuePlaylist(d.id); } catch (e) {}
-      }
     }
     function updateDramaDots() {
       const dots = document.querySelectorAll('.drama-slider-dots b');
