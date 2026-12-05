@@ -3980,7 +3980,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     const dramaEpisodeCache = Object.create(null);
     const dramaUnavailable = Object.create(null);
     let dramaLoadToken = 0;
-    let dramaPendingIndex = 0;
+    let dramaPendingIndex = -1;
     let dramaCatalogPlayer = null;
     let dramaCatalogLoading = false;
     function selectedDrama() { return DRAMA_PLAYLISTS[selectedDramaKey] || DRAMA_PLAYLISTS.aangan; }
@@ -4172,7 +4172,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
                     if (ids && ids.length) {
                       renderDramaEpisodes(dramaDisplayOrder(selectedDramaKey, ids));
                       renderPlayerHorizontalPopup();
-                      if (dramaPendingIndex > 0) { ytPlayer.playVideoAt(dramaPendingIndex); dramaPendingIndex = 0; }
+                      if (dramaPendingIndex >= 0) {
+                        const sourceIndex = dramaSourceIndex(selectedDramaKey, dramaPendingIndex, ids.length);
+                        ytPlayer.playVideoAt(sourceIndex);
+                        dramaPendingIndex = -1;
+                      } else if (selectedDramaKey === 'ishq-murshid' || selectedDramaKey === 'meem-se-mohabbat') {
+                        // Watch Free starts at the displayed Episode 1, not the newest source item.
+                        ytPlayer.playVideoAt(dramaSourceIndex(selectedDramaKey, 0, ids.length));
+                      }
                     }
                   } catch (e) {}
                 }, 900);
