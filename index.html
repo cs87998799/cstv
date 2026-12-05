@@ -1191,14 +1191,16 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     <!-- DRAMA NAME VIEW -->
     <section id="viewDramaName" class="hidden px-4 py-5 space-y-4">
       <div class="flex items-center justify-between gap-3">
-        <div><h2 class="text-xl font-bold text-white">🎬 Drama Name</h2><p class="text-xs text-slate-400 mt-1">YouTube playlist • Sarah TV Native Player</p></div>
+        <div><h2 class="text-xl font-bold text-white">🎬 Aangan</h2><p class="text-xs text-slate-400 mt-1">Drama Episodes • Sarah TV Native Player</p></div>
         <span class="text-xs rounded-full px-3 py-1 bg-white/10 text-slate-300">Playlist</span>
       </div>
       <button type="button" data-play-drama-playlist="1" class="w-full text-left rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#302044] via-[#171525] to-[#090910] p-5 flex items-center gap-4 active:scale-[.99]">
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-3xl shrink-0">▶</div>
-        <div class="min-w-0 flex-1"><div class="font-bold text-white">Drama Playlist</div><div class="text-xs text-slate-300 mt-1">YouTube • Full playlist playback</div></div>
+        <div class="min-w-0 flex-1"><div class="font-bold text-white">Aangan</div><div class="text-xs text-slate-300 mt-1">সব পর্ব একসাথে • Episode list নিচে</div></div>
         <span class="text-pink-300 text-sm font-bold">PLAY ›</span>
       </button>
+      <div class="flex items-center justify-between pt-2"><h3 class="font-bold text-white">Episodes</h3><span id="dramaEpisodeCount" class="text-xs text-slate-400">Playlist load হলে পর্ব দেখাবে</span></div>
+      <div id="dramaEpisodeList" class="space-y-2"><div class="rounded-xl bg-white/5 border border-white/10 p-4 text-sm text-slate-400">Aangan-এর পর্বের তালিকা আনতে উপরের Play চাপুন।</div></div>
     </section>
 
     <!-- MY LIST VIEW -->
@@ -3863,6 +3865,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       } catch (e) {}
     }
 
+    let dramaEpisodeIds = [];
+    let dramaPendingIndex = 0;
+    function renderDramaEpisodes(ids) {
+      const list = document.getElementById('dramaEpisodeList');
+      const count = document.getElementById('dramaEpisodeCount');
+      if (!list || !Array.isArray(ids)) return;
+      dramaEpisodeIds = ids.slice();
+      if (count) count.textContent = ids.length + ' Episodes';
+      list.innerHTML = ids.map((id, i) => {
+        const active = ytPlayer && ytMode && ytPlayer.getPlaylistIndex && ytPlayer.getPlaylistIndex() === i;
+        return '<button type="button" data-drama-episode="' + i + '" class="w-full flex items-center gap-3 rounded-xl border ' + (active ? 'border-pink-500 bg-pink-500/15' : 'border-white/10 bg-white/5') + ' p-3 text-left hover:bg-white/10"><span class="w-9 h-9 shrink-0 rounded-lg bg-white/10 flex items-center justify-center text-sm font-bold text-pink-300">' + String(i + 1).padStart(2, '0') + '</span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-white">Aangan — Episode ' + (i + 1) + '</span><span class="block text-xs text-slate-400">YouTube episode</span></span><span class="text-pink-300">▶</span></button>';
+      }).join('');
+    }
+
     function loadYouTubeOwnPlayer(token, embedUrl) {
       const video = $p('liveVideoEl'), modal = $p('playerModal');
       try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
@@ -3910,6 +3926,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
               clearInterval(ytTimer);
               ytTimer = setInterval(ytTick, 500);
               try { ytPlayer.playVideo(); } catch (e) {}
+              if (embedUrl.includes('videoseries') && embedUrl.includes('PLCOi0U3guskE')) {
+                setTimeout(() => {
+                  if (token !== loadToken || !ytPlayer) return;
+                  try { const ids = ytPlayer.getPlaylist(); if (ids && ids.length) { renderDramaEpisodes(ids); if (dramaPendingIndex > 0) { ytPlayer.playVideoAt(dramaPendingIndex); dramaPendingIndex = 0; } } } catch (e) {}
+                }, 900);
+              }
               ytTick();
               // Browser autoplay block korle: mute kore chalu kore dey (tarpor 🔊 chap dile sound)
               setTimeout(() => {
@@ -5997,6 +6019,13 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       });
 
       document.body.addEventListener('click', (e) => {
+        const dramaEpisode = e.target.closest('[data-drama-episode]');
+        if (dramaEpisode) {
+          const episodeIndex = Number(dramaEpisode.dataset.dramaEpisode) || 0;
+          if (ytPlayer && ytMode && dramaEpisodeIds.length) { try { ytPlayer.playVideoAt(episodeIndex); } catch (e) {} }
+          else { dramaPendingIndex = episodeIndex; const fallback = CHANNELS[0]; if (fallback) openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=PLCOi0U3guskE'); }
+          return;
+        }
         const dramaPlay = e.target.closest('[data-play-drama-playlist]');
         if (dramaPlay) {
           const fallback = CHANNELS[0];
