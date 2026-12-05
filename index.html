@@ -1188,19 +1188,28 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       <div id="discoverGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 pt-2"></div>
     </section>
 
-    <!-- DRAMA NAME VIEW -->
-    <section id="viewDramaName" class="hidden px-4 py-5 space-y-4">
-      <div class="flex items-center justify-between gap-3">
-        <div><h2 class="text-xl font-bold text-white">🎬 Aangan</h2><p class="text-xs text-slate-400 mt-1">Drama Episodes • Sarah TV Native Player</p></div>
-        <span class="text-xs rounded-full px-3 py-1 bg-white/10 text-slate-300">Playlist</span>
+    <!-- AANGAN / NETFLIX-STYLE DRAMA VIEW -->
+    <section id="viewDramaName" class="hidden px-0 py-0 pb-5 space-y-5">
+      <div class="relative mx-4 mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#171321] min-h-[230px] sm:min-h-[320px]">
+        <img id="dramaHeroImage" alt="Aangan drama banner" class="absolute inset-0 w-full h-full object-cover opacity-65" src="https://i.ytimg.com/vi/PLCOi0U3guskE/hqdefault.jpg" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-[#080910]/35 to-black/10"></div>
+        <div class="relative z-10 min-h-[230px] sm:min-h-[320px] flex flex-col justify-end p-5 sm:p-8">
+          <span class="text-xs font-bold tracking-[.25em] text-pink-300 mb-2">SARAH TV ORIGINAL COLLECTION</span>
+          <h2 class="text-3xl sm:text-5xl font-black text-white drop-shadow-lg">Aangan</h2>
+          <p class="text-sm text-slate-200 mt-2 max-w-lg">এক জায়গায় Aangan-এর সব পর্ব। পছন্দের Episode বেছে দেখুন।</p>
+          <div class="flex items-center gap-3 mt-4">
+            <button type="button" data-play-drama-playlist="1" class="rounded-lg bg-white text-black font-bold px-5 py-2.5 text-sm active:scale-95">▶ Play</button>
+            <span id="dramaEpisodeCount" class="text-xs text-slate-300">Episodes loading…</span>
+          </div>
+        </div>
       </div>
-      <button type="button" data-play-drama-playlist="1" class="w-full text-left rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#302044] via-[#171525] to-[#090910] p-5 flex items-center gap-4 active:scale-[.99]">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-3xl shrink-0">▶</div>
-        <div class="min-w-0 flex-1"><div class="font-bold text-white">Aangan</div><div class="text-xs text-slate-300 mt-1">সব পর্ব একসাথে • Episode list নিচে</div></div>
-        <span class="text-pink-300 text-sm font-bold">PLAY ›</span>
-      </button>
-      <div class="flex items-center justify-between pt-2"><h3 class="font-bold text-white">Episodes</h3><span id="dramaEpisodeCount" class="text-xs text-slate-400">Playlist load হলে পর্ব দেখাবে</span></div>
-      <div id="dramaEpisodeList" class="space-y-2"><div class="rounded-xl bg-white/5 border border-white/10 p-4 text-sm text-slate-400">Aangan-এর পর্বের তালিকা আনতে উপরের Play চাপুন।</div></div>
+      <div class="px-4">
+        <div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold text-white">Episodes</h3><span class="text-xs text-slate-400">Aangan</span></div>
+        <div id="dramaEpisodeList" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="col-span-full rounded-xl bg-white/5 border border-white/10 p-4 text-sm text-slate-400">পর্বের Thumbnail আনতে একটু অপেক্ষা করুন…</div>
+        </div>
+      </div>
+      <div id="dramaCatalogPlayerHost" aria-hidden="true" style="position:fixed;width:1px;height:1px;left:-10000px;top:0;overflow:hidden;opacity:0;pointer-events:none"></div>
     </section>
 
     <!-- MY LIST VIEW -->
@@ -1525,6 +1534,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         <span id="navIndicatorDiscover" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         <span>Discover</span>
+      </button>
+      <button data-nav="dramaname" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative">
+        <span id="navIndicatorDrama" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
+        <span class="text-lg leading-5">🎬</span>
+        <span>Aangan</span>
       </button>
 <button data-nav="score" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative">
         <span id="navIndicatorScore" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
@@ -3867,16 +3881,57 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     let dramaEpisodeIds = [];
     let dramaPendingIndex = 0;
+    let dramaCatalogPlayer = null;
+    let dramaCatalogLoading = false;
     function renderDramaEpisodes(ids) {
       const list = document.getElementById('dramaEpisodeList');
       const count = document.getElementById('dramaEpisodeCount');
-      if (!list || !Array.isArray(ids)) return;
+      const hero = document.getElementById('dramaHeroImage');
+      if (!list || !Array.isArray(ids) || !ids.length) return;
       dramaEpisodeIds = ids.slice();
       if (count) count.textContent = ids.length + ' Episodes';
+      if (hero) hero.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ids[0]) + '/maxresdefault.jpg';
       list.innerHTML = ids.map((id, i) => {
         const active = ytPlayer && ytMode && ytPlayer.getPlaylistIndex && ytPlayer.getPlaylistIndex() === i;
-        return '<button type="button" data-drama-episode="' + i + '" class="w-full flex items-center gap-3 rounded-xl border ' + (active ? 'border-pink-500 bg-pink-500/15' : 'border-white/10 bg-white/5') + ' p-3 text-left hover:bg-white/10"><span class="w-9 h-9 shrink-0 rounded-lg bg-white/10 flex items-center justify-center text-sm font-bold text-pink-300">' + String(i + 1).padStart(2, '0') + '</span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-white">Aangan — Episode ' + (i + 1) + '</span><span class="block text-xs text-slate-400">YouTube episode</span></span><span class="text-pink-300">▶</span></button>';
+        const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg';
+        return '<button type="button" data-drama-episode="' + i + '" class="group min-w-0 overflow-hidden rounded-xl border ' + (active ? 'border-pink-500 bg-pink-500/15' : 'border-white/10 bg-white/5') + ' text-left hover:bg-white/10">'
+          + '<div class="relative aspect-video bg-black/40"><img loading="lazy" src="' + thumb + '" alt="Aangan Episode ' + (i + 1) + '" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg\'">'
+          + '<span class="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-[10px] font-bold text-white">EP ' + String(i + 1).padStart(2, '0') + '</span><span class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/25 text-white text-3xl">▶</span></div>'
+          + '<div class="p-2.5"><span class="block text-xs sm:text-sm font-semibold text-white">Aangan — Episode ' + (i + 1) + '</span><span class="block text-[10px] text-slate-400 mt-1">Play episode</span></div></button>';
       }).join('');
+    }
+    function preloadDramaPlaylistCatalog() {
+      if (dramaEpisodeIds.length || dramaCatalogLoading || dramaCatalogPlayer) return;
+      const host = document.getElementById('dramaCatalogPlayerHost');
+      if (!host) return;
+      dramaCatalogLoading = true;
+      loadYtApi().then(() => {
+        if (dramaEpisodeIds.length) { dramaCatalogLoading = false; return; }
+        try {
+          dramaCatalogPlayer = new YT.Player(host, {
+            width: '1', height: '1',
+            playerVars: { listType: 'playlist', list: 'PLCOi0U3guskE', autoplay: 0, controls: 0, playsinline: 1 },
+            events: {
+              onReady: () => {
+                try {
+                  dramaCatalogPlayer.cuePlaylist({ listType: 'playlist', list: 'PLCOi0U3guskE' });
+                  setTimeout(() => {
+                    try {
+                      const ids = dramaCatalogPlayer.getPlaylist();
+                      if (ids && ids.length) renderDramaEpisodes(ids);
+                      else if (!dramaEpisodeIds.length) {
+                        setTimeout(() => { try { const retry = dramaCatalogPlayer.getPlaylist(); if (retry && retry.length) renderDramaEpisodes(retry); } catch (e) {} }, 1800);
+                      }
+                    } catch (e) {}
+                    dramaCatalogLoading = false;
+                  }, 1200);
+                } catch (e) { dramaCatalogLoading = false; }
+              },
+              onError: () => { dramaCatalogLoading = false; }
+            }
+          });
+        } catch (e) { dramaCatalogLoading = false; }
+      }).catch(() => { dramaCatalogLoading = false; });
     }
 
     function loadYouTubeOwnPlayer(token, embedUrl) {
@@ -5849,7 +5904,8 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         settings: document.getElementById('navIndicatorSettings'),
         score: document.getElementById('navIndicatorScore'),
         namaz: document.getElementById('navIndicatorNamaz'),
-        epg: document.getElementById('navIndicatorEpg')
+        epg: document.getElementById('navIndicatorEpg'),
+        dramaname: document.getElementById('navIndicatorDrama')
       };
 
       Object.keys(views).forEach(k => {
@@ -5874,6 +5930,7 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
 
       if (viewName === 'discover') renderDiscoverGrid();
       if (viewName === 'mylist') renderMyList();
+      if (viewName === 'dramaname') preloadDramaPlaylistCatalog();
       if (viewName === 'epg' && window.epgOpen) window.epgOpen();
       try { window.scrollTo(0, 0); if (window.__sxOnNav) window.__sxOnNav(viewName); } catch (e) {}
     }
