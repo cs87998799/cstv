@@ -3984,6 +3984,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     let dramaCatalogPlayer = null;
     let dramaCatalogLoading = false;
     function selectedDrama() { return DRAMA_PLAYLISTS[selectedDramaKey] || DRAMA_PLAYLISTS.aangan; }
+    // The two source playlists are published newest-first; UI order is Episode 1 -> latest.
+    function dramaDisplayOrder(key, ids) {
+      const copy = Array.isArray(ids) ? ids.slice() : [];
+      return (key === 'ishq-murshid' || key === 'meem-se-mohabbat') ? copy.reverse() : copy;
+    }
+    function dramaSourceIndex(key, displayIndex, length) {
+      return (key === 'ishq-murshid' || key === 'meem-se-mohabbat') ? length - 1 - displayIndex : displayIndex;
+    }
     const DRAMA_TEASERS = {
       'aangan': 'Du8VqUNEBng',
       'dar-e-nijat': 'oBu20gLPMZs',
@@ -4050,8 +4058,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             let ids = [];
             try { ids = dramaCatalogPlayer && dramaCatalogPlayer.getPlaylist ? (dramaCatalogPlayer.getPlaylist() || []) : []; } catch (e) {}
             if (ids.length) {
-              // Keep Episode 1 first for these two playlists; their source playlists are newest-first.
-              if (key === 'ishq-murshid' || key === 'meem-se-mohabbat') ids = ids.slice().reverse();
+              ids = dramaDisplayOrder(key, ids);
               dramaEpisodeCache[key] = ids.slice();
               dramaEpisodeIds = ids.slice();
               renderDramaEpisodes(ids);
@@ -4163,7 +4170,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
                   try {
                     const ids = ytPlayer.getPlaylist();
                     if (ids && ids.length) {
-                      renderDramaEpisodes(ids);
+                      renderDramaEpisodes(dramaDisplayOrder(selectedDramaKey, ids));
                       renderPlayerHorizontalPopup();
                       if (dramaPendingIndex > 0) { ytPlayer.playVideoAt(dramaPendingIndex); dramaPendingIndex = 0; }
                     }
@@ -6308,8 +6315,7 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         if (dramaEpisode) {
           const episodeIndex = Number(dramaEpisode.dataset.dramaEpisode) || 0;
           if (ytPlayer && ytMode && dramaEpisodeIds.length) { try {
-            const sourceIndex = (selectedDramaKey === 'ishq-murshid' || selectedDramaKey === 'meem-se-mohabbat')
-              ? dramaEpisodeIds.length - 1 - episodeIndex : episodeIndex;
+            const sourceIndex = dramaSourceIndex(selectedDramaKey, episodeIndex, dramaEpisodeIds.length);
             ytPlayer.playVideoAt(sourceIndex);
           } catch (e) {} }
           else { dramaPendingIndex = episodeIndex; const fallback = CHANNELS[0]; if (fallback) { const d = selectedDrama(); openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=' + d.id); } }
