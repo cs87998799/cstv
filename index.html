@@ -9940,5 +9940,51 @@ html.tv-mode a {
 }
 </style>
 
+
+<!-- Sarah TV player: remove the corner watermark and Mini/PiP overlay controls -->
+<style id="sarah-player-clean-corners-v1">
+  #playerViewport #sxWm,
+  #playerModal [title*="mini" i],
+  #playerModal [aria-label*="mini" i],
+  #playerModal [data-action*="mini" i],
+  #playerModal [title*="picture-in-picture" i],
+  #playerModal [aria-label*="picture-in-picture" i],
+  #playerModal [title*="pip" i],
+  #playerModal [aria-label*="pip" i] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+<script id="sarah-player-clean-corners-v1-js">
+(function () {
+  function cleanPlayerCornerOverlays() {
+    var wm = document.querySelector('#playerViewport #sxWm');
+    if (wm) wm.remove();
+    var modal = document.getElementById('playerModal');
+    if (!modal) return;
+    modal.querySelectorAll('button,[role="button"],a').forEach(function (el) {
+      var label = [
+        el.textContent || '',
+        el.getAttribute('title') || '',
+        el.getAttribute('aria-label') || '',
+        el.getAttribute('data-action') || ''
+      ].join(' ').trim();
+      if (/\bmini\b|picture[- ]in[- ]picture|\bPiP\b/i.test(label)) {
+        el.style.setProperty('display', 'none', 'important');
+        el.style.setProperty('visibility', 'hidden', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
+      }
+    });
+  }
+  cleanPlayerCornerOverlays();
+  if (window.MutationObserver) {
+    new MutationObserver(cleanPlayerCornerOverlays).observe(document.documentElement, {
+      childList: true, subtree: true
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
