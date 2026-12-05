@@ -1211,6 +1211,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       </div>
       <div id="dramaCatalogPlayerHost" aria-hidden="true" style="position:fixed;width:1px;height:1px;left:-10000px;top:0;overflow:hidden;opacity:0;pointer-events:none"></div>
     </section>
+    <style id="sarah-aangan-bottom-nav">
+      nav.fixed.bottom-0 .bottom-nav-btn{min-width:0!important;flex:1 1 0;padding-left:2px!important;padding-right:2px!important;gap:3px!important}
+      nav.fixed.bottom-0 .bottom-nav-btn>span:last-child{font-size:9px!important;white-space:nowrap}
+      nav.fixed.bottom-0 .bottom-nav-btn svg{width:19px!important;height:19px!important}
+    </style>
 
     <!-- MY LIST VIEW -->
     <section id="viewMyList" class="hidden px-4 py-4 space-y-4">
@@ -3890,7 +3895,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (!list || !Array.isArray(ids) || !ids.length) return;
       dramaEpisodeIds = ids.slice();
       if (count) count.textContent = ids.length + ' Episodes';
-      if (hero) hero.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ids[0]) + '/maxresdefault.jpg';
+      if (hero) {
+        hero.onerror = function () { this.onerror = null; this.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ids[0]) + '/hqdefault.jpg'; };
+        hero.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ids[0]) + '/maxresdefault.jpg';
+      }
       list.innerHTML = ids.map((id, i) => {
         const active = ytPlayer && ytMode && ytPlayer.getPlaylistIndex && ytPlayer.getPlaylistIndex() === i;
         const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg';
@@ -3914,7 +3922,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             events: {
               onReady: () => {
                 try {
-                  dramaCatalogPlayer.cuePlaylist({ listType: 'playlist', list: 'PLCOi0U3guskE' });
+                  dramaCatalogPlayer.cuePlaylist('PLCOi0U3guskE');
                   setTimeout(() => {
                     try {
                       const ids = dramaCatalogPlayer.getPlaylist();
