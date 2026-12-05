@@ -1222,7 +1222,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     </section>
     <style id="sarah-toffee-drama-ui-v1">
       #viewDramaName.drama-toffee-view{background:#0b0b0b;color:#fff;min-height:calc(100vh - 68px);padding-top:0!important;gap:0!important}
-      .drama-feature{height:clamp(570px,112vw,790px);max-height:82vh;min-height:540px;position:relative;overflow:hidden;background:#062c2a}
+      .drama-feature{touch-action:pan-y;user-select:none;-webkit-user-select:none;height:clamp(570px,112vw,790px);max-height:82vh;min-height:540px;position:relative;overflow:hidden;background:#062c2a}
       .drama-feature>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 24%;opacity:.94}
       .drama-feature-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,transparent 34%,rgba(0,0,0,.12) 55%,#0b0b0b 100%),linear-gradient(90deg,rgba(0,0,0,.2),transparent 70%)}
       .drama-feature-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:24px 24px 18px}
@@ -3688,6 +3688,24 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         else { track.__centered = false; requestAnimationFrame(() => requestAnimationFrame(() => centerPlayerStrip(true))); }
       }
     }
+    // Drama hero swipe: left/right gesture switches featured playlist
+    (function initDramaHeroSwipe(){
+      const init=()=>{
+        const hero=document.getElementById('dramaFeature');
+        if(!hero || hero.dataset.swipeReady) return;
+        hero.dataset.swipeReady='1';
+        let sx=0,sy=0;
+        hero.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(t){sx=t.clientX;sy=t.clientY;}},{passive:true});
+        hero.addEventListener('touchend',e=>{
+          const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+          const dx=t.clientX-sx,dy=t.clientY-sy;
+          if(Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.25)return;
+          const keys=Object.keys(DRAMA_PLAYLISTS),idx=keys.indexOf(selectedDramaKey);
+          selectDramaPlaylist(keys[(idx+(dx<0?1:-1)+keys.length)%keys.length]);
+        },{passive:true});
+      };
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+    })();
     // mouse diye drag-scroll (touch e native swipe), drag er por accidental click atkano
     (function initStripDrag() {
       window.addEventListener('DOMContentLoaded', () => {
@@ -3952,16 +3970,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     };
     let selectedDramaKey = 'aangan';
     let dramaEpisodeIds = [];
+    const dramaEpisodeCache = Object.create(null);
+    const dramaUnavailable = Object.create(null);
+    let dramaLoadToken = 0;
     let dramaPendingIndex = 0;
     let dramaCatalogPlayer = null;
     let dramaCatalogLoading = false;
     function selectedDrama() { return DRAMA_PLAYLISTS[selectedDramaKey] || DRAMA_PLAYLISTS.aangan; }
     function selectDramaPlaylist(key) {
-      if (!DRAMA_PLAYLISTS[key]) return;
+      if (!DRAMA_PLAYLISTS[key] || selectedDramaKey === key && dramaEpisodeIds.length) return;
       selectedDramaKey = key;
       const d = selectedDrama();
-      dramaEpisodeIds = [];
-      dramaCatalogLoading = !!dramaCatalogPlayer;
+      const token = ++dramaLoadToken;
+      dramaEpisodeIds = (dramaEpisodeCache[key] || []).slice();
+      dramaCatalogLoading = false;
       document.querySelectorAll('[data-select-drama]').forEach(b => {
         const on = b.dataset.selectDrama === key;
         b.classList.toggle('active', on);
@@ -3976,18 +3998,64 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (title) title.textContent = d.name;
       if (desc) desc.textContent = 'এক জায়গায় ' + d.name + '-এর সব পর্ব। পছন্দের Episode বেছে দেখুন।';
       if (heading) heading.textContent = d.name;
-      if (hero) hero.src = 'https://i.ytimg.com/vi/' + d.id + '/hqdefault.jpg';
-      if (count) count.textContent = 'Episodes loading…';
-      if (list) list.innerHTML = '<div class="col-span-full rounded-xl bg-white/5 border border-white/10 p-4 text-sm text-slate-400">পর্বের Thumbnail আনতে একটু অপেক্ষা করুন…</div>';
+      if (hero) hero.src = dramaEpisodeIds.length ? 'https://i.ytimg.com/vi/' + encodeURIComponent(dramaEpisodeIds[0]) + '/maxresdefault.jpg' : '';
+      if (count) count.textContent = dramaEpisodeIds.length ? dramaEpisodeIds.length + ' Episodes' : 'Episodes loading…';
+      if (list) list.innerHTML = dramaEpisodeIds.length ? '' : '<div class="drama-episode-loading">পর্বের তালিকা লোড হচ্ছে…</div>';
+      updateDramaDots();
+      if (dramaEpisodeIds.length) renderDramaEpisodes(dramaEpisodeIds);
+      else loadDramaPlaylistFast(key, token);
       if (dramaCatalogPlayer) {
+        try { dramaCatalogPlayer.cuePlaylist(d.id); } catch (e) {}
+      }
+    }
+    function updateDramaDots() {
+      const dots = document.querySelectorAll('.drama-slider-dots b');
+      const keys = Object.keys(DRAMA_PLAYLISTS);
+      const index = Math.max(0, keys.indexOf(selectedDramaKey));
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+    }
+    function loadDramaPlaylistFast(key, token) {
+      if (dramaCatalogLoading) return;
+      const host = document.getElementById('dramaCatalogPlayerHost');
+      if (!host) return;
+      dramaCatalogLoading = true;
+      loadYtApi().then(() => {
+        if (token !== dramaLoadToken) return;
+        const finish = () => {
+          let attempts = 0;
+          const poll = () => {
+            if (token !== dramaLoadToken) return;
+            let ids = [];
+            try { ids = dramaCatalogPlayer && dramaCatalogPlayer.getPlaylist ? (dramaCatalogPlayer.getPlaylist() || []) : []; } catch (e) {}
+            if (ids.length) {
+              dramaEpisodeCache[key] = ids.slice();
+              dramaEpisodeIds = ids.slice();
+              renderDramaEpisodes(ids);
+              dramaCatalogLoading = false;
+              return;
+            }
+            if (++attempts < 24) setTimeout(poll, 250);
+            else {
+              dramaCatalogLoading = false;
+              const list = document.getElementById('dramaEpisodeList');
+              if (list && selectedDramaKey === key) list.innerHTML = '<div class="drama-episode-loading">এই playlist-এর episode পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।</div>';
+            }
+          };
+          poll();
+        };
         try {
-          dramaCatalogPlayer.cuePlaylist(d.id);
-          setTimeout(() => {
-            try { const ids = dramaCatalogPlayer.getPlaylist(); if (selectedDramaKey === key && ids && ids.length) renderDramaEpisodes(ids); } catch (e) {}
-            if (selectedDramaKey === key) dramaCatalogLoading = false;
-          }, 1800);
-        } catch (e) { dramaCatalogPlayer = null; preloadDramaPlaylistCatalog(); }
-      } else preloadDramaPlaylistCatalog();
+          if (!dramaCatalogPlayer) {
+            dramaCatalogPlayer = new YT.Player(host, {
+              width:'1',height:'1',
+              playerVars:{listType:'playlist',list:DRAMA_PLAYLISTS[key].id,autoplay:0,controls:0,playsinline:1},
+              events:{onReady:()=>{ if(token!==dramaLoadToken)return; try{dramaCatalogPlayer.cuePlaylist(DRAMA_PLAYLISTS[key].id);finish();}catch(e){dramaCatalogLoading=false;} },onError:()=>{dramaCatalogLoading=false;}}
+            });
+          } else {
+            dramaCatalogPlayer.cuePlaylist(DRAMA_PLAYLISTS[key].id);
+            finish();
+          }
+        } catch(e) { dramaCatalogLoading=false; }
+      }).catch(()=>{dramaCatalogLoading=false;});
     }
     function renderDramaEpisodes(ids) {
       const list = document.getElementById('dramaEpisodeList');
@@ -3995,8 +4063,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const hero = document.getElementById('dramaHeroImage');
       const drama = selectedDrama();
       if (!list || !Array.isArray(ids) || !ids.length) return;
+      const blocked = dramaUnavailable[selectedDramaKey] || (dramaUnavailable[selectedDramaKey] = new Set());
       dramaEpisodeIds = ids.slice();
+      if (selectedDramaKey === 'dar-e-nijat') ids = ids.filter((id, index) => !blocked.has(id));
       if (count) count.textContent = ids.length + ' Episodes';
+      dramaEpisodeCache[selectedDramaKey] = dramaEpisodeIds.slice();
       if (hero) {
         hero.onerror = function () { this.onerror = null; this.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ids[0]) + '/hqdefault.jpg'; };
         hero.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(ids[0]) + '/maxresdefault.jpg';
@@ -4004,44 +4075,15 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       list.innerHTML = ids.map((id, i) => {
         const active = ytPlayer && ytMode && ytPlayer.getPlaylistIndex && ytPlayer.getPlaylistIndex() === i;
         const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg';
-        return '<button type="button" data-drama-episode="' + i + '" class="group min-w-0 overflow-hidden rounded-xl border ' + (active ? 'border-pink-500 bg-pink-500/15' : 'border-white/10 bg-white/5') + ' text-left hover:bg-white/10">'
+        return '<button type="button" data-drama-episode="' + dramaEpisodeIds.indexOf(id) + '" class="group min-w-0 overflow-hidden rounded-xl border ' + (active ? 'border-pink-500 bg-pink-500/15' : 'border-white/10 bg-white/5') + ' text-left hover:bg-white/10">'
           + '<div class="relative aspect-video bg-black/40"><img loading="lazy" src="' + thumb + '" alt="' + drama.name + ' Episode ' + (i + 1) + '" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg\'">'
           + '<span class="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-[10px] font-bold text-white">EP ' + String(i + 1).padStart(2, '0') + '</span><span class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/25 text-white text-3xl">▶</span></div>'
           + '<div><span class="block text-xs sm:text-sm font-semibold text-white">' + drama.name + ' — Episode ' + (i + 1) + '</span></div></button>';
       }).join('');
     }
     function preloadDramaPlaylistCatalog() {
-      if (dramaEpisodeIds.length || dramaCatalogLoading) return;
-      const host = document.getElementById('dramaCatalogPlayerHost');
-      if (!host) return;
-      dramaCatalogLoading = true;
-      loadYtApi().then(() => {
-        if (dramaEpisodeIds.length) { dramaCatalogLoading = false; return; }
-        try {
-          dramaCatalogPlayer = new YT.Player(host, {
-            width: '1', height: '1',
-            playerVars: { listType: 'playlist', list: selectedDrama().id, autoplay: 0, controls: 0, playsinline: 1 },
-            events: {
-              onReady: () => {
-                try {
-                  dramaCatalogPlayer.cuePlaylist(selectedDrama().id);
-                  setTimeout(() => {
-                    try {
-                      const ids = dramaCatalogPlayer.getPlaylist();
-                      if (ids && ids.length) renderDramaEpisodes(ids);
-                      else if (!dramaEpisodeIds.length) {
-                        setTimeout(() => { try { const retry = dramaCatalogPlayer.getPlaylist(); if (retry && retry.length) renderDramaEpisodes(retry); } catch (e) {} }, 1800);
-                      }
-                    } catch (e) {}
-                    dramaCatalogLoading = false;
-                  }, 1200);
-                } catch (e) { dramaCatalogLoading = false; }
-              },
-              onError: () => { dramaCatalogLoading = false; }
-            }
-          });
-        } catch (e) { dramaCatalogLoading = false; }
-      }).catch(() => { dramaCatalogLoading = false; });
+      if (dramaEpisodeCache[selectedDramaKey] && dramaEpisodeCache[selectedDramaKey].length) { renderDramaEpisodes(dramaEpisodeCache[selectedDramaKey]); return; }
+      loadDramaPlaylistFast(selectedDramaKey, ++dramaLoadToken);
     }
 
     function loadYouTubeOwnPlayer(token, embedUrl) {
@@ -6058,7 +6100,7 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
 
       if (viewName === 'discover') renderDiscoverGrid();
       if (viewName === 'mylist') renderMyList();
-      if (viewName === 'dramaname') preloadDramaPlaylistCatalog();
+      if (viewName === 'dramaname') { if (dramaEpisodeCache[selectedDramaKey]) renderDramaEpisodes(dramaEpisodeCache[selectedDramaKey]); else preloadDramaPlaylistCatalog(); }
       if (viewName === 'epg' && window.epgOpen) window.epgOpen();
       try { window.scrollTo(0, 0); if (window.__sxOnNav) window.__sxOnNav(viewName); } catch (e) {}
     }
