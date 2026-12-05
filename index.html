@@ -1188,15 +1188,26 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       <div id="discoverGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 pt-2"></div>
     </section>
 
-    <!-- AANGAN / NETFLIX-STYLE DRAMA VIEW -->
+    <!-- NETFLIX-STYLE DRAMA LIBRARY -->
     <section id="viewDramaName" class="hidden px-0 py-0 pb-5 space-y-5">
-      <div class="relative mx-4 mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#171321] min-h-[230px] sm:min-h-[320px]">
-        <img id="dramaHeroImage" alt="Aangan drama banner" class="absolute inset-0 w-full h-full object-cover opacity-65" src="https://i.ytimg.com/vi/PLCOi0U3guskE/hqdefault.jpg" />
+      <div class="px-4 pt-4">
+        <div class="flex items-center justify-between mb-3"><div><p class="text-[10px] tracking-[.28em] text-pink-300 font-bold">SARAH TV COLLECTION</p><h2 class="text-2xl font-black text-white">Drama</h2></div><span class="text-xs text-slate-400">Select a series</span></div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" data-select-drama="aangan" class="text-left rounded-xl overflow-hidden border border-pink-500 bg-pink-500/10">
+            <img src="https://i.ytimg.com/vi/PLCOi0U3guskE/hqdefault.jpg" alt="Aangan" class="w-full aspect-video object-cover" loading="lazy"><span class="block p-3 text-sm font-bold text-white">Aangan</span>
+          </button>
+          <button type="button" data-select-drama="dar-e-nijat" class="text-left rounded-xl overflow-hidden border border-white/10 bg-white/5">
+            <img src="https://i.ytimg.com/vi/PLSRofOhAwpGU/hqdefault.jpg" alt="Dar e Nijat" class="w-full aspect-video object-cover" loading="lazy"><span class="block p-3 text-sm font-bold text-white">Dar e Nijat</span>
+          </button>
+        </div>
+      </div>
+      <div class="relative mx-4 overflow-hidden rounded-2xl border border-white/10 bg-[#171321] min-h-[230px] sm:min-h-[320px]">
+        <img id="dramaHeroImage" alt="Drama banner" class="absolute inset-0 w-full h-full object-cover opacity-65" src="https://i.ytimg.com/vi/PLCOi0U3guskE/hqdefault.jpg" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-[#080910]/35 to-black/10"></div>
         <div class="relative z-10 min-h-[230px] sm:min-h-[320px] flex flex-col justify-end p-5 sm:p-8">
           <span class="text-xs font-bold tracking-[.25em] text-pink-300 mb-2">SARAH TV ORIGINAL COLLECTION</span>
-          <h2 class="text-3xl sm:text-5xl font-black text-white drop-shadow-lg">Aangan</h2>
-          <p class="text-sm text-slate-200 mt-2 max-w-lg">এক জায়গায় Aangan-এর সব পর্ব। পছন্দের Episode বেছে দেখুন।</p>
+          <h2 id="dramaHeroTitle" class="text-3xl sm:text-5xl font-black text-white drop-shadow-lg">Aangan</h2>
+          <p id="dramaHeroDescription" class="text-sm text-slate-200 mt-2 max-w-lg">এক জায়গায় Aangan-এর সব পর্ব। পছন্দের Episode বেছে দেখুন।</p>
           <div class="flex items-center gap-3 mt-4">
             <button type="button" data-play-drama-playlist="1" class="rounded-lg bg-white text-black font-bold px-5 py-2.5 text-sm active:scale-95">▶ Play</button>
             <span id="dramaEpisodeCount" class="text-xs text-slate-300">Episodes loading…</span>
@@ -1204,7 +1215,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         </div>
       </div>
       <div class="px-4">
-        <div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold text-white">Episodes</h3><span class="text-xs text-slate-400">Aangan</span></div>
+        <div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold text-white">Episodes</h3><span id="dramaEpisodeHeading" class="text-xs text-slate-400">Aangan</span></div>
         <div id="dramaEpisodeList" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div class="col-span-full rounded-xl bg-white/5 border border-white/10 p-4 text-sm text-slate-400">পর্বের Thumbnail আনতে একটু অপেক্ষা করুন…</div>
         </div>
@@ -3903,14 +3914,55 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       } catch (e) {}
     }
 
+    const DRAMA_PLAYLISTS = {
+      'aangan': { name: 'Aangan', id: 'PLCOi0U3guskE' },
+      'dar-e-nijat': { name: 'Dar e Nijat', id: 'PLSRofOhAwpGU' }
+    };
+    let selectedDramaKey = 'aangan';
     let dramaEpisodeIds = [];
     let dramaPendingIndex = 0;
     let dramaCatalogPlayer = null;
     let dramaCatalogLoading = false;
+    function selectedDrama() { return DRAMA_PLAYLISTS[selectedDramaKey] || DRAMA_PLAYLISTS.aangan; }
+    function selectDramaPlaylist(key) {
+      if (!DRAMA_PLAYLISTS[key]) return;
+      selectedDramaKey = key;
+      const d = selectedDrama();
+      dramaEpisodeIds = [];
+      dramaCatalogLoading = false;
+      document.querySelectorAll('[data-select-drama]').forEach(b => {
+        const on = b.dataset.selectDrama === key;
+        b.classList.toggle('border-pink-500', on);
+        b.classList.toggle('bg-pink-500/10', on);
+        b.classList.toggle('border-white/10', !on);
+        b.classList.toggle('bg-white/5', !on);
+      });
+      const title = document.getElementById('dramaHeroTitle');
+      const desc = document.getElementById('dramaHeroDescription');
+      const heading = document.getElementById('dramaEpisodeHeading');
+      const hero = document.getElementById('dramaHeroImage');
+      const count = document.getElementById('dramaEpisodeCount');
+      const list = document.getElementById('dramaEpisodeList');
+      if (title) title.textContent = d.name;
+      if (desc) desc.textContent = 'এক জায়গায় ' + d.name + '-এর সব পর্ব। পছন্দের Episode বেছে দেখুন।';
+      if (heading) heading.textContent = d.name;
+      if (hero) hero.src = 'https://i.ytimg.com/vi/' + d.id + '/hqdefault.jpg';
+      if (count) count.textContent = 'Episodes loading…';
+      if (list) list.innerHTML = '<div class="col-span-full rounded-xl bg-white/5 border border-white/10 p-4 text-sm text-slate-400">পর্বের Thumbnail আনতে একটু অপেক্ষা করুন…</div>';
+      if (dramaCatalogPlayer) {
+        try {
+          dramaCatalogPlayer.cuePlaylist(d.id);
+          setTimeout(() => {
+            try { const ids = dramaCatalogPlayer.getPlaylist(); if (selectedDramaKey === key && ids && ids.length) renderDramaEpisodes(ids); } catch (e) {}
+          }, 1500);
+        } catch (e) { dramaCatalogPlayer = null; preloadDramaPlaylistCatalog(); }
+      } else preloadDramaPlaylistCatalog();
+    }
     function renderDramaEpisodes(ids) {
       const list = document.getElementById('dramaEpisodeList');
       const count = document.getElementById('dramaEpisodeCount');
       const hero = document.getElementById('dramaHeroImage');
+      const drama = selectedDrama();
       if (!list || !Array.isArray(ids) || !ids.length) return;
       dramaEpisodeIds = ids.slice();
       if (count) count.textContent = ids.length + ' Episodes';
@@ -3922,13 +3974,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         const active = ytPlayer && ytMode && ytPlayer.getPlaylistIndex && ytPlayer.getPlaylistIndex() === i;
         const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg';
         return '<button type="button" data-drama-episode="' + i + '" class="group min-w-0 overflow-hidden rounded-xl border ' + (active ? 'border-pink-500 bg-pink-500/15' : 'border-white/10 bg-white/5') + ' text-left hover:bg-white/10">'
-          + '<div class="relative aspect-video bg-black/40"><img loading="lazy" src="' + thumb + '" alt="Aangan Episode ' + (i + 1) + '" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg\'">'
+          + '<div class="relative aspect-video bg-black/40"><img loading="lazy" src="' + thumb + '" alt="' + drama.name + ' Episode ' + (i + 1) + '" class="w-full h-full object-cover" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg\'">'
           + '<span class="absolute bottom-2 left-2 rounded bg-black/75 px-2 py-1 text-[10px] font-bold text-white">EP ' + String(i + 1).padStart(2, '0') + '</span><span class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/25 text-white text-3xl">▶</span></div>'
-          + '<div class="p-2.5"><span class="block text-xs sm:text-sm font-semibold text-white">Aangan — Episode ' + (i + 1) + '</span><span class="block text-[10px] text-slate-400 mt-1">Play episode</span></div></button>';
+          + '<div class="p-2.5"><span class="block text-xs sm:text-sm font-semibold text-white">' + drama.name + ' — Episode ' + (i + 1) + '</span><span class="block text-[10px] text-slate-400 mt-1">Play episode</span></div></button>';
       }).join('');
     }
     function preloadDramaPlaylistCatalog() {
-      if (dramaEpisodeIds.length || dramaCatalogLoading || dramaCatalogPlayer) return;
+      if (dramaEpisodeIds.length || dramaCatalogLoading) return;
       const host = document.getElementById('dramaCatalogPlayerHost');
       if (!host) return;
       dramaCatalogLoading = true;
@@ -3937,11 +3989,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         try {
           dramaCatalogPlayer = new YT.Player(host, {
             width: '1', height: '1',
-            playerVars: { listType: 'playlist', list: 'PLCOi0U3guskE', autoplay: 0, controls: 0, playsinline: 1 },
+            playerVars: { listType: 'playlist', list: selectedDrama().id, autoplay: 0, controls: 0, playsinline: 1 },
             events: {
               onReady: () => {
                 try {
-                  dramaCatalogPlayer.cuePlaylist('PLCOi0U3guskE');
+                  dramaCatalogPlayer.cuePlaylist(selectedDrama().id);
                   setTimeout(() => {
                     try {
                       const ids = dramaCatalogPlayer.getPlaylist();
@@ -4690,8 +4742,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       const token = ++loadToken;
       currentIsCustom = !!customUrl;
-      dramaPlayback = !!(customUrl && /[?&]list=PLCOi0U3guskE/i.test(String(customUrl)));
-      if (dramaPlayback) activeDramaName = 'Aangan';
+      const dramaMatch = customUrl && String(customUrl).match(/[?&]list=([A-Za-z0-9_-]+)/i);
+      const dramaEntry = dramaMatch ? Object.values(DRAMA_PLAYLISTS).find(d => d.id === dramaMatch[1]) : null;
+      dramaPlayback = !!dramaEntry;
+      if (dramaPlayback) activeDramaName = dramaEntry.name;
       clearStreamCheck();
       destroyHls();
       netRetry = 0; mediaRetry = 0; waitStrike = 0;
@@ -6119,23 +6173,26 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       });
 
       document.body.addEventListener('click', (e) => {
+        const dramaSelect = e.target.closest('[data-select-drama]');
+        if (dramaSelect) { selectDramaPlaylist(dramaSelect.dataset.selectDrama); return; }
         const dramaEpisode = e.target.closest('[data-drama-episode]');
         if (dramaEpisode) {
           const episodeIndex = Number(dramaEpisode.dataset.dramaEpisode) || 0;
           if (ytPlayer && ytMode && dramaEpisodeIds.length) { try { ytPlayer.playVideoAt(episodeIndex); } catch (e) {} }
-          else { dramaPendingIndex = episodeIndex; const fallback = CHANNELS[0]; if (fallback) openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=PLCOi0U3guskE'); }
+          else { dramaPendingIndex = episodeIndex; const fallback = CHANNELS[0]; if (fallback) { const d = selectedDrama(); openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=' + d.id); } }
           return;
         }
         const dramaPlay = e.target.closest('[data-play-drama-playlist]');
         if (dramaPlay) {
           const fallback = CHANNELS[0];
           if (!fallback) { showToast('চ্যানেল ডেটা লোড হয়নি'); return; }
-          openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=PLCOi0U3guskE');
+          const d = selectedDrama();
+          openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=' + d.id);
           setTimeout(() => {
             const title = document.getElementById('playerChannelTitle');
             const sub = document.getElementById('playerChannelSub');
-            if (title) title.textContent = 'Aangan';
-            if (sub) sub.textContent = 'Drama • Aangan';
+            if (title) title.textContent = selectedDrama().name;
+            if (sub) sub.textContent = 'Drama • ' + selectedDrama().name;
           }, 0);
           return;
         }
