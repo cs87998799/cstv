@@ -4180,6 +4180,21 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             onError: (e) => {
               if (token !== loadToken) return;
               const code = e && e.data;
+              if (dramaPlayback && activeDramaName === 'Dar e Nijat' && [100,101,150].includes(code)) {
+                try {
+                  const playlistIndex = ytPlayer && ytPlayer.getPlaylistIndex ? ytPlayer.getPlaylistIndex() : -1;
+                  const playlist = ytPlayer && ytPlayer.getPlaylist ? (ytPlayer.getPlaylist() || []) : [];
+                  const failedId = playlist[playlistIndex];
+                  if (failedId) {
+                    const blocked = dramaUnavailable['dar-e-nijat'] || (dramaUnavailable['dar-e-nijat'] = new Set());
+                    blocked.add(failedId);
+                    dramaEpisodeCache['dar-e-nijat'] = playlist.slice();
+                    if (selectedDramaKey === 'dar-e-nijat') renderDramaEpisodes(playlist);
+                    const next = playlist.findIndex((id, idx) => idx > playlistIndex && !blocked.has(id));
+                    if (next >= 0) { setPlayerStatus('এই ভিডিওটি বাংলাদেশে চালানো যাচ্ছে না — পরের Episode চালু হচ্ছে', 3500); setTimeout(()=>{if(token===loadToken&&ytPlayer)try{ytPlayer.playVideoAt(next);}catch(e){}},350); return; }
+                  }
+                } catch (e) {}
+              }
               const msgs = {
                 2: 'YouTube লিংকটি সঠিক নয়',
                 5: 'YouTube প্লেয়ারে সমস্যা হয়েছে',
