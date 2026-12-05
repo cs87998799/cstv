@@ -5292,12 +5292,29 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           sw.busy = true;
           slideTo(-dir * w, 170);
           setTimeout(() => {
-            changeChannel(dir);
+            let switchedDramaEpisode = false;
+            if (dramaPlayback && ytMode && ytPlayer && ytPlayer.getPlaylist) {
+              try {
+                const ids = ytPlayer.getPlaylist() || dramaEpisodeIds || [];
+                const current = Math.max(0, ytPlayer.getPlaylistIndex ? ytPlayer.getPlaylistIndex() : 0);
+                if (ids.length) {
+                  const next = (current + dir + ids.length) % ids.length;
+                  ytPlayer.playVideoAt(next);
+                  switchedDramaEpisode = true;
+                  setTimeout(() => { if (dramaPlayback && ytMode) renderPlayerHorizontalPopup(); }, 250);
+                  const label = activeDramaName + ' • Episode ' + (next + 1);
+                  setPlayerStatus(label, 1200);
+                }
+              } catch (e) {}
+            }
+            if (!switchedDramaEpisode) {
+              changeChannel(dir);
+              const ch = CHANNELS[state.currentChannelIndex];
+              if (ch) setPlayerStatus(ch.name, 1200);
+            }
             slideTo(dir * w, 0);
             void viewport.offsetWidth;
             slideTo(0, 280);
-            const ch = CHANNELS[state.currentChannelIndex];
-            if (ch) setPlayerStatus(ch.name, 1200);
             setTimeout(() => { viewport.style.transition = ''; viewport.style.transform = ''; viewport.style.opacity = ''; sw.busy = false; }, 300);
           }, 175);
         };
