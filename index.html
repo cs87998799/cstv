@@ -1188,6 +1188,19 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       <div id="discoverGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 pt-2"></div>
     </section>
 
+    <!-- DRAMA NAME VIEW -->
+    <section id="viewDramaName" class="hidden px-4 py-5 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div><h2 class="text-xl font-bold text-white">🎬 Drama Name</h2><p class="text-xs text-slate-400 mt-1">YouTube playlist • Sarah TV Native Player</p></div>
+        <span class="text-xs rounded-full px-3 py-1 bg-white/10 text-slate-300">Playlist</span>
+      </div>
+      <button type="button" data-play-drama-playlist="1" class="w-full text-left rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#302044] via-[#171525] to-[#090910] p-5 flex items-center gap-4 active:scale-[.99]">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center text-3xl shrink-0">▶</div>
+        <div class="min-w-0 flex-1"><div class="font-bold text-white">Drama Playlist</div><div class="text-xs text-slate-300 mt-1">YouTube • Full playlist playback</div></div>
+        <span class="text-pink-300 text-sm font-bold">PLAY ›</span>
+      </button>
+    </section>
+
     <!-- MY LIST VIEW -->
     <section id="viewMyList" class="hidden px-4 py-4 space-y-4">
       <div class="flex items-center justify-between">
@@ -2995,7 +3008,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const c2 = (state.currentCategory || 'all').toLowerCase();
       const tab = (cat, label, active) => `<button data-cat="${cat}" class="cat-tab ${active ? 'active-cat text-pink-400 font-bold' : 'text-slate-300 hover:text-white'} transition">${label}</button>`;
       nav.innerHTML = [tab('all', `Live TV (${CHANNELS.length})`, c2 === 'all'), tab('Live Action', `Live Action (${liveActionCount})`, c2 === 'live action')]
-        .concat(CAT_GROUPS.map(g => { const n = CHANNELS.filter(c => g[2].test(chCatText(c))).length; return n ? tab('grp:' + g[0], `${g[1]} (${n})`, c2 === 'grp:' + g[0]) : ''; })).join('');
+        .concat(CAT_GROUPS.map(g => { const n = CHANNELS.filter(c => g[2].test(chCatText(c))).length; return n ? tab('grp:' + g[0], `${g[1]} (${n})`, c2 === 'grp:' + g[0]) : ''; })).join('') + `<button type="button" data-drama-tab="1" class="cat-tab text-slate-300 hover:text-white transition whitespace-nowrap">🎬 Drama Name</button>`;
     }
 
     function heroEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
@@ -5804,7 +5817,8 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         settings: document.getElementById('viewSettings'),
         score: document.getElementById('viewScore'),
         namaz: document.getElementById('viewNamaz'),
-        epg: document.getElementById('viewEpg')
+        epg: document.getElementById('viewEpg'),
+        dramaname: document.getElementById('viewDramaName')
       };
       const indicators = {
         home: document.getElementById('navIndicatorHome'),
@@ -5948,6 +5962,8 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       });
 
       document.getElementById('topCategoryNav').addEventListener('click', (e) => {
+        const dramaTab = e.target.closest('[data-drama-tab]');
+        if (dramaTab) { switchMainView('dramaname'); return; }
         const tab = e.target.closest('.cat-tab');
         if (!tab) return;
         state.currentCategory = tab.dataset.cat || 'all';
@@ -5981,6 +5997,19 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       });
 
       document.body.addEventListener('click', (e) => {
+        const dramaPlay = e.target.closest('[data-play-drama-playlist]');
+        if (dramaPlay) {
+          const fallback = CHANNELS[0];
+          if (!fallback) { showToast('চ্যানেল ডেটা লোড হয়নি'); return; }
+          openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=PLCOi0U3guskE');
+          setTimeout(() => {
+            const title = document.getElementById('playerChannelTitle');
+            const sub = document.getElementById('playerChannelSub');
+            if (title) title.textContent = 'Drama Playlist';
+            if (sub) sub.textContent = 'YouTube Playlist • Drama Name';
+          }, 0);
+          return;
+        }
         const playBtn = e.target.closest('[data-play-channel]');
         if (playBtn) {
           openPlayerByChannelId(playBtn.dataset.playChannel);
