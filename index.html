@@ -4051,7 +4051,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (!hero || !frame) return;
       const id = DRAMA_TEASERS[key];
       if (!id) { hero.classList.remove('teaser-ready'); frame.removeAttribute('src'); return; }
-      const src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=' + id + '&rel=0&modestbranding=1&iv_load_policy=3';
+      const src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=' + id + '&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
       if (frame.dataset.videoId !== id) { frame.dataset.videoId = id; frame.src = src; }
       hero.classList.add('teaser-ready');
     }
