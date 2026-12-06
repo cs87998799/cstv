@@ -4029,13 +4029,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     let dramaCatalogPlayer = null;
     let dramaCatalogLoading = false;
     function selectedDrama() { return DRAMA_PLAYLISTS[selectedDramaKey] || DRAMA_PLAYLISTS.aangan; }
-    // The two source playlists are published newest-first; UI order is Episode 1 -> latest.
+    // Playlist source order is newest-first; show every drama from Episode 1 to latest.
     function dramaDisplayOrder(key, ids) {
       const copy = Array.isArray(ids) ? ids.slice() : [];
-      return (key === 'ishq-murshid' || key === 'meem-se-mohabbat') ? copy.reverse() : copy;
+      return copy.reverse();
     }
     function dramaSourceIndex(key, displayIndex, length) {
-      return (key === 'ishq-murshid' || key === 'meem-se-mohabbat') ? length - 1 - displayIndex : displayIndex;
+      return length - 1 - displayIndex;
     }
     const DRAMA_TEASERS = {
       'aangan': 'Du8VqUNEBng',
@@ -4225,8 +4225,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
                         const sourceIndex = dramaSourceIndex(selectedDramaKey, dramaPendingIndex, ids.length);
                         ytPlayer.playVideoAt(sourceIndex);
                         dramaPendingIndex = -1;
-                      } else if (selectedDramaKey === 'ishq-murshid' || selectedDramaKey === 'meem-se-mohabbat') {
-                        // Watch Free starts at the displayed Episode 1, not the newest source item.
+                      } else {
+                        // Always start from the displayed Episode 1 after reversing the source playlist.
                         ytPlayer.playVideoAt(dramaSourceIndex(selectedDramaKey, 0, ids.length));
                       }
                     }
