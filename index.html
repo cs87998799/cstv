@@ -4029,13 +4029,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     let dramaCatalogPlayer = null;
     let dramaCatalogLoading = false;
     function selectedDrama() { return DRAMA_PLAYLISTS[selectedDramaKey] || DRAMA_PLAYLISTS.aangan; }
-    // Playlist source order is newest-first; show every drama from Episode 1 to latest.
+    // Keep YouTube's playlist order unchanged: Episode 1 through the latest episode.
+    // The displayed index and YouTube source index therefore match for every drama.
     function dramaDisplayOrder(key, ids) {
-      const copy = Array.isArray(ids) ? ids.slice() : [];
-      return copy.reverse();
+      return Array.isArray(ids) ? ids.slice() : [];
     }
     function dramaSourceIndex(key, displayIndex, length) {
-      return length - 1 - displayIndex;
+      return displayIndex;
     }
     const DRAMA_TEASERS = {
       'aangan': 'Du8VqUNEBng',
@@ -4226,7 +4226,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
                         ytPlayer.playVideoAt(sourceIndex);
                         dramaPendingIndex = -1;
                       } else {
-                        // Always start from the displayed Episode 1 after reversing the source playlist.
+                        // Start from the first episode in the playlist's original order.
                         ytPlayer.playVideoAt(dramaSourceIndex(selectedDramaKey, 0, ids.length));
                       }
                     }
