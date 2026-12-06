@@ -4051,7 +4051,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (frame.dataset.videoId !== id) { frame.dataset.videoId = id; frame.src = src; }
       hero.classList.add('teaser-ready');
     }
-    document.addEventListener('DOMContentLoaded', () => setDramaTeaser(selectedDramaKey), {once:true});
+    document.addEventListener('DOMContentLoaded', () => { setDramaTeaser(selectedDramaKey); renderDramaInfo(selectedDramaKey); }, {once:true});
     function selectDramaPlaylist(key) {
       if (!DRAMA_PLAYLISTS[key]) return;
       renderDramaInfo(key);
