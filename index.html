@@ -191,7 +191,7 @@
       transform: translateY(-3px) scale(1.04);
     }
     .player-popup-drawer {
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+      transition: transform 0.2s ease-out, opacity 0.2s ease-out;
     }
     .auto-hide-hidden {
       opacity: 0 !important;
@@ -1240,7 +1240,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       #viewDramaName.drama-toffee-view{background:#0b0b0b;color:#fff;min-height:calc(100vh - 68px);padding-top:0!important;gap:0!important}
       .drama-feature{touch-action:pan-y;user-select:none;-webkit-user-select:none;width:100%;height:auto;aspect-ratio:21/9;max-height:none;min-height:0;position:relative;overflow:hidden;background:#062c2a}
       .drama-feature>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 24%;opacity:.94}
-      .drama-feature>.drama-hero-teaser{position:absolute;left:50%;top:50%;width:100%;height:131.25%;min-width:0;min-height:0;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+      .drama-feature>.drama-hero-teaser{position:absolute;left:50%;top:50%;width:100%;height:131.25%;min-width:0;min-height:0;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .2s ease;will-change:opacity}
       .drama-feature.teaser-ready>.drama-hero-teaser{opacity:.88}
       .drama-feature.teaser-ready>img{opacity:0}
       @media(min-aspect-ratio:16/9){.drama-feature>.drama-hero-teaser{width:100%;height:131.25%;min-height:0;min-width:0}}
@@ -1454,7 +1454,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     #playerModal #playerFavBtn.fav-on #playerFavIcon{color:var(--sx-acc)}
     #playerModal .pl-seek-time{font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
     #playerModal #playerViewport{will-change:transform}
-    #playerModal #playerHorizontalPopup{transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s ease}
+    #playerModal #playerHorizontalPopup{transition:transform .2s ease-out,opacity .2s ease-out}
     #playerModal #playerPopupTrack{scroll-snap-type:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;scroll-behavior:auto;will-change:scroll-position;cursor:grab;padding-left:6px;padding-right:6px}
     #playerModal #playerPopupTrack:active{cursor:grabbing}
     #playerModal .pl-chip{content-visibility:auto;contain-intrinsic-size:58px 56px}
