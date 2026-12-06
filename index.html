@@ -5796,7 +5796,11 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
     function appOnChannelsReady() {
       if (!IS_APP || !appInited) return;
       renderAppCats();
-      let idx = appCurrentId ? CHANNELS.findIndex(c => c.id === appCurrentId) : -1;
+      // Restore the last channel whose media actually reached the playing state.
+      let lastPlayableId = '';
+      try { lastPlayableId = localStorage.getItem('sarah_tv_last_playable_channel_v1') || ''; } catch (e) {}
+      let idx = lastPlayableId ? CHANNELS.findIndex(c => String(c.id) === String(lastPlayableId)) : -1;
+      if (idx === -1) idx = appCurrentId ? CHANNELS.findIndex(c => c.id === appCurrentId) : -1;
       if (idx === -1) {
         playAppChannel(Math.min(state.currentChannelIndex, CHANNELS.length - 1) || 0);
       } else {
@@ -5885,6 +5889,13 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
 
       const vid = $p('liveVideoEl');
       ['playing', 'loadedmetadata', 'pause', 'play'].forEach(n => vid.addEventListener(n, updateAppInfo));
+      // Only remember a channel after the browser confirms real playback.
+      vid.addEventListener('playing', () => {
+        try {
+          const ch = CHANNELS[state.currentChannelIndex];
+          if (ch && ch.id != null) localStorage.setItem('sarah_tv_last_playable_channel_v1', String(ch.id));
+        } catch (e) {}
+      });
       setInterval(updateAppInfo, 2000);
 
       appInited = true;
@@ -10129,6 +10140,21 @@ h3.text-base::before,h3.text-lg::before,#discoverSectionTitle::before{content:""
 </style>
 
 <style id="sarah-tv-app-polish-v5">
+/* Actual Sarah TV APK selectors: appUI/appGrid/app-card */ 
+#appUI{background:radial-gradient(120% 70% at 50% 0%,rgba(128,85,232,.20),transparent 58%),linear-gradient(180deg,#10111b 0%,#080910 70%)!important;color:#f8fafc}
+#appUI #appGrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))!important;align-content:start!important;gap:13px 10px!important;padding:14px 14px calc(28px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain}
+#appUI .app-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;min-height:112px!important;padding:9px 6px 8px!important;gap:8px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:19px!important;background:linear-gradient(150deg,rgba(36,38,55,.96),rgba(17,18,29,.98))!important;box-shadow:0 8px 22px rgba(0,0,0,.25)!important;transition:transform .16s ease,border-color .16s ease,background .16s ease!important}
+#appUI .app-card.active{border-color:#f04498!important;background:linear-gradient(150deg,rgba(83,35,78,.92),rgba(27,20,43,.98))!important;box-shadow:0 0 0 2px rgba(240,68,152,.2),0 9px 24px rgba(0,0,0,.32)!important}
+#appUI .app-card:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
+#appUI .app-card-logo{width:64px!important;height:64px!important;flex:0 0 64px!important;aspect-ratio:1!important;border-radius:17px!important;padding:9px!important;background:linear-gradient(145deg,#fff,#e7eaf2)!important;box-shadow:inset 0 1px 0 #fff,0 5px 13px rgba(0,0,0,.25)!important}
+#appUI .app-card-logo img{width:100%!important;height:100%!important;object-fit:contain!important}
+#appUI .app-card-name{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:2.25em!important;color:#f8fafc!important;font-size:10px!important;line-height:1.15!important;text-align:center!important;white-space:normal!important}
+#appUI #appCatBar{display:flex!important;gap:8px!important;padding:8px 14px 13px!important;scrollbar-width:none!important}
+#appUI #appCatBar .app-chip{flex:0 0 auto!important;padding:8px 14px!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;color:#d8d9e5!important;font-size:12px!important;font-weight:700!important}
+#appUI #appCatBar .app-chip.active{border-color:transparent!important;background:linear-gradient(110deg,#f04498,#8055e8)!important;color:#fff!important;box-shadow:0 5px 16px rgba(128,85,232,.28)!important}
+#appUI #appSearchInput{border:1px solid rgba(255,255,255,.12)!important;border-radius:15px!important;background:rgba(255,255,255,.07)!important}
+@media(max-width:420px){#appUI #appGrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))!important;gap:10px 7px!important;padding:10px 10px 24px!important}#appUI .app-card{min-height:100px!important}#appUI .app-card-logo{width:56px!important;height:56px!important;flex-basis:56px!important}}
+@media(prefers-reduced-motion:reduce){#appUI .app-card{transition:none!important}}
 /* APK / Android TV channel grid: logo-only tile with the channel name underneath */
 .app-card{min-width:0!important;padding:9px 8px 10px!important;gap:8px!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:17px!important;background:linear-gradient(155deg,rgba(37,39,53,.96),rgba(16,17,25,.98))!important;box-shadow:0 7px 20px rgba(0,0,0,.22)!important;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important}
 .app-card:focus-visible,.app-card.active{outline:none!important;border-color:#f34b9a!important;box-shadow:0 0 0 2px rgba(243,75,154,.25),0 10px 26px rgba(225,29,125,.18)!important}
@@ -10308,7 +10334,7 @@ html.tv-mode a {
   html.tv-mode a:focus { transform: none; }
 }
 </style>
-<script src="./sarah-enhancements.js?v=3" defer></script>
+<script src="./sarah-enhancements.js?v=4" defer></script>
 
 <style id="sarah-fast-browse-v9">
 /* Faster homepage browsing: remove decorative motion and expensive hover effects. */
