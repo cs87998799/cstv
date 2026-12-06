@@ -1238,23 +1238,23 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     </section>
     <style id="sarah-toffee-drama-ui-v1">
       #viewDramaName.drama-toffee-view{background:#0b0b0b;color:#fff;min-height:calc(100vh - 68px);padding-top:0!important;gap:0!important}
-      .drama-feature{touch-action:pan-y;user-select:none;-webkit-user-select:none;height:clamp(570px,112vw,790px);max-height:82vh;min-height:540px;position:relative;overflow:hidden;background:#062c2a}
+      .drama-feature{touch-action:pan-y;user-select:none;-webkit-user-select:none;width:100%;height:auto;aspect-ratio:21/9;max-height:none;min-height:0;position:relative;overflow:hidden;background:#062c2a}
       .drama-feature>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 24%;opacity:.94}
-      .drama-feature>.drama-hero-teaser{position:absolute;left:50%;top:50%;width:177.78%;height:100%;min-width:100%;min-height:56.25vw;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+      .drama-feature>.drama-hero-teaser{position:absolute;left:50%;top:50%;width:100%;height:131.25%;min-width:0;min-height:0;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
       .drama-feature.teaser-ready>.drama-hero-teaser{opacity:.88}
       .drama-feature.teaser-ready>img{opacity:0}
-      @media(min-aspect-ratio:16/9){.drama-feature>.drama-hero-teaser{width:100%;height:177.78%;min-height:100%;min-width:56.25vh}}
+      @media(min-aspect-ratio:16/9){.drama-feature>.drama-hero-teaser{width:100%;height:131.25%;min-height:0;min-width:0}}
       .drama-feature-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,transparent 34%,rgba(0,0,0,.12) 55%,#0b0b0b 100%),linear-gradient(90deg,rgba(0,0,0,.2),transparent 70%)}
-      .drama-feature-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:24px 24px 18px}
-      .drama-feature-brand{position:absolute;top:24px;left:22px;font-size:10px;font-weight:900;letter-spacing:.18em;color:#fff;text-shadow:0 2px 8px #0008}
+      .drama-feature-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:10px 16px 8px}
+      .drama-feature-brand{position:absolute;top:10px;left:12px;font-size:8px;font-weight:900;letter-spacing:.14em;color:#fff;text-shadow:0 2px 8px #0008}
       .drama-feature-brand span{color:#ff2d91;margin:0 5px}
-      .drama-feature-title{font-size:clamp(34px,9vw,62px);font-weight:1000;line-height:1.03;letter-spacing:-.04em;text-shadow:0 3px 18px #000b;max-width:95%;margin-bottom:14px}
-      .drama-feature-meta{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:#f5f5f5;margin-bottom:38px;text-shadow:0 2px 8px #000}
+      .drama-feature-title{font-size:clamp(18px,4.2vw,38px);font-weight:1000;line-height:1.03;letter-spacing:-.04em;text-shadow:0 3px 18px #000b;max-width:95%;margin-bottom:5px}
+      .drama-feature-meta{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;color:#f5f5f5;margin-bottom:12px;text-shadow:0 2px 8px #000}
       .drama-feature-meta i{width:6px;height:6px;border-radius:50%;background:#fff}
       .drama-rating{background:#ffffff2b;border:1px solid #ffffff70;border-radius:5px;padding:1px 8px}
-      .drama-watch-btn{width:100%;max-width:620px;height:62px;border:1.5px solid #fff;border-radius:999px;background:#10101055;color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:14px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+      .drama-watch-btn{width:auto;min-width:150px;max-width:280px;height:34px;padding:0 22px;border:1px solid #fff;border-radius:999px;background:#10101055;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
       .drama-watch-btn span{font-size:24px}
-      .drama-slider-dots{display:flex;align-items:center;gap:9px;margin-top:45px;height:12px}
+      .drama-slider-dots{display:flex;align-items:center;gap:6px;margin-top:10px;height:8px}
       .drama-slider-dots b{width:7px;height:7px;border-radius:99px;background:#ffffffa8}
       .drama-slider-dots b.active{width:24px;height:9px;background:#fff}
       .drama-shelf{padding:0 26px;margin-top:22px}
@@ -1263,9 +1263,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       .drama-shelf-heading>span{font-size:11px;color:#9ca3af}
       .drama-channel-track{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:8px 0 10px;overscroll-behavior-x:contain}
       .drama-channel-track::-webkit-scrollbar,.drama-episode-track::-webkit-scrollbar{display:none}
-      .drama-channel{flex:0 0 116px;display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;color:#d8dbe3;font-size:11px;font-weight:650;min-width:0}
-      .drama-channel-logo{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#284f79,#183653);color:#9db7d1;font-size:30px;font-weight:900;border:2px solid transparent;box-shadow:0 5px 15px #0008;transition:border-color .18s,transform .18s}
-      .drama-channel-logo.drama-poster{display:block;object-fit:cover;object-position:center;border-radius:18px;width:104px;height:132px;background:#17202b;border:2px solid #ffffff18}
+      .drama-channel{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;color:#d8dbe3;font-size:10px;font-weight:650;min-width:0}
+      .drama-channel-logo{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#284f79,#183653);color:#9db7d1;font-size:23px;font-weight:900;border:2px solid transparent;box-shadow:0 4px 12px #0008;transition:border-color .18s,transform .18s}
+      .drama-channel-logo.drama-poster{display:block;object-fit:cover;object-position:center;border-radius:12px;width:76px;height:96px;background:#17202b;border:2px solid #ffffff18}
       .drama-channel.active .drama-poster{border-color:#f12c9b;box-shadow:0 0 0 3px #f12c9b35,0 6px 20px #0008}
       .drama-info-panel{margin:18px 16px 12px;padding:18px;border:1px solid #ffffff18;border-radius:18px;background:linear-gradient(145deg,#171923,#0e1016);box-shadow:0 12px 28px #0005}
       .drama-info-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
