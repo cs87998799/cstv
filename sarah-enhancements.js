@@ -300,8 +300,98 @@
     },true);
   }
 
+
+  // Premium APK presentation + restore the last channel that actually started playing.
+  function setupLastPlayableChannel() {
+    const LAST_KEY = 'sarah_tv_last_playable_channel_v1';
+    let pendingId = '';
+    let restored = false;
+    const savePlaying = () => {
+      try {
+        let ch = null;
+        if (pendingId) ch = byId(pendingId);
+        if (!ch) {
+          const idx = Number(state && state.currentChannelIndex);
+          ch = getChannels()[idx] || null;
+        }
+        if (ch && ch.id != null) {
+          localStorage.setItem(LAST_KEY, String(ch.id));
+          pendingId = String(ch.id);
+        }
+      } catch (_) {}
+    };
+    // Observe real playback, not merely a channel click, so failed streams are not remembered.
+    document.addEventListener('playing', savePlaying, true);
+    document.addEventListener('click', e => {
+      const card = e.target.closest('[data-play-channel]');
+      if (card) pendingId = String(card.getAttribute('data-play-channel') || '');
+    }, true);
+    if (typeof window.openPlayerByChannelId === 'function' && !window.openPlayerByChannelId.__sarahLastWrapped) {
+      const original = window.openPlayerByChannelId;
+      const wrapped = function(id) {
+        pendingId = String(id == null ? '' : id);
+        return original.apply(this, arguments);
+      };
+      wrapped.__sarahLastWrapped = true;
+      window.openPlayerByChannelId = wrapped;
+    }
+    const restore = () => {
+      if (restored) return;
+      const channels = getChannels();
+      if (!channels.length || typeof window.openPlayerByChannelId !== 'function') return;
+      let id = '';
+      try { id = localStorage.getItem(LAST_KEY) || ''; } catch (_) {}
+      if (!id || !channels.some(c => String(c.id) === id)) { restored = true; return; }
+      restored = true;
+      pendingId = id;
+      // Delay until the home view and player markup are ready.
+      setTimeout(() => {
+        try { window.openPlayerByChannelId(id); }
+        catch (err) { console.warn('Sarah TV last channel restore failed', err); }
+      }, 700);
+    };
+    let attempts = 0;
+    const wait = setInterval(() => {
+      attempts++;
+      restore();
+      if (restored || attempts >= 50) clearInterval(wait);
+    }, 250);
+  }
+
+  function applyApkPolish() {
+    if ($('sarah-apk-polish-v1')) return;
+    const style = document.createElement('style');
+    style.id = 'sarah-apk-polish-v1';
+    style.textContent = `
+      /* Refined Android app shell: calmer surfaces, clearer hierarchy, faster focus. */
+      #appGrid { gap: 12px 9px !important; padding: 12px 14px 30px !important; }
+      .app-card { border-radius: 16px !important; outline-offset: 3px; }
+      .app-card-logo { box-shadow: 0 5px 16px rgba(0,0,0,.24) !important; }
+      .app-card:focus-visible, .app-card.active { border-color: #f04498 !important; }
+      #appCatBar { gap: 8px !important; padding: 8px 12px !important; }
+      #appCatBar button, #appCatBar .cat-tab {
+        border-radius: 999px !important; padding: 8px 13px !important;
+        background: rgba(255,255,255,.07) !important;
+        border: 1px solid rgba(255,255,255,.09) !important;
+      }
+      #appCatBar .active, #appCatBar .active-cat {
+        background: linear-gradient(135deg,#f04498,#8055e8) !important;
+        border-color: transparent !important; color: #fff !important;
+      }
+      #playerModal { border-radius: 18px !important; overflow: hidden; }
+      html.tv-mode .app-card:focus-visible, html.tv-mode .app-card:focus {
+        outline: 3px solid #fff !important; outline-offset: 4px !important;
+        box-shadow: 0 0 0 6px rgba(128,85,232,.48) !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .app-card, #appCatBar * { transition: none !important; animation: none !important; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function init() {
-    addStyles();
+    addStyles();\n    applyApkPolish();\n    setupLastPlayableChannel();
     const blocked=blockedIds();
     if(typeof isBlockedTitle==='function' && blocked.length) {
       // The main channel filter calls this function; manual blocks are merged by the base file.
