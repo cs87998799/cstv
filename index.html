@@ -5911,17 +5911,7 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       setAppView('channels');
 
       const modal = $p('playerModal');
-      // Reuse the webpage's actual Live Events, Upcoming Schedule and Drama views in APK mode.
-      const featureTargets = [
-        ['heroWrap', 'live-events'],
-        ['upSection', 'upcoming'],
-        ['viewDramaName', 'drama']
-      ];
-      featureTargets.forEach(([id, key]) => {
-        const node = document.getElementById(id);
-        const host = $p('appFeaturePanel') && $p('appFeaturePanel').querySelector('[data-app-feature="' + key + '"]');
-        if (node && host) { host.appendChild(node); node.classList.remove('hidden'); node.style.display = ''; }
-      });
+      // Feature content remains inside appFeaturePages, controlled by setAppView().
       $p('appPlayerSlot').appendChild(modal);
       modal.classList.remove('hidden');
       modal.classList.add('flex', 'app-inline');
