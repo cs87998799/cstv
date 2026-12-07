@@ -2624,17 +2624,22 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const name = String(c && c.name != null ? c.name : '').trim();
       if (c && c.id && getManualBlockedChannelIds().includes(String(c.id))) return true;
       if (window.sarahShouldHideChannel && window.sarahShouldHideChannel(c)) return true;
-      // Unplayable BD: and IN: prefixed channels are hidden from all Sarah TV channel views.
-      if (/^(?:(?:BD|IN)(?:\b|_)|HINDI-)/i.test(name)) return true;
+      // BD:/IN:/HINDI- are valid playlist labels; keep them visible and categorize below.
       const t = [c && c.name, c && c.category, c && c.shortLabel, c && c.subLabel, c && c.ticker]
         .map(v => String(v == null ? '' : v)).join(' ');
       return BLOCKED_TITLES.some(re => re.test(t));
     }
 
     // ===== Category komiye ekta chhoto fixed set e ana =====
-    const CAT_ORDER = ['Sports', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV'];
+    const CAT_ORDER = ['Bangladesh', 'Sports', 'Indian Bangla', 'Hindi', 'Others', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV'];
     function canonCategory(cat, name) {
-      const t = (String(cat || '') + ' ' + String(name || '')).toLowerCase();
+      const rawName = String(name || '').trim();
+      const rawCat = String(cat || '').trim();
+      const t = (rawCat + ' ' + rawName).toLowerCase();
+      // Country/language buckets come before generic genre detection.
+      if (/^bd(?:\b|[_:\s-])/i.test(rawName) || /\bbangladesh\b|\bbangla(?:desh)?\s*(?:tv|channel)/i.test(rawCat)) return 'Bangladesh';
+      if (/^hindi-/i.test(rawName) || /\bhindi\b|\bindian hindi\b/i.test(rawCat)) return 'Hindi';
+      if (/^in(?:\b|[_:\s-])/i.test(rawName) || /indian.{0,12}bangla|bangla.{0,12}indian|kolkata|west bengal/i.test(t)) return 'Indian Bangla';
       if (/sport|cricket|football|soccer|epl|ucl|la ?liga|serie|bundesliga|f1|nba|nfl|tennis|kabaddi|wwe|ufc|match|\bvs\b|tapmad|ten ?\d|star sports|sony sports|bein|willow|fancode|t20|\bodi\b|ipl|bpl|live event/.test(t)) return 'Sports';
       if (/news|khobor|খবর|jamuna|somoy|ekattor|independent|channel ?24|dbc|nagorik|ary|cnn|bbc|al ?jazeera|aaj ?tak|abp|ndtv|republic|zee ?24/.test(t)) return 'News';
       if (/kid|cartoon|anime|nick|pogo|disney|toon|chhota|\bbaby\b|junior/.test(t)) return 'Kids';
@@ -2642,8 +2647,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (/music|gaan|song|mtv|9xm|\bb4u ?music|zing|radio|vh1/.test(t)) return 'Music';
       if (/relig|islam|quran|makkah|madina|peace|iqra|hindu|bhakti|church|god|prayer|sangat/.test(t)) return 'Religious';
       if (/document|discovery|nat ?geo|national geographic|animal|history|knowledge|science|travel|food|fashion|infotain|tlc|hgtv/.test(t)) return 'Documentary';
-      if (/entertain|drama|serial|bangla|hindi|star ?(plus|jalsha|gold|bharat)|zee|colors|sony ?(tv|liv|sab|pal)|sab|toffee|ayna|iptv|sarah|local|general|variety|live tv|tv/.test(t)) return 'Entertainment';
-      return 'Live TV';
+      if (/entertain|drama|serial|star ?(plus|jalsha|gold|bharat)|zee|colors|sony ?(tv|liv|sab|pal)|sab|toffee|ayna|iptv|sarah|local|general|variety|live tv|tv/.test(t)) return 'Entertainment';
+      return 'Others';
     }
     function groupChannels(list) {
       const map = new Map(), groups = [];
