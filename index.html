@@ -3828,6 +3828,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     let streamCheckTimer = null;
     let stallTimer = null;
     let startWatchTimer = null;
+    let serverStartTimer = null;
     const START_TIMEOUT_MS = 5000; // normal sources: quick startup check; Toffee gets a longer grace period
     const MAX_AUTO_SKIP = 3; // porpor koyta channel fail hole 'sorry' pic ashbe
     let playerLocked = false;
@@ -3915,8 +3916,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       clearTimeout(streamCheckTimer);
       clearTimeout(stallTimer);
       clearTimeout(startWatchTimer);
+      clearTimeout(serverStartTimer);
       startWatchTimer = null;
       streamCheckTimer = null;
+      serverStartTimer = null;
       stallTimer = null;
     }
 
@@ -4632,21 +4635,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         return;
       }
       if (ch && ch.servers && ch.servers.length > 1) { ch.srv = 0; ch.streamUrl = ch.servers[0].url; ch.iframeUrl = ch.servers[0].iframe; }
-      // All engines and alternate servers failed: remember this channel as unavailable and hide it from Sarah TV.
-      if (ch && !currentIsCustom) {
-        const failedIndex = state.currentChannelIndex;
-        blockFailedChannel(ch);
-        rebuildChannels();
-        state.currentChannelIndex = Math.min(failedIndex, Math.max(0, CHANNELS.length - 1));
-        try { saveState(); } catch (e) {}
-      }
-      // External-player launch options are disabled; keep playback errors inside Sarah TV.
-      if (!state.autoplay) {
-        showSorry();
-        return;
-      }
+      // All servers and playback engines failed: move to the next channel without deleting/hiding this channel.
+      // Automatic failover is always enabled for normal channel playback.
       failStreak++;
-      if (CHANNELS.length < 2 || failStreak >= Math.min(CHANNELS.length, MAX_AUTO_SKIP)) {
+      if (CHANNELS.length < 2 || failStreak >= CHANNELS.length) {
         failStreak = 0;
         showSorry();
         return;
@@ -5055,6 +5047,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       streamCheckTimer = setTimeout(() => handleStreamFailure(token, 'timeout'), (isToffeeChannel ? 90000 : (isSkyM3UChannel ? 90000 : 24000)) + (engineChain.length - 1) * 8000);
 
       armStartWatch(token);
+      // Every server gets five seconds to begin playback, independent of engine fallback.
+      clearTimeout(serverStartTimer);
+      serverStartTimer = setTimeout(() => {
+        if (token === loadToken && playerIsOpen() && !playerIframeMode) handleStreamFailure(token, 'server-start-timeout');
+      }, 5000);
       runEngine(token);
     }
 
@@ -5670,7 +5667,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       video.addEventListener('play', () => { state.isPlaying = true; updatePlayPauseIcon(); showPlayerOverlaysAndStart5sTimer(); });
       video.addEventListener('pause', () => { state.isPlaying = false; updatePlayPauseIcon(); if (playerIsOpen()) showPlayerOverlaysAndStart5sTimer(); });
       video.addEventListener('playing', () => {
-        try { if (!currentIsCustom) srvMemoSave(CHANNELS[state.currentChannelIndex]); } catch (e) {}
+        clearTimeout(serverStartTimer); serverStartTimer = null;
+        try {
+          if (!currentIsCustom) {
+            const ch = CHANNELS[state.currentChannelIndex];
+            srvMemoSave(ch);
+            if (ch && ch.id) localStorage.setItem('sarah_tv_last_playable_channel_v1', String(ch.id));
+          }
+        } catch (e) {}
         clearTimeout(engineTimer); engineTimer = null;
         clearStreamCheck();
         setSpinner(false);
@@ -5859,14 +5863,11 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       try { lastPlayableId = localStorage.getItem('sarah_tv_last_playable_channel_v1') || ''; } catch (e) {}
       let idx = lastPlayableId ? CHANNELS.findIndex(c => String(c.id) === String(lastPlayableId)) : -1;
       if (idx === -1) idx = appCurrentId ? CHANNELS.findIndex(c => c.id === appCurrentId) : -1;
-      if (idx === -1) {
-        playAppChannel(Math.min(state.currentChannelIndex, CHANNELS.length - 1) || 0);
-      } else {
-        state.currentChannelIndex = idx;
-        renderAppGrid();
-        updateAppHeader();
-      }
+      if (idx === -1) idx = Math.min(state.currentChannelIndex, CHANNELS.length - 1) || 0;
       renderAppGrid();
+      updateAppHeader();
+      // On every APK launch, resume the last channel that actually played successfully.
+      playAppChannel(idx);
     }
 
     function initAppMode() {
