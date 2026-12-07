@@ -5365,7 +5365,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           fakeFs = false;
           if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
           else if (document.webkitFullscreenElement && document.webkitExitFullscreen) await document.webkitExitFullscreen();
-          try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+          try {
+            if (IS_APP && window.Android && typeof window.Android.setOrientation === 'function') window.Android.setOrientation('portrait');
+            else if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+          } catch (e) {}
         } else {
           let ok = false;
           try {
@@ -5376,7 +5379,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             if (IS_APP) fakeFs = true;
             else if (video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); return; }
           }
-          try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+          // Orientation changes only after the user explicitly taps Fullscreen.
+          try {
+            if (IS_APP && window.Android && typeof window.Android.setOrientation === 'function') window.Android.setOrientation('landscape');
+            if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+          } catch (e) {}
         }
       } catch (e) {}
       syncFsClass();
@@ -5890,13 +5897,6 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       failStreak = 0;
       state.currentChannelIndex = idx;
       appMeasuredFps = 0; appLastQ = null;
-      // In APK mode, enter a real fullscreen player and request landscape
-      // while still inside the channel-selection user gesture.
-      if (IS_APP && !isPlayerFs()) {
-        try { togglePlayerFullscreen(); } catch (e) {}
-      } else if (IS_APP) {
-        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-      }
       loadCurrentChannelInPlayer();
     }
 
