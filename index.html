@@ -2624,7 +2624,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const name = String(c && c.name != null ? c.name : '').trim();
       if (c && c.id && getManualBlockedChannelIds().includes(String(c.id))) return true;
       if (window.sarahShouldHideChannel && window.sarahShouldHideChannel(c)) return true;
-      // BD:/IN:/HINDI- are valid playlist labels; keep them visible and categorize below.
+      // Known non-working playlist prefixes: keep these channels hidden.
+      if (/^(?:BD:|BD_|IN:|IN_|HINDI-)/i.test(name)) return true;
       const t = [c && c.name, c && c.category, c && c.shortLabel, c && c.subLabel, c && c.ticker]
         .map(v => String(v == null ? '' : v)).join(' ');
       return BLOCKED_TITLES.some(re => re.test(t));
