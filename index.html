@@ -1241,8 +1241,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         </div>
       </div>
 
-      <div class="drama-shelf">
-        <div class="drama-shelf-heading"><h3>ড্রামা চ্যানেল</h3><span id="dramaEpisodeCount">Episodes loading…</span></div>
+      <div class="drama-shelf drama-library-shelf">
+        <div class="drama-library-top">
+          <div><span class="drama-library-kicker">SARAH TV LIBRARY</span><h2>আপনার পছন্দের ড্রামা</h2><p>পোস্টার নির্বাচন করুন, বিস্তারিত দেখুন, তারপর পর্ব চালান</p></div>
+          <label class="drama-search-wrap"><span aria-hidden="true">⌕</span><input id="dramaLibrarySearch" type="search" placeholder="ড্রামা খুঁজুন…" autocomplete="off" aria-label="ড্রামা খুঁজুন"></label>
+        </div>
+        <div class="drama-shelf-heading"><h3>সব ড্রামা</h3><span id="dramaLibraryCount">7টি ড্রামা</span></div>
         <div class="drama-channel-track" id="dramaChannelTrack">
           <button type="button" data-select-drama="aangan" class="drama-channel active"><img class="drama-channel-logo drama-poster" src="https://i.ytimg.com/vi/VRiHpU5Hyi4/hqdefault.jpg" alt="Aangan official poster" loading="lazy"><span>Aangan</span></button>
           <button type="button" data-select-drama="dar-e-nijat" class="drama-channel"><img class="drama-channel-logo drama-poster" src="https://i.ytimg.com/vi/oBu20gLPMZs/hqdefault.jpg" alt="Dar e Nijat official poster" loading="lazy"><span>Dar e Nijat</span></button>
@@ -1267,7 +1271,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       </section>
 
       <div class="drama-shelf drama-trending-shelf">
-        <div class="drama-shelf-heading"><h3>ট্রেন্ডিং</h3><span id="dramaEpisodeHeading">Aangan</span></div>
+        <div class="drama-shelf-heading"><h3>পর্বসমূহ</h3><span id="dramaEpisodeHeading">Aangan</span></div>
         <div id="dramaEpisodeList" class="drama-episode-track">
           <div class="drama-episode-loading">পর্বের Thumbnail আনতে একটু অপেক্ষা করুন…</div>
         </div>
@@ -5904,6 +5908,9 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       if (dramaView) {
         dramaView.classList.remove('hidden');
         dramaPage.appendChild(dramaView);
+        const infoPanel = $p('dramaInfoPanel');
+        const libraryShelf = dramaView.querySelector('.drama-library-shelf');
+        if (infoPanel && libraryShelf) dramaView.insertBefore(infoPanel, libraryShelf);
       }
 
       let appActiveView = 'channels';
@@ -6505,6 +6512,18 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         btn.addEventListener('click', () => { if (btn.dataset.nav === 'discover') state.discoverCat = ''; switchMainView(btn.dataset.nav); });
       });
 
+      const dramaSearch = document.getElementById('dramaLibrarySearch');
+      if (dramaSearch) dramaSearch.addEventListener('input', () => {
+        const q = dramaSearch.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        document.querySelectorAll('#dramaChannelTrack [data-select-drama]').forEach(card => {
+          const match = card.textContent.toLocaleLowerCase().includes(q);
+          card.hidden = !match;
+          if (match) visible++;
+        });
+        const count = document.getElementById('dramaLibraryCount');
+        if (count) count.textContent = visible + 'টি ড্রামা';
+      });
       document.body.addEventListener('click', (e) => {
         const dramaSelect = e.target.closest('[data-select-drama]');
         if (dramaSelect) { selectDramaPlaylist(dramaSelect.dataset.selectDrama); return; }
@@ -10616,6 +10635,54 @@ html.tv-mode a {
 @media(max-width:390px) {
   #appUI #appMainNav .app-main-tab { padding:7px 10px!important;font-size:11px!important;gap:6px!important; }
   #appUI #appDramaPage .drama-channel-track { grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important; }
+}
+</style>
+
+<style id="sarah-apk-drama-redesign-v2">
+/* Clean, remote-friendly drama library for Sarah TV APK */
+#appUI #appDramaPage #dramaFeature{display:none!important}
+#appUI #appDramaPage #viewDramaName{padding:12px 0 34px!important;background:#090b10!important}
+#appUI #appDramaPage .drama-library-shelf{margin:0 14px 18px!important;padding:0!important}
+#appUI #appDramaPage .drama-library-top{display:flex;flex-direction:column;gap:14px;padding:8px 2px 16px}
+#appUI #appDramaPage .drama-library-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;color:#f472b6}
+#appUI #appDramaPage .drama-library-top h2{margin:5px 0 3px;font-size:clamp(21px,4vw,30px);font-weight:900;letter-spacing:-.035em;color:#fff}
+#appUI #appDramaPage .drama-library-top p{margin:0;color:#9ca3af;font-size:12px;line-height:1.5}
+#appUI #appDramaPage .drama-search-wrap{height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:#151923;color:#cbd5e1}
+#appUI #appDramaPage .drama-search-wrap>span{font-size:23px;line-height:1}
+#appUI #appDramaPage .drama-search-wrap input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:14px}
+#appUI #appDramaPage .drama-search-wrap input::placeholder{color:#7f8796}
+#appUI #appDramaPage .drama-shelf-heading{margin:0 0 12px}
+#appUI #appDramaPage .drama-shelf-heading h3{font-size:16px!important;font-weight:850!important}
+#appUI #appDramaPage .drama-channel-track{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 10px!important;overflow:visible!important;padding:4px 0 12px!important}
+#appUI #appDramaPage .drama-channel{width:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:5px!important;border:1px solid transparent!important;border-radius:14px!important;background:transparent!important;text-align:left!important;color:#f8fafc!important}
+#appUI #appDramaPage .drama-channel.active{background:#191b27!important;border-color:rgba(244,114,182,.7)!important;box-shadow:0 0 0 1px rgba(244,114,182,.12)!important}
+#appUI #appDramaPage .drama-channel-logo.drama-poster{width:100%!important;height:auto!important;aspect-ratio:2/3!important;object-fit:cover!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 7px 18px #0006!important}
+#appUI #appDramaPage .drama-channel span{display:block!important;width:100%!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;padding:0 2px 2px!important}
+#appUI #appDramaPage .drama-info-panel{margin:0 14px 20px!important;padding:16px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:16px!important;background:linear-gradient(145deg,#171b28,#10131b)!important}
+#appUI #appDramaPage .drama-info-head h3{font-size:22px!important;font-weight:900!important}
+#appUI #appDramaPage .drama-info-story{font-size:13px!important;line-height:1.65!important;color:#cbd5e1!important}
+#appUI #appDramaPage .drama-info-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#appUI #appDramaPage .drama-info-grid>div{min-width:0;padding:10px!important;border-radius:10px!important;background:rgba(255,255,255,.045)!important}
+#appUI #appDramaPage .drama-info-grid small{font-size:9px!important;letter-spacing:.1em!important;color:#f9a8d4!important}
+#appUI #appDramaPage .drama-info-grid p{font-size:11px!important;line-height:1.45!important;color:#e5e7eb!important}
+#appUI #appDramaPage .drama-trending-shelf{margin:0 14px 20px!important;padding:0!important}
+#appUI #appDramaPage .drama-episode-track{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;overflow:visible!important}
+#appUI #appDramaPage .drama-episode-track>button{width:100%!important;min-width:0!important;padding:0!important;overflow:hidden!important;border-radius:12px!important;background:#171b25!important}
+#appUI #appDramaPage .drama-episode-track>button:focus-visible,#appUI #appDramaPage .drama-channel:focus-visible,#appUI #appDramaPage .drama-search-wrap:focus-within{outline:3px solid #f472b6!important;outline-offset:3px!important}
+#appUI #appDramaPage [data-select-drama][hidden]{display:none!important}
+@media(min-width:560px){
+ #appUI #appDramaPage .drama-library-top{flex-direction:row;align-items:end;justify-content:space-between}
+ #appUI #appDramaPage .drama-search-wrap{width:min(42%,320px);flex:0 0 min(42%,320px)}
+ #appUI #appDramaPage .drama-channel-track{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px 14px!important}
+ #appUI #appDramaPage .drama-episode-track{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:900px){
+ #appUI #appDramaPage .drama-channel-track{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #appUI #appDramaPage .drama-episode-track{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:390px){
+ #appUI #appDramaPage .drama-channel-track{gap:12px 7px!important}
+ #appUI #appDramaPage .drama-info-grid{grid-template-columns:1fr 1fr!important}
 }
 </style>
 
