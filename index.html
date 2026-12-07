@@ -5930,7 +5930,12 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         dramaPage.appendChild(dramaView);
         const infoPanel = $p('dramaInfoPanel');
         const libraryShelf = dramaView.querySelector('.drama-library-shelf');
-        if (infoPanel && libraryShelf) dramaView.insertBefore(infoPanel, libraryShelf);
+        const episodeShelf = dramaView.querySelector('.drama-trending-shelf');
+        // Keep the poster library first; show selected drama information beneath it.
+        if (infoPanel && libraryShelf) {
+          if (episodeShelf) dramaView.insertBefore(infoPanel, episodeShelf);
+          else libraryShelf.insertAdjacentElement('afterend', infoPanel);
+        }
       }
 
       let appActiveView = 'channels';
