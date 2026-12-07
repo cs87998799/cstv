@@ -5893,6 +5893,8 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         const channelMode = view === 'channels';
+        // A single state class drives hard visibility rules; prevents channel cards leaking under feature pages.
+        $p('appUI').classList.toggle('app-feature-active', !channelMode);
         $p('appFeaturePages').style.display = channelMode ? 'none' : 'block';
         $p('appSearchRow').style.display = channelMode ? '' : 'none';
         $p('appCatBar').style.display = channelMode ? '' : 'none';
@@ -10595,5 +10597,27 @@ html.tv-mode a {
 }
 </style>
 
+<style id="sarah-feature-view-hard-hide">
+/* When a feature destination is active, absolutely no channel browsing UI may remain visible. */
+#appUI.app-feature-active #appSearchRow,
+#appUI.app-feature-active #appCatBar,
+#appUI.app-feature-active #appGrid,
+#appUI.app-feature-active #appFeaturePanel,
+#appUI.app-feature-active #tvDrawer {
+  display:none!important;
+}
+#appUI.app-feature-active #appFeaturePages {
+  display:block!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+}
+#appUI.app-feature-active .app-feature-page:not([hidden]) {
+  display:block!important;
+}
+#appUI:not(.app-feature-active) #appFeaturePages {
+  display:none!important;
+}
+</style>
 </body>
 </html>
