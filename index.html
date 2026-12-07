@@ -243,6 +243,18 @@
     @keyframes csFlash { 0% { opacity: 0; transform: scale(.8); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.05); } }
     .cs-skip-flash { animation: csFlash .6s ease forwards; }
     /* ===== App UI (WebView / installed app) ===== */
+    #appMainNav { display:flex; gap:8px; overflow-x:auto; padding:0 14px 10px; flex-shrink:0; scrollbar-width:none; }
+    #appMainNav::-webkit-scrollbar { display:none; }
+    .app-main-tab { flex:0 0 auto; border:1px solid rgba(255,255,255,.10); border-radius:999px; padding:9px 14px; background:rgba(255,255,255,.07); color:#d7d7df; font-size:13px; font-weight:750; white-space:nowrap; }
+    .app-main-tab.active { background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border-color:transparent; }
+    #appFeaturePages { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:24px; }
+    .app-feature-page[hidden] { display:none !important; }
+    #appLivePage #heroWrap, #appUpcomingPage #upSection { padding-left:12px; padding-right:12px; margin-top:0; }
+    #appDramaPage #viewDramaName { display:block !important; padding-bottom:28px; }
+    #appDramaPage .drama-feature { min-height:250px; }
+    #appDramaPage .drama-channel-track, #appDramaPage .drama-episodes-track { overflow-x:auto; }
+    #appUI #appGrid { min-height:0; }
+    /* ===== App UI (WebView / installed app) ===== */
     #appUI { display: none; position: fixed; inset: 0; flex-direction: column; background: #000; color: #fff; z-index: 10; }
     html.app-mode body { background: #000; padding-bottom: 0 !important; display: block; min-height: 0; }
     html.app-mode body > *:not(#appUI):not(#toastBox):not(#splashScreen):not(#customStreamModal):not(#dailyModal):not(style):not(script) { display: none !important; }
@@ -1576,7 +1588,19 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       </button>
     </div>
 
-    <div class="flex items-center gap-2 px-4 pb-3 flex-shrink-0">
+    <nav id="appMainNav" aria-label="App sections">
+      <button type="button" data-app-view="channels" class="app-main-tab active">📺 Channels</button>
+      <button type="button" data-app-view="live">🔴 Live Events</button>
+      <button type="button" data-app-view="upcoming">🗓 Upcoming</button>
+      <button type="button" data-app-view="drama">🎬 Drama</button>
+    </nav>
+    <div id="appFeaturePages">
+      <section id="appLivePage" class="app-feature-page" hidden></section>
+      <section id="appUpcomingPage" class="app-feature-page" hidden></section>
+      <section id="appDramaPage" class="app-feature-page" hidden></section>
+    </div>
+
+    <div id="appSearchRow" class="flex items-center gap-2 px-4 pb-3 flex-shrink-0">
       <input id="appSearchInput" type="text" placeholder="🔍 চ্যানেল খুঁজুন..." class="flex-1 min-w-0 bg-[#2c2c2e] rounded-full px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none" style="user-select:text" />
       <button id="appSettingsBtn" class="w-11 h-11 rounded-full bg-[#2c2c2e] text-white text-xl flex items-center justify-center flex-shrink-0" title="Settings">⚙</button>
     </div>
@@ -5812,6 +5836,47 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
     }
 
     function initAppMode() {
+      // Reuse the exact Live Events, Upcoming Schedule and Drama views from the website.
+      const livePage = $p('appLivePage');
+      const upcomingPage = $p('appUpcomingPage');
+      const dramaPage = $p('appDramaPage');
+      const liveEvents = $p('heroWrap');
+      const upcomingSchedule = $p('upSection');
+      const dramaView = $p('viewDramaName');
+      if (liveEvents) livePage.appendChild(liveEvents);
+      if (upcomingSchedule) upcomingPage.appendChild(upcomingSchedule);
+      if (dramaView) {
+        dramaView.classList.remove('hidden');
+        dramaPage.appendChild(dramaView);
+      }
+
+      let appActiveView = 'channels';
+      const setAppView = (view) => {
+        appActiveView = view;
+        document.querySelectorAll('#appMainNav [data-app-view]').forEach(btn => {
+          const on = btn.dataset.appView === view;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        const channelMode = view === 'channels';
+        $p('appSearchRow').style.display = channelMode ? '' : 'none';
+        $p('appCatBar').style.display = channelMode ? '' : 'none';
+        $p('appGrid').style.display = channelMode ? '' : 'none';
+        livePage.hidden = view !== 'live';
+        upcomingPage.hidden = view !== 'upcoming';
+        dramaPage.hidden = view !== 'drama';
+        if (view === 'drama') {
+          if (dramaEpisodeCache[selectedDramaKey]) renderDramaEpisodes(dramaEpisodeCache[selectedDramaKey]);
+          else preloadDramaPlaylistCatalog();
+        }
+        if (view === 'live' && window.__heroPicks && typeof heroDecorate === 'function') heroDecorate();
+      };
+      $p('appMainNav').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-app-view]');
+        if (btn) setAppView(btn.dataset.appView);
+      });
+      setAppView('channels');
+
       const modal = $p('playerModal');
       $p('appPlayerSlot').appendChild(modal);
       modal.classList.remove('hidden');
