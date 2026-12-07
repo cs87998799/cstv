@@ -5742,7 +5742,9 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       const cats = [];
       CHANNELS.forEach(ch => {
         const c = (ch.category || 'Live TV').trim();
-        if (c && !cats.some(x => x.toLowerCase() === c.toLowerCase())) cats.push(c);
+        // Feature destinations are navigation tabs, never channel categories.
+        if (c && !['live events', 'upcoming', 'drama'].includes(c.toLowerCase()) &&
+            !cats.some(x => x.toLowerCase() === c.toLowerCase())) cats.push(c);
       });
       // This row is reserved for TV channel categories only. Feature pages live in the upper navigation.
       const items = [{ k: 'all', l: 'All Channels', icon: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="m8 21 4-3 4 3M8 10l3 2 5-4"/></svg>' }]
@@ -5942,17 +5944,10 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         if (e.target.closest('[data-tv-action]')) { if (window.__tvOpenSettings) window.__tvOpenSettings(); return; }
         const b = e.target.closest('[data-app-cat]');
         if (!b) return;
+        // Channel category clicks only affect the channel grid. Feature tabs are handled by appMainNav.
         appCat = b.dataset.appCat;
         renderAppCats();
-        const special = ['live-events', 'upcoming', 'drama'].includes(appCat);
-        const featurePanel = $p('appFeaturePanel');
-        if (featurePanel) featurePanel.style.display = special ? 'block' : 'none';
-        $p('appGrid').style.display = special ? 'none' : '';
-        if (special) {
-          featurePanel.querySelectorAll('[data-app-feature]').forEach(el => el.style.display = el.dataset.appFeature === appCat ? 'block' : 'none');
-          if (appCat === 'live-events') { const el = document.getElementById('heroWrap'); if (el) el.scrollIntoView({block:'nearest'}); }
-          if (appCat === 'upcoming') { const el = document.getElementById('upWrap'); if (el) el.scrollIntoView({block:'nearest'}); }
-        } else renderAppGrid();
+        renderAppGrid();
       });
 
       const grid = $p('appGrid');
