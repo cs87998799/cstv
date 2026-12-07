@@ -4165,19 +4165,23 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
     }
     function loadDramaPlaylistFast(key, token) {
-      if (dramaCatalogLoading) return;
       const host = document.getElementById('dramaCatalogPlayerHost');
-      if (!host) return;
+      if (!host || !DRAMA_PLAYLISTS[key]) return;
       dramaCatalogLoading = true;
       loadYtApi().then(() => {
         if (token !== dramaLoadToken) return;
+        const expectedId = DRAMA_PLAYLISTS[key].id;
         const finish = () => {
           let attempts = 0;
           const poll = () => {
             if (token !== dramaLoadToken) return;
-            let ids = [];
-            try { ids = dramaCatalogPlayer && dramaCatalogPlayer.getPlaylist ? (dramaCatalogPlayer.getPlaylist() || []) : []; } catch (e) {}
-            if (ids.length) {
+            let ids = [], loadedId = '';
+            try {
+              ids = dramaCatalogPlayer && dramaCatalogPlayer.getPlaylist ? (dramaCatalogPlayer.getPlaylist() || []) : [];
+              loadedId = dramaCatalogPlayer && dramaCatalogPlayer.getPlaylistId ? (dramaCatalogPlayer.getPlaylistId() || '') : '';
+            } catch (e) {}
+            // Never accept the previous drama's cached player playlist as the new result.
+            if (ids.length && loadedId === expectedId) {
               ids = dramaDisplayOrder(key, ids);
               dramaEpisodeCache[key] = ids.slice();
               dramaEpisodeIds = ids.slice();
@@ -4185,7 +4189,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
               dramaCatalogLoading = false;
               return;
             }
-            if (++attempts < 24) setTimeout(poll, 250);
+            if (++attempts < 100) setTimeout(poll, 100);
             else {
               dramaCatalogLoading = false;
               const list = document.getElementById('dramaEpisodeList');
@@ -4198,15 +4202,16 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           if (!dramaCatalogPlayer) {
             dramaCatalogPlayer = new YT.Player(host, {
               width:'1',height:'1',
-              playerVars:{listType:'playlist',list:DRAMA_PLAYLISTS[key].id,autoplay:0,controls:0,playsinline:1},
-              events:{onReady:()=>{ if(token!==dramaLoadToken)return; try{dramaCatalogPlayer.cuePlaylist(DRAMA_PLAYLISTS[key].id);finish();}catch(e){dramaCatalogLoading=false;} },onError:()=>{dramaCatalogLoading=false;}}
+              playerVars:{listType:'playlist',list:expectedId,autoplay:0,controls:0,playsinline:1},
+              events:{onReady:()=>{ if(token!==dramaLoadToken)return; try{dramaCatalogPlayer.cuePlaylist(expectedId);finish();}catch(e){dramaCatalogLoading=false;} },onError:()=>{if(token===dramaLoadToken)dramaCatalogLoading=false;}}
             });
           } else {
-            dramaCatalogPlayer.cuePlaylist(DRAMA_PLAYLISTS[key].id);
+            try { dramaCatalogPlayer.stopVideo(); } catch (e) {}
+            dramaCatalogPlayer.cuePlaylist(expectedId);
             finish();
           }
-        } catch(e) { dramaCatalogLoading=false; }
-      }).catch(()=>{dramaCatalogLoading=false;});
+        } catch(e) { if(token===dramaLoadToken)dramaCatalogLoading=false; }
+      }).catch(()=>{if(token===dramaLoadToken)dramaCatalogLoading=false;});
     }
     function renderDramaEpisodes(ids) {
       const list = document.getElementById('dramaEpisodeList');
@@ -4249,6 +4254,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       modal.classList.add('yt-mode');
 
       const host = $p('ytHost');
+      // Destroy the previous YouTube instance before replacing its iframe.
+      // Otherwise an old playlist/player can keep responding after a new drama is selected.
+      try { if (ytPlayer && typeof ytPlayer.destroy === 'function') ytPlayer.destroy(); } catch (e) {}
+      ytPlayer = null;
       host.innerHTML = '';
       host.classList.remove('hidden');
       setSpinner(true);
@@ -6555,11 +6564,18 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
         const dramaEpisode = e.target.closest('[data-drama-episode]');
         if (dramaEpisode) {
           const episodeIndex = Number(dramaEpisode.dataset.dramaEpisode) || 0;
-          if (ytPlayer && ytMode && dramaEpisodeIds.length) { try {
-            const sourceIndex = dramaSourceIndex(selectedDramaKey, episodeIndex, dramaEpisodeIds.length);
-            ytPlayer.playVideoAt(sourceIndex);
-          } catch (e) {} }
-          else { dramaPendingIndex = episodeIndex; const fallback = CHANNELS[0]; if (fallback) { const d = selectedDrama(); openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=' + d.id); } }
+          const d = selectedDrama();
+          // Reuse the player only when it is already playing this exact drama.
+          if (ytPlayer && ytMode && dramaPlayback && activeDramaName === d.name && dramaEpisodeIds.length) {
+            try {
+              const sourceIndex = dramaSourceIndex(selectedDramaKey, episodeIndex, dramaEpisodeIds.length);
+              ytPlayer.playVideoAt(sourceIndex);
+            } catch (e) {}
+          } else {
+            dramaPendingIndex = episodeIndex;
+            const fallback = CHANNELS[0];
+            if (fallback) openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=' + d.id);
+          }
           return;
         }
         const dramaPlay = e.target.closest('[data-play-drama-playlist]');
@@ -6567,12 +6583,13 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
           const fallback = CHANNELS[0];
           if (!fallback) { showToast('চ্যানেল ডেটা লোড হয়নি'); return; }
           const d = selectedDrama();
+          dramaPendingIndex = -1;
           openPlayerByChannelId(fallback.id, 'https://www.youtube.com/playlist?list=' + d.id);
           setTimeout(() => {
             const title = document.getElementById('playerChannelTitle');
             const sub = document.getElementById('playerChannelSub');
-            if (title) title.textContent = selectedDrama().name;
-            if (sub) sub.textContent = 'Drama • ' + selectedDrama().name;
+            if (title) title.textContent = d.name;
+            if (sub) sub.textContent = 'Drama • ' + d.name;
           }, 0);
           return;
         }
