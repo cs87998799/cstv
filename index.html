@@ -4257,6 +4257,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       host.appendChild(ifr);
 
+      serverStartTimer = setTimeout(() => {
+        if (token === loadToken && playerIsOpen() && ytMode) handleStreamFailure(token, 'youtube-server-timeout');
+      }, 5000);
       streamCheckTimer = setTimeout(() => {
         if (token !== loadToken || !ytMode) return;
         setSpinner(false);
@@ -4312,6 +4315,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
               if (token !== loadToken) return;
               const st = e.data;
               if (st === 1) {
+                clearTimeout(serverStartTimer); serverStartTimer = null;
+                try {
+                  if (!currentIsCustom) {
+                    const ch = CHANNELS[state.currentChannelIndex];
+                    if (ch && ch.id) localStorage.setItem('sarah_tv_last_playable_channel_v1', String(ch.id));
+                    srvMemoSave(ch);
+                  }
+                } catch (e) {}
                 clearStreamCheck(); setSpinner(false); setPlayerStatus(null);
                 failStreak = 0; state.isPlaying = true; updatePlayPauseIcon();
               } else if (st === 2) {
@@ -5016,6 +5027,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         video.classList.add('hidden');
         iframe.src = embedUrl;
         iframe.classList.remove('hidden');
+        clearTimeout(serverStartTimer);
+        serverStartTimer = setTimeout(() => {
+          if (token === loadToken && playerIsOpen() && playerIframeMode) handleStreamFailure(token, 'embed-server-timeout');
+        }, 5000);
         applyAspect();
         setSpinner(false);
         $p('playerChannelSub').textContent = `${ch.category} • Live`;
