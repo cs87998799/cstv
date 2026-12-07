@@ -5859,6 +5859,7 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
           btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         const channelMode = view === 'channels';
+        $p('appFeaturePages').style.display = channelMode ? 'none' : 'block';
         $p('appSearchRow').style.display = channelMode ? '' : 'none';
         $p('appCatBar').style.display = channelMode ? '' : 'none';
         $p('appGrid').style.display = channelMode ? '' : 'none';
