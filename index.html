@@ -5444,8 +5444,21 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         const getVol = () => (ytMode && ytPlayer) ? ((ytPlayer.isMuted() ? 0 : ytPlayer.getVolume()) / 100) : (video.muted ? 0 : video.volume);
         const setVol = (v) => {
           v = Math.min(1, Math.max(0, v));
-          if (ytMode && ytPlayer) { try { ytPlayer.setVolume(Math.round(v * 100)); v === 0 ? ytPlayer.mute() : ytPlayer.unMute(); } catch (e) {} }
-          else { video.volume = v; video.muted = (v === 0); }
+          // Prefer a native Android system-volume bridge when the APK provides one.
+          // Browser-only playback cannot change the device's OS media-volume stream.
+          let nativeVolume = false;
+          try {
+            if (IS_APP && window.Android && typeof window.Android.setVolume === 'function') {
+              window.Android.setVolume(Math.round(v * 100));
+              nativeVolume = true;
+            }
+          } catch (e) {}
+          if (ytMode && ytPlayer) {
+            try { ytPlayer.setVolume(Math.round(v * 100)); v === 0 ? ytPlayer.mute() : ytPlayer.unMute(); } catch (e) {}
+          } else {
+            video.volume = v;
+            video.muted = (v === 0);
+          }
           showOsd(v === 0 ? '🔇' : (v < .5 ? '🔉' : '🔊'), v, Math.round(v * 100) + '%');
         };
 
@@ -5877,6 +5890,13 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       failStreak = 0;
       state.currentChannelIndex = idx;
       appMeasuredFps = 0; appLastQ = null;
+      // In APK mode, enter a real fullscreen player and request landscape
+      // while still inside the channel-selection user gesture.
+      if (IS_APP && !isPlayerFs()) {
+        try { togglePlayerFullscreen(); } catch (e) {}
+      } else if (IS_APP) {
+        try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+      }
       loadCurrentChannelInPlayer();
     }
 
