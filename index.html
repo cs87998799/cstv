@@ -4966,6 +4966,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     function openPlayerByChannelId(channelId, customUrl = null) {
       const idx = CHANNELS.findIndex(c => String(c.id) === String(channelId));
       if (idx !== -1) state.currentChannelIndex = idx;
+      // Persist the user's channel choice immediately; playback may be iframe-based
+      // and therefore may not emit a video "playing" event.
+      try {
+        const selected = CHANNELS[state.currentChannelIndex];
+        if (selected && selected.id != null && !customUrl) {
+          localStorage.setItem('sarah_tv_last_playable_channel_v1', String(selected.id));
+        }
+      } catch (e) {}
       failStreak = 0;
       loadCurrentChannelInPlayer(customUrl);
       const modal = $p('playerModal');
@@ -5391,6 +5399,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     function changeChannel(delta) {
       failStreak = 0;
       state.currentChannelIndex = (state.currentChannelIndex + delta + CHANNELS.length) % CHANNELS.length;
+      try {
+        const selected = CHANNELS[state.currentChannelIndex];
+        if (selected && selected.id != null) localStorage.setItem('sarah_tv_last_playable_channel_v1', String(selected.id));
+      } catch (e) {}
       loadCurrentChannelInPlayer();
     }
 
@@ -5819,6 +5831,7 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
     let appCat = 'all';
     let appQuery = '';
     let appCurrentId = null;
+    let appHasRestoredChannel = false;
     let appLongPress = false;
     let appLastQ = null;
     let appMeasuredFps = 0;
@@ -5942,6 +5955,11 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       if (idx < 0 || idx >= CHANNELS.length) return;
       failStreak = 0;
       state.currentChannelIndex = idx;
+      // Save immediately so iframe/embedded streams are remembered too.
+      try {
+        const selected = CHANNELS[idx];
+        if (selected && selected.id != null) localStorage.setItem('sarah_tv_last_playable_channel_v1', String(selected.id));
+      } catch (e) {}
       appMeasuredFps = 0; appLastQ = null;
       loadCurrentChannelInPlayer();
     }
@@ -5949,16 +5967,23 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
     function appOnChannelsReady() {
       if (!IS_APP || !appInited) return;
       renderAppCats();
-      // Restore the last channel whose media actually reached the playing state.
-      let lastPlayableId = '';
-      try { lastPlayableId = localStorage.getItem('sarah_tv_last_playable_channel_v1') || ''; } catch (e) {}
-      let idx = lastPlayableId ? CHANNELS.findIndex(c => String(c.id) === String(lastPlayableId)) : -1;
-      if (idx === -1) idx = appCurrentId ? CHANNELS.findIndex(c => c.id === appCurrentId) : -1;
-      if (idx === -1) idx = Math.min(state.currentChannelIndex, CHANNELS.length - 1) || 0;
+      // Channel data is refreshed/rendered more than once. Restore only on the
+      // first ready event; otherwise the currently playing stream gets restarted.
+      if (!appHasRestoredChannel) {
+        appHasRestoredChannel = true;
+        let lastPlayableId = '';
+        try { lastPlayableId = localStorage.getItem('sarah_tv_last_playable_channel_v1') || ''; } catch (e) {}
+        let idx = lastPlayableId ? CHANNELS.findIndex(c => String(c.id) === String(lastPlayableId)) : -1;
+        if (idx === -1) idx = appCurrentId ? CHANNELS.findIndex(c => c.id === appCurrentId) : -1;
+        if (idx === -1) idx = Math.min(state.currentChannelIndex, CHANNELS.length - 1) || 0;
+        renderAppGrid();
+        updateAppHeader();
+        playAppChannel(idx);
+        return;
+      }
+      // Subsequent source refreshes only update the channel list; never reload playback.
       renderAppGrid();
       updateAppHeader();
-      // On every APK launch, resume the last channel that actually played successfully.
-      playAppChannel(idx);
     }
 
     function initAppMode() {
