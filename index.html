@@ -2584,18 +2584,73 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       });
     }
     const M3U_STATUS = {};
-    async function fetchM3UChannels() {
-      const lists = await Promise.all(M3U_SOURCES.map(async (src) => {
+    // ===== Fast load: protiti source alada, cache + ashar sathe sathe dekhano =====
+    const M3U_BY_URL = {};   // shesh bar successful list (fail korle puratontai thake)
+    const M3U_PENDING = {};  // eki source duibar download hobe na
+    let __loaded = false, __hasCache = false, __partialTimer = null;
+
+    function schedulePartialRender() {
+      // Cache thakle purao list age thekei screen e ache, tai majhkhane bodlano hoy na
+      if (__loaded || __hasCache || __partialTimer) return;
+      __partialTimer = setTimeout(() => {
+        __partialTimer = null;
+        if (__loaded) return;
+        M3U_CHANNELS = [].concat(...M3U_SOURCES.map(x => M3U_BY_URL[x.url] || []));
+        if (rebuildChannels()) renderAllFromChannelsJson();
+      }, 500);
+    }
+    function loadM3uSource(src) {
+      if (M3U_PENDING[src.url]) return M3U_PENDING[src.url];
+      const job = (async () => {
         try {
           const r = await fetchPlaylistText(src);
-          if (!r.text) { M3U_STATUS[src.prefix] = { ok: false, errs: r.errs }; return []; }
+          if (!r.text) { M3U_STATUS[src.prefix] = { ok: false, errs: r.errs }; return; }
           const out = parseM3U(r.text, src.prefix);
           if (src.heroLive) out.forEach(c => { c.heroLive = true; });
           M3U_STATUS[src.prefix] = { ok: true, via: r.via, count: out.length };
-          return out;
-        } catch (e) { M3U_STATUS[src.prefix] = { ok: false, errs: [String(e)] }; return []; }
-      }));
-      return [].concat(...lists);
+          if (out.length) { M3U_BY_URL[src.url] = out; schedulePartialRender(); }
+        } catch (e) { M3U_STATUS[src.prefix] = { ok: false, errs: [String(e)] }; }
+      })().finally(() => { delete M3U_PENDING[src.url]; });
+      M3U_PENDING[src.url] = job;
+      return job;
+    }
+    async function fetchM3UChannels() {
+      await Promise.all(M3U_SOURCES.map(loadM3uSource));
+      return [].concat(...M3U_SOURCES.map(x => M3U_BY_URL[x.url] || []));
+    }
+
+    // IndexedDB cache (localStorage e eto boro list dhore na)
+    const CACHE_MAX_AGE = 3 * 24 * 60 * 60 * 1000;
+    function cacheStore(mode, run) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(null), 1500); // cache atke gele loading jeno na atke
+        try {
+          const open = indexedDB.open('sarah_channel_cache', 1);
+          open.onupgradeneeded = () => open.result.createObjectStore('kv');
+          open.onerror = () => resolve(null);
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction('kv', mode);
+            const req = run(tx.objectStore('kv'));
+            tx.oncomplete = () => { db.close(); resolve(req.result); };
+            tx.onerror = tx.onabort = () => { db.close(); resolve(null); };
+          };
+        } catch (e) { resolve(null); }
+      });
+    }
+    function saveChannelCache(url) {
+      cacheStore('readwrite', st => st.put({ t: Date.now(), url, json: JSON_CHANNELS, remote: REMOTE_JSON_CHANNELS, m3u: M3U_BY_URL }, 'channels'));
+    }
+    async function showCachedChannels(url) {
+      const c = await cacheStore('readonly', st => st.get('channels'));
+      if (!c || c.url !== url || Date.now() - c.t > CACHE_MAX_AGE || __loaded) return;
+      __hasCache = true;
+      JSON_CHANNELS = c.json || [];
+      REMOTE_JSON_CHANNELS = c.remote || [];
+      Object.assign(M3U_BY_URL, c.m3u || {});
+      M3U_CHANNELS = [].concat(...Object.values(M3U_BY_URL));
+      rebuildChannels();
+      renderAllFromChannelsJson();
     }
 
     // ===== Same channel -> ekta card, ekadhik server =====
@@ -2844,6 +2899,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (m3uList && m3uList.length) { M3U_CHANNELS = m3uList; changed = true; }
       if (remoteList && remoteList.length) { REMOTE_JSON_CHANNELS = remoteList; changed = true; }
       if (changed && rebuildChannels()) renderAllFromChannelsJson();
+      if (changed) saveChannelCache(state.jsonUrl || './channels.json');
       return true;
     }
 
@@ -2975,8 +3031,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const sourceText = document.getElementById('jsonSourceUrlText');
       UPCOMING_POOL = [];
 
-      // Wait for every configured local/remote playlist before the first render.
-      // This prevents the temporary 801-channel list from flashing before the full merged list.
+      // Age cache theke sathe sathe dekhao, tarpor background e notun list ano.
+      if (!__loaded && !__hasCache) await showCachedChannels(jsonPath);
+      M3U_SOURCES.forEach(loadM3uSource); // local file er jonno opekkha na kore ekhoni download shuru
       const isDefaultChannelPath = /^(\.\/|\/)?channels(?:\(\d+\))?\.json(?:\?.*)?$/i.test((jsonPath || './channels.json').trim());
       if (statusLabel) {
         statusLabel.textContent = '● সব চ্যানেল লোড হচ্ছে…';
@@ -3031,9 +3088,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         if (m3uList && m3uList.length) M3U_CHANNELS = m3uList;
       } catch (e) {}
 
+      __loaded = true;
+      clearTimeout(__partialTimer); __partialTimer = null;
+
       if (merged.length > 0 || REMOTE_JSON_CHANNELS.length > 0 || M3U_CHANNELS.length > 0) {
         if (merged.length) JSON_CHANNELS = merged;
         rebuildChannels();
+        saveChannelCache(jsonPath);
         if (state.currentChannelIndex >= CHANNELS.length) state.currentChannelIndex = 0;
         statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লাইভ`;
         statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
@@ -5974,9 +6035,13 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       // Channel data is refreshed/rendered more than once. Restore only on the
       // first ready event; otherwise the currently playing stream gets restarted.
       if (!appHasRestoredChannel) {
-        appHasRestoredChannel = true;
         let lastPlayableId = '';
         try { lastPlayableId = localStorage.getItem('sarah_tv_last_playable_channel_v1') || ''; } catch (e) {}
+        if (!__loaded && lastPlayableId && !CHANNELS.some(c => String(c.id) === String(lastPlayableId))) {
+          renderAppGrid();
+          return;
+        }
+        appHasRestoredChannel = true;
         let idx = lastPlayableId ? CHANNELS.findIndex(c => String(c.id) === String(lastPlayableId)) : -1;
         if (idx === -1) idx = appCurrentId ? CHANNELS.findIndex(c => c.id === appCurrentId) : -1;
         if (idx === -1) idx = Math.min(state.currentChannelIndex, CHANNELS.length - 1) || 0;
@@ -6491,14 +6556,14 @@ else if (e.key.toLowerCase() === 'j') { skipBy(-10); }
       fetchChannelsFromJson(state.jsonUrl || './channels.json', false);
       setInterval(() => { refreshDynamicSources(); }, M3U_REFRESH_MS);
 
-      // Splash Screen / Welcome Animation Hide after exactly 2 seconds (2000ms)
+      // Splash Screen taratari soriye dao
       setTimeout(() => {
         const splash = document.getElementById('splashScreen');
         if (splash) {
           splash.style.opacity = '0';
           setTimeout(() => splash.remove(), 500);
         }
-      }, 2000);
+      }, 600);
 
       // Double Back Press Exit / Tab Navigation Back Logic
       let lastBackPressTime = 0;
