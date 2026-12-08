@@ -2650,7 +2650,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
 
     // ===== Category komiye ekta chhoto fixed set e ana =====
-    const CAT_ORDER = ['Bangladesh', 'Sports', 'Indian Bangla', 'Hindi', 'Others', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV'];
+    const CAT_ORDER = ['Bangladesh', 'Indian Bangla', 'Sports', 'Hindi', 'Music', 'Religious', 'Others', 'News', 'Entertainment', 'Movies', 'Kids', 'Documentary', 'Live TV'];
     function canonCategory(cat, name) {
       const rawName = String(name || '').trim();
       const rawCat = String(cat || '').trim();
@@ -2681,7 +2681,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         g.push(ch);
       });
       const usedIds = new Set();
-      return groups.map(members => {
+      const grouped = groups.map(members => {
         // Keep playlist order (M3U playlists first in priority order, then local JSON fallback)
         const ordered = members.slice();
         const base = Object.assign({}, ordered[0]);
@@ -2748,6 +2748,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         base.id = id;
         return base;
       });
+      // Keep the complete, merged channel library in the requested fixed category order.
+      const rank = (c) => {
+        const i = CAT_ORDER.indexOf(c.category || 'Others');
+        return i < 0 ? CAT_ORDER.indexOf('Others') : i;
+      };
+      return grouped.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(x => x.c);
     }
 
     async function fetchRemoteJsonPlaylists() {
@@ -2965,29 +2971,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const sourceText = document.getElementById('jsonSourceUrlText');
       UPCOMING_POOL = [];
 
-      // Render the core channel list immediately; optional playlist discovery must not
-      // keep the entire TV screen blank while slower sources are being checked.
+      // Wait for every configured local/remote playlist before the first render.
+      // This prevents the temporary 801-channel list from flashing before the full merged list.
       const isDefaultChannelPath = /^(\.\/|\/)?channels(?:\(\d+\))?\.json(?:\?.*)?$/i.test((jsonPath || './channels.json').trim());
-      if (isDefaultChannelPath) {
-        try {
-          const quickUrl = './channels.json?v=' + Math.floor(Date.now() / 60000);
-          const quickResponse = await fetchTimeout(quickUrl, { cache: 'no-store' });
-          if (quickResponse.ok) {
-            const quickText = await quickResponse.text();
-            const quickData = JSON.parse(quickText.replace(/^\uFEFF/, ''));
-            const quickChannels = normalizeChannelsJson(quickData, 0, 'Live TV', 'Sarah TV', 'f_channels_json');
-            if (quickChannels && quickChannels.length) {
-              JSON_CHANNELS = quickChannels;
-              rebuildChannels();
-              if (statusLabel) {
-                statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লাইভ`;
-                statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
-              }
-              if (sourceText) sourceText.textContent = `Loaded ${CHANNELS.length} core channels`;
-              renderAllFromChannelsJson();
-            }
-          }
-        } catch (e) {}
+      if (statusLabel) {
+        statusLabel.textContent = '● সব চ্যানেল লোড হচ্ছে…';
+        statusLabel.className = 'text-[9px] text-amber-300 font-semibold tracking-tight';
       }
 
       const found = await resolveLocalSources(jsonPath);
@@ -3182,11 +3171,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
 
     const CAT_GROUPS = [
-      ['news', '📰 সংবাদ', /news|সংবাদ|খবর|বার্তা|jamuna|somoy|ekattor|dbc|independent|channel\s?24|bbc|cnn|al\s?jazeera|\bary\b/i],
-      ['sports', '⚽ খেলা', /sport|খেলা|cricket|football|t[\s-]?sports|sony\s?ten|ptv\s?sports|bpl|ipl/i],
-      ['movies', '🎬 মুভি', /movie|film|সিনেমা|cinema|hbo|cineplex|star\s?gold|sony\s?max/i],
-      ['kids', '🧸 কিডস', /\bkids?\b|cartoon|শিশু|disney|nick|pogo|baby/i],
-      ['islamic', '🕌 ইসলামিক', /islam|ইসলাম|quran|কুরআন|makkah|madina|peace\s?tv|huda|\bdeen\b/i]
+      ['bangladesh', '🇧🇩 বাংলাদেশ', /bangladesh|\bbd\b|jamuna|somoy|ekattor|dbc|independent|channel\s?24|nagorik|boishakhi|ntv|atn|gazi|bijoy|maasranga|r\s?tv|asian\s?tv|deepto|banglavision|channel\s?i|ekushey/i],
+      ['indian-bangla', '🇮🇳 ইন্ডিয়ান বাংলা', /indian.{0,12}bangla|bangla.{0,12}indian|kolkata|west bengal|star jalsha|zee bangla|sun bangla|colors bangla|akash|ruposhi/i],
+      ['sports', '⚽ স্পোর্টস', /sport|খেলা|cricket|football|t[\s-]?sports|sony\s?ten|ptv\s?sports|bpl|ipl|epl|ucl|tapmad|fancode/i],
+      ['hindi', '🇮🇳 হিন্দি', /hindi|star\s?plus|colors\s?tv|sony\s?sab|sony\s?tv|zee\s?tv| &tv|andtv|dangal|b4u|bollywood/i],
+      ['music', '🎵 মিউজিক', /music|gaan|song|mtv|9xm|b4u\s?music|zing|radio|vh1/i],
+      ['islamic', '🕌 রিলিজিয়াস', /relig|islam|ইসলাম|quran|কুরআন|makkah|madina|peace|iqra|hindu|bhakti|church|god|prayer|sangat/i],
+      ['others', '📺 অন্যান্য', /./]
     ];
     function chCatText(ch) { return [ch.category, ch.name, ch.sourceName].filter(Boolean).join(' '); }
     function catTitle(cat) {
