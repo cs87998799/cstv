@@ -2545,7 +2545,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           .then(async r => {
             if (!r.ok) return null;
             const t = await r.text();
-            return /^\\s*<(!doctype|html)/i.test(t) ? null : t;
+            return /^\s*<(!doctype|html)/i.test(t) ? null : t;
           })
           .catch(() => null)
       ]);
