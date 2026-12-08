@@ -2636,8 +2636,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const name = String(c && c.name != null ? c.name : '').trim();
       if (c && c.id && getManualBlockedChannelIds().includes(String(c.id))) return true;
       if (window.sarahShouldHideChannel && window.sarahShouldHideChannel(c)) return true;
-      // Known non-working playlist prefixes: keep these channels hidden.
-      if (/^(?:BD:|BD_|IN:|IN_|HINDI-)/i.test(name)) return true;
+      // User-requested non-working channel labels: hide across M3U, JSON and merged sources.
+      // BD-prefixed names (with or without punctuation), IN:/IN_ and HINDI- are excluded.
+      if (/^BD/i.test(name) || /^(?:IN[:_]|HINDI-)/i.test(name)) return true;
+      // WIFI-suffixed channels are also known not to play.
+      if (/\\bWIFI\\s*$/i.test(name)) return true;
       const t = [c && c.name, c && c.category, c && c.shortLabel, c && c.subLabel, c && c.ticker]
         .map(v => String(v == null ? '' : v)).join(' ');
       return BLOCKED_TITLES.some(re => re.test(t));
