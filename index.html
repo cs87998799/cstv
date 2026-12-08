@@ -2656,7 +2656,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const rawCat = String(cat || '').trim();
       const t = (rawCat + ' ' + rawName).toLowerCase();
       // Country/language buckets come before generic genre detection.
-      if (/^bd(?:\b|[_:\s-])/i.test(rawName) || /\bbangladesh\b|\bbangla(?:desh)?\s*(?:tv|channel)/i.test(rawCat)) return 'Bangladesh';
+      if (/^bd(?:\b|[_:\s-])/i.test(rawName) || /\bbangladesh\b|\bbangla(?:desh)?\s*(?:tv|channel)/i.test(rawCat) || /jamuna|somoy|ekattor|dbc|independent|nagorik|boishakhi|ntv|atn|gazi|bijoy|maasranga|banglavision|channel\s?i|ekushey/i.test(rawName)) return 'Bangladesh';
       if (/^hindi-/i.test(rawName) || /\bhindi\b|\bindian hindi\b/i.test(rawCat)) return 'Hindi';
       if (/^in(?:\b|[_:\s-])/i.test(rawName) || /indian.{0,12}bangla|bangla.{0,12}indian|kolkata|west bengal/i.test(t)) return 'Indian Bangla';
       if (/sport|cricket|football|soccer|epl|ucl|la ?liga|serie|bundesliga|f1|nba|nfl|tennis|kabaddi|wwe|ufc|match|\bvs\b|tapmad|ten ?\d|star sports|sony sports|bein|willow|fancode|t20|\bodi\b|ipl|bpl|live event/.test(t)) return 'Sports';
@@ -3191,7 +3191,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (!selectedCat || selectedCat.toLowerCase() === 'all') return true;
       if (selectedCat.trim().toLowerCase() === 'live action') return isLiveActionSource(ch);
       const m = /^grp:(.+)$/i.exec(selectedCat.trim());
-      if (m) { const g = CAT_GROUPS.find(x => x[0] === m[1].toLowerCase()); return !!g && g[2].test(chCatText(ch)); }
+      if (m) { const g = CAT_GROUPS.find(x => x[0] === m[1].toLowerCase()); if (!g) return false; if (g[0] === 'others') return (ch.category || 'Others') === 'Others'; return g[2].test(chCatText(ch)); }
       return false;
     }
 
@@ -3203,8 +3203,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (!(cur === 'all' || cur === 'live action' || CAT_GROUPS.some(g => cur === 'grp:' + g[0]))) state.currentCategory = 'all';
       const c2 = (state.currentCategory || 'all').toLowerCase();
       const tab = (cat, label, active) => `<button data-cat="${cat}" class="cat-tab ${active ? 'active-cat text-pink-400 font-bold' : 'text-slate-300 hover:text-white'} transition">${label}</button>`;
-      nav.innerHTML = [tab('all', `Live TV (${CHANNELS.length})`, c2 === 'all'), tab('Live Action', `Live Action (${liveActionCount})`, c2 === 'live action')]
-        .concat(CAT_GROUPS.map(g => { const n = CHANNELS.filter(c => g[2].test(chCatText(c))).length; return n ? tab('grp:' + g[0], `${g[1]} (${n})`, c2 === 'grp:' + g[0]) : ''; })).join('') + `<button type="button" data-drama-tab="1" class="cat-tab text-slate-300 hover:text-white transition whitespace-nowrap">🎬 Drama Name</button>`;
+      const orderedCategoryTabs = CAT_GROUPS.map(g => { const n = CHANNELS.filter(c => g[0] === 'others' ? (c.category || 'Others') === 'Others' : g[2].test(chCatText(c))).length; return n ? tab('grp:' + g[0], `${g[1]} (${n})`, c2 === 'grp:' + g[0]) : ''; }).join('');
+      nav.innerHTML = tab('all', `Live TV (${CHANNELS.length})`, c2 === 'all') + orderedCategoryTabs + tab('Live Action', `Live Action (${liveActionCount})`, c2 === 'live action') + `<button type="button" data-drama-tab="1" class="cat-tab text-slate-300 hover:text-white transition whitespace-nowrap">🎬 Drama Name</button>`;
     }
 
     function heroEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
