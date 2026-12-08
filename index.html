@@ -2956,7 +2956,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           const quickResponse = await fetchTimeout(quickUrl, { cache: 'no-store' });
           if (quickResponse.ok) {
             const quickText = await quickResponse.text();
-            const quickData = JSON.parse(quickText.replace(/^\\uFEFF/, ''));
+            const quickData = JSON.parse(quickText.replace(/^\uFEFF/, ''));
             const quickChannels = normalizeChannelsJson(quickData, 0, 'Live TV', 'Sarah TV', 'f_channels_json');
             if (quickChannels && quickChannels.length) {
               JSON_CHANNELS = quickChannels;
