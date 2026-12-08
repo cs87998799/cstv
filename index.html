@@ -2267,6 +2267,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         defaultCategory: 'Sky M3U',
         corsFallback: true
       },
+      // TorongoPlus public M3U snapshot (refreshes with the app; source itself is not confirmed auto-updating)
+      {
+        url: 'https://pastecode.dev/raw/jyvnvyjc/4c.m3u',
+        prefix: 'torongoplus',
+        sourceName: 'TorongoPlus',
+        defaultCategory: 'TorongoPlus',
+        corsFallback: true
+      },
     ];
     const FETCH_TIMEOUT_MS = 14000; // ekta source atke gele baki gulo jeno na atke
     const M3U_REFRESH_MS = 5 * 60 * 1000; // token expire hoy tai 5 min por por refresh
