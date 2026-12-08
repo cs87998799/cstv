@@ -2598,8 +2598,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     let JSON_CHANNELS = [];
     function nameKey(n) {
       return String(n || '').toLowerCase()
+        // Ignore source/country labels commonly prepended to the same channel name.
+        .replace(/^\s*(?:bd|in|india|bangladesh|bangla|bengali)\s*[:_|-]+\s*/i, '')
         .replace(/\(.*?\)|\[.*?\]/g, ' ')
         .replace(/\s[-–—]\s*\d+\s*$/, '')
+        // Ignore stream quality and generic broadcast words, but keep channel numbers (Ten 1 != Ten 2).
         .replace(/\b(hd|sd|fhd|uhd|4k|live|tv|channel|bd|bangla|1080p|720p|576p|480p|360p|240p|hevc|h264)\b/g, ' ')
         .replace(/&/g, 'and')
         .replace(/[^a-z0-9\u0980-\u09ff]+/g, '');
@@ -2669,7 +2672,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     function groupChannels(list) {
       const map = new Map(), groups = [];
       list.forEach(ch => {
-        const key = (ch.noMerge ? 'src:' + ch.sourceName + ':' : '') + (nameKey(ch.name) || ('id:' + ch.id));
+        // Same channel name across playlists becomes one card with merged fallback servers.
+        // Keep explicitly non-mergeable event entries separate to avoid combining different feeds.
+        const keepSeparate = !!(ch.noMerge && ch.isEvent);
+        const key = (keepSeparate ? 'src:' + ch.sourceName + ':' : '') + (nameKey(ch.name) || ('id:' + ch.id));
         let g = map.get(key);
         if (!g) { g = []; map.set(key, g); groups.push(g); }
         g.push(ch);
@@ -2710,10 +2716,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         };
         if (servers.length > 1) {
           servers.map((sv, i) => ({ sv, i, sc: score(sv) })).sort((a, b) => a.sc - b.sc || a.i - b.i).forEach((o, k) => { servers[k] = o.sv; });
-          // Prottek source theke best ta (Ayna + Toffee dutoi thakbe), tarpor baki diye max 3
+          // Keep one preferred server per source first, then retain remaining distinct
+          // fallbacks (up to 6) so merged channels have useful backup options.
           const seenSrc = new Set(), keep = [], rest = [];
           servers.forEach(sv => { const k = String(sv.sourceName || ''); if (!seenSrc.has(k)) { seenSrc.add(k); keep.push(sv); } else rest.push(sv); });
-          const merged2 = keep.concat(rest).slice(0, Math.max(2, Math.min(3, keep.length)));
+          const merged2 = keep.concat(rest).slice(0, 6);
           servers.length = 0; merged2.forEach(sv => servers.push(sv));
         }
         if (!servers.length) servers.push({ url: base.streamUrl || '', rawUrl: base.streamUrl || '', iframe: base.iframeUrl || '' });
