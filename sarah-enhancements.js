@@ -391,12 +391,14 @@
   }
 
   function init() {
-    addStyles();\n    applyApkPolish();\n    setupLastPlayableChannel();
+    addStyles();
+    applyApkPolish();
+    setupLastPlayableChannel();
     const blocked=blockedIds();
     if(typeof isBlockedTitle==='function' && blocked.length) {
       // The main channel filter calls this function; manual blocks are merged by the base file.
     }
-    renderPanel(); renderHomeQuickAccess(); setupKeyboard(); updateSleepStatus(); addMiniButton();
+    renderPanel(); renderHomeQuickAccess(); setupKeyboard(); updateSleepStatus();
     window.sarahShouldHideChannel = function(c) {
       const p=read(KEY.parental,{pinHash:'',lockedCats:[]});
       const cat=String(c&&c.category||'').trim().toLowerCase();
