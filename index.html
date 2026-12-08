@@ -2536,19 +2536,23 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     async function fetchLocalText(url) {
       const base = String(url || '').split('?')[0];
       const bucket = Math.floor(Date.now() / 60000);
-      try {
-        const r = await fetchTimeout(base + '.dat?v=' + bucket, { cache: 'default' });
-        if (r.ok) {
-          const t = (await r.text()).trim();
-          if (t && t[0] !== '<') { try { return await plDecrypt(t); } catch (e) {} }
-        }
-      } catch (e) {}
-      try {
-        const r = await fetchTimeout(base + '?v=' + bucket, { cache: 'default' });
-        if (!r.ok) return null;
-        const t = await r.text();
-        return /^\\s*<(!doctype|html)/i.test(t) ? null : t;
-      } catch (e) { return null; }
+      // Check encrypted and plain variants concurrently to avoid serial fallback delay.
+      const [datResult, jsonResult] = await Promise.all([
+        fetchTimeout(base + '.dat?v=' + bucket, { cache: 'default' })
+          .then(async r => r.ok ? (await r.text()).trim() : '')
+          .catch(() => ''),
+        fetchTimeout(base + '?v=' + bucket, { cache: 'default' })
+          .then(async r => {
+            if (!r.ok) return null;
+            const t = await r.text();
+            return /^\\s*<(!doctype|html)/i.test(t) ? null : t;
+          })
+          .catch(() => null)
+      ]);
+      if (datResult && datResult[0] !== '<') {
+        try { return await plDecrypt(datResult); } catch (e) {}
+      }
+      return jsonResult;
     }
 
     // Playlist text ane: direct + proxy gulo ekoi sathe try kore, je age valid pay seta nebe
@@ -2983,18 +2987,17 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       registerLocalM3U(found.m3u);
       const sources = found.json;
 
-      const [localResults, remoteJsonLists, m3uList] = await Promise.all([
+      const [localResults, remoteJsonLists] = await Promise.all([
         Promise.all(sources.map(async (src) => {
           try {
             const txt = await fetchLocalText(src);
             if (txt == null) return null;
             let data;
-            try { data = JSON.parse(txt.replace(/^\uFEFF/, '')); } catch (e) { data = txt; }
+            try { data = JSON.parse(txt.replace(/^\\uFEFF/, '')); } catch (e) { data = txt; }
             return { src, data };
           } catch (err) { return null; }
         })),
-        fetchRemoteJsonPlaylists(),
-        fetchM3UChannels()
+        fetchRemoteJsonPlaylists()
       ]);
 
       const merged = [];
@@ -3022,8 +3025,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       });
 
       if (remoteJsonLists && remoteJsonLists.length) REMOTE_JSON_CHANNELS = remoteJsonLists;
-      if (m3uList && m3uList.length) M3U_CHANNELS = m3uList;
-      if (extraM3u) { try { const again = await fetchM3UChannels(); if (again && again.length) M3U_CHANNELS = again; } catch (e) {} }
+      // m3u_sources.json may add more playlists; fetch the completed source set once.
+      try {
+        const m3uList = await fetchM3UChannels();
+        if (m3uList && m3uList.length) M3U_CHANNELS = m3uList;
+      } catch (e) {}
 
       if (merged.length > 0 || REMOTE_JSON_CHANNELS.length > 0 || M3U_CHANNELS.length > 0) {
         if (merged.length) JSON_CHANNELS = merged;
