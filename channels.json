@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-08T17:54:29+00:00",
-  "count": 806,
+  "updated": "2026-12-09T03:29:08+00:00",
+  "count": 807,
   "channels": [
     {
       "id": "AnandaTV.bd",
@@ -5492,6 +5492,16 @@
       "backups": [
         "https://vglivessai.akamaized.net/sg/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/3a24ad7f-632f-47f2-acdd-6409bd2e9ec2/playlist.m3u8"
       ]
+    },
+    {
+      "id": "MediavisionTV.in",
+      "name": "Mediavision TV",
+      "country": "IN",
+      "categories": [],
+      "languages": [],
+      "logo": "https://iptv.mediavisionlive.in/image/Media-Vision-TV.png",
+      "url": "https://iptv.mediavisionlive.in/jalworld/mvtv/playlist.m3u8",
+      "backups": []
     },
     {
       "id": "MediBizTV.in",
