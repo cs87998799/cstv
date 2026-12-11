@@ -1375,7 +1375,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         <div class="px-4"><div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold">All Drama Collections</h3><span class="text-xs text-white/50">Full Playlists</span></div><div id="dramaNewRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div></div>
         <div class="px-4 pt-1"><p class="text-[10px] text-white/45">Actress dramas are integrated into the same Sarah TV playlist catalog below.</p></div>
       </div>
-      <section id="dramaEpisodesView" class="hidden space-y-4 px-4 pt-4"><div class="flex items-center gap-3 border-b border-white/10 pb-3"><button id="dramaEpisodesBack" class="w-10 h-10 rounded-full bg-white/10 text-white text-2xl" aria-label="Back">‹</button><div class="min-w-0 flex-1"><h2 id="dramaEpisodeTitle" class="font-bold text-xl truncate">Drama title</h2><p id="dramaEpisodeHint" class="text-xs text-slate-400">Drama details & full playlist</p></div><button id="dramaEpisodeRefresh" class="w-10 h-10 rounded-full bg-white/10 text-white" aria-label="Refresh">↻</button></div><div id="dramaDetailHero"><div id="dramaDetailPoster"></div><div id="dramaDetailHeroContent"><span class="inline-flex rounded-full bg-fuchsia-500/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white mb-2">Sarah TV Drama</span><h2 id="dramaDetailTitle" class="font-extrabold text-white">Drama title</h2><p id="dramaDetailGenre" class="text-xs sm:text-sm text-white/80 mt-2"></p></div></div><article id="dramaWikiInfo" class="rounded-2xl overflow-hidden border border-white/10 bg-white/[.045]"><div class="p-4 text-sm text-slate-400">Wikipedia থেকে ড্রামার তথ্য লোড হচ্ছে…</div></article><div class="pt-1"><h3 class="text-lg font-bold">All Episodes</h3><p class="text-xs text-slate-400 mt-1">সম্পূর্ণ YouTube playlist</p></div><div id="dramaEpisodeList" class="space-y-3"><div class="py-10 text-center text-sm text-slate-400">Episode list loading…</div></div></section>
+      <section id="dramaEpisodesView" class="hidden space-y-4 px-4 pt-4"><div class="flex items-center gap-3 border-b border-white/10 pb-3"><button id="dramaEpisodesBack" class="w-10 h-10 rounded-full bg-white/10 text-white text-2xl" aria-label="Back">‹</button><div class="min-w-0 flex-1"><h2 id="dramaEpisodeTitle" class="font-bold text-xl truncate">Drama title</h2><p id="dramaEpisodeHint" class="text-xs text-slate-400">IMDb details & full playlist</p></div><button id="dramaEpisodeRefresh" class="w-10 h-10 rounded-full bg-white/10 text-white" aria-label="Refresh">↻</button></div><div id="dramaDetailHero"><div id="dramaDetailPoster"></div><div id="dramaDetailHeroContent"><span class="inline-flex rounded-full bg-fuchsia-500/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white mb-2">Sarah TV Drama</span><h2 id="dramaDetailTitle" class="font-extrabold text-white">Drama title</h2><p id="dramaDetailGenre" class="text-xs sm:text-sm text-white/80 mt-2"></p></div></div><article id="dramaWikiInfo" class="rounded-2xl overflow-hidden border border-white/10 bg-white/[.045]"><div class="p-4 text-sm text-slate-400">IMDb Drama Information</div></article><div class="pt-1"><h3 class="text-lg font-bold">All Episodes</h3><p class="text-xs text-slate-400 mt-1">সম্পূর্ণ YouTube playlist</p></div><div id="dramaEpisodeList" class="space-y-3"><div class="py-10 text-center text-sm text-slate-400">Episode list loading…</div></div></section>
     </section>
     <!-- MY LIST VIEW -->
     <section id="viewMyList" class="hidden px-4 py-4 space-y-4">
@@ -6288,38 +6288,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const box = document.getElementById('dramaWikiInfo');
       if (!box) return;
       const token = ++dramaWikiToken;
-      box.innerHTML = '<div class="p-4 text-sm text-slate-400">Wikipedia থেকে ড্রামার তথ্য লোড হচ্ছে…</div>';
-      const esc = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      try {
-        const query = drama.wikiTitle || (drama.title + ' Pakistani television series');
-        const searchUrl = 'https://en.wikipedia.org/w/rest.php/v1/search/page?q=' + encodeURIComponent(query) + '&limit=5';
-        const searchRes = await fetch(searchUrl, {headers:{'Accept':'application/json'},cache:'force-cache'});
-        if (!searchRes.ok) throw new Error('Wikipedia search unavailable');
-        const searchData = await searchRes.json();
-        if (token !== dramaWikiToken) return;
-        const pages = Array.isArray(searchData.pages) ? searchData.pages : [];
-        let summary = null;
-        for (const page of pages.slice(0,5)) {
-          try {
-            const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(page.title.replace(/ /g,'_')), {cache:'force-cache'});
-            if (!res.ok) continue;
-            const data = await res.json();
-            if (data.type === 'standard' && data.extract && (data.title.toLowerCase().includes(drama.title.toLowerCase()) || drama.title.toLowerCase().includes(data.title.toLowerCase()))) { summary = data; break; }
-          } catch (_) {}
-          if (token !== dramaWikiToken) return;
-        }
-        if (token !== dramaWikiToken) return;
-        if (!summary) {
-          box.innerHTML = '<div class="p-4"><p class="font-semibold text-sm">Wikipedia তথ্য পাওয়া যায়নি</p><p class="text-xs text-slate-400 mt-1">এই ড্রামার নির্ভরযোগ্য Wikipedia নিবন্ধ পাওয়া যায়নি। নিচে YouTube playlist দেওয়া আছে।</p><a class="inline-block mt-2 text-xs text-fuchsia-300 underline" target="_blank" rel="noopener" href="https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(drama.title) + '">Wikipedia-তে খুঁজুন</a></div>';
-          return;
-        }
-        const image = summary.thumbnail && summary.thumbnail.source ? '<img src="' + esc(summary.thumbnail.source) + '" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-24 h-32 object-cover rounded-xl shrink-0">' : '';
-        const pageUrl = summary.content_urls && summary.content_urls.desktop && summary.content_urls.desktop.page ? summary.content_urls.desktop.page : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(summary.title.replace(/ /g,'_'));
-        box.innerHTML = '<div class="p-4 flex gap-3 items-start">' + image + '<div class="min-w-0 flex-1"><p class="text-[10px] uppercase tracking-wider text-fuchsia-300 font-bold">Wikipedia · Drama Information</p><h3 class="font-bold text-base mt-1">' + esc(summary.title) + '</h3>' + (summary.description ? '<p class="text-xs text-slate-400 mt-1">' + esc(summary.description) + '</p>' : '') + '<p class="text-sm text-slate-200/90 leading-relaxed mt-2">' + esc(summary.extract) + '</p><a class="inline-block mt-3 text-xs text-fuchsia-300 underline" target="_blank" rel="noopener" href="' + esc(pageUrl) + '">Read full article on Wikipedia ↗</a><p class="text-[10px] text-slate-500 mt-2">Text and image: Wikipedia (CC BY-SA; see article for attribution)</p></div></div>';
-      } catch (err) {
-        if (token !== dramaWikiToken) return;
-        box.innerHTML = '<div class="p-4 text-sm text-slate-400">Wikipedia থেকে তথ্য আনা যায়নি। ইন্টারনেট সংযোগ থাকলে আবার চেষ্টা করুন।</div>';
-      }
+      const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const query = String(drama.imdbTitle || drama.title || '').trim();
+      const imdbSearch = 'https://www.imdb.com/find/?q=' + encodeURIComponent(query);
+      const knownId = String(drama.imdbId || '').trim();
+      const imdbUrl = /^tt\\d{7,10}$/.test(knownId) ? 'https://www.imdb.com/title/' + knownId + '/' : imdbSearch;
+      box.innerHTML = '<div class="p-4"><p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">IMDb · Drama Information</p><h3 class="font-bold text-base mt-1">' + esc(drama.title) + '</h3><p class="text-xs text-slate-300 leading-relaxed mt-2">IMDb-এর মূল পেজে এই ড্রামার রেটিং, কাহিনি, অভিনয়শিল্পী ও ক্রু দেখুন।</p><a class="inline-flex items-center gap-2 mt-3 rounded-xl bg-amber-400 text-black font-bold text-xs px-3 py-2" target="_blank" rel="noopener noreferrer" href="' + esc(imdbUrl) + '">IMDb-তে দেখুন ↗</a><p class="text-[10px] text-slate-500 mt-2">IMDb-এর তথ্য সরাসরি IMDb-তে দেখানো হবে।</p></div>';
+      if (token !== dramaWikiToken) return;
     }
 
     function switchMainView(viewName) {
