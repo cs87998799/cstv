@@ -3806,8 +3806,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       grid.innerHTML = savedChannels.map(ch => `
         <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
           <button data-play-channel="${esc(ch.id)}" class="flex items-center gap-3 text-left flex-1 overflow-hidden">
-            <div class="w-12 h-12 rounded-full bg-white flex-shrink-0 flex items-center justify-center text-xs ${ch.badgeColor} overflow-hidden p-1">
-              ${(ch.poster || ch.banner || ch.thumbnail || ch.image || ch.logo) ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="logoFail(this,'remove')" src="${safeImageUrl(ch.logo || ch.poster || ch.banner || ch.thumbnail || ch.image)}" alt="${esc(ch.name)}" class="w-full h-full object-contain" />` : ch.shortLabel}
+            <div class="w-12 h-12 rounded-full bg-white flex-shrink-0 flex items-center justify-center text-xs ${esc(ch.badgeColor || "")} overflow-hidden p-1">
+              ${(ch.poster || ch.banner || ch.thumbnail || ch.image || ch.logo) ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="logoFail(this,'remove')" src="${safeImageUrl(ch.logo || ch.poster || ch.banner || ch.thumbnail || ch.image)}" alt="${esc(ch.name)}" class="w-full h-full object-contain" />` : esc(ch.shortLabel || String(ch.name || "?").slice(0,2))}
             </div>
             <div class="overflow-hidden">
               <p class="font-bold text-xs sm:text-sm text-white truncate">${esc(ch.name)}</p>
