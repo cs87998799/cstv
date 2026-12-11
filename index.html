@@ -1043,10 +1043,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 @media(max-width:640px){#dramaAppleHero{aspect-ratio:25/8;min-height:0;border-radius:16px}#dramaAppleHero>div.relative{padding:10px 34px 18px 14px}#dramaFeaturedTitle{font-size:clamp(15px,4vw,21px);margin-top:5px}#dramaFeaturedMeta{font-size:10px;margin-top:2px}#dramaFeaturedPlay,#dramaFeaturedTrailer{padding:6px 10px;font-size:10px}#dramaHeroPrev,#dramaHeroNext{width:25px;height:25px;font-size:18px}#dramaHeroDots{bottom:6px;right:10px}#dramaHeroDots button{width:5px;height:5px}#dramaHeroDots button.active{width:14px}}
 #dramaCatalog .drama-catalog-card{flex:0 0 190px;width:190px}
 #dramaCatalog .drama-catalog-card>div:first-child,#dramaNewRow .drama-catalog-card>div:first-child{aspect-ratio:16/10!important}
-#dramaContinueRow .drama-continue-card{flex:0 0 265px;width:265px}
-#dramaCatalog .drama-catalog-card,#dramaNewRow .drama-catalog-card,#dramaContinueRow .drama-continue-card{border-radius:16px;border:1px solid rgba(255,255,255,.1);overflow:hidden;background:rgba(255,255,255,.045);transition:transform .2s,border-color .2s}
+#dramaCatalog .drama-catalog-card,#dramaNewRow .drama-catalog-card{border-radius:16px;border:1px solid rgba(255,255,255,.1);overflow:hidden;background:rgba(255,255,255,.045);transition:transform .2s,border-color .2s}
 #dramaCatalog .drama-catalog-card:hover,#dramaNewRow .drama-catalog-card:hover{border-color:rgba(217,70,239,.8);transform:translateY(-2px)}
-@media(max-width:640px){#dramaCatalog .drama-catalog-card{flex-basis:155px;width:155px}#dramaContinueRow .drama-continue-card{flex-basis:230px;width:230px}}
+@media(max-width:640px){#dramaCatalog .drama-catalog-card{flex-basis:155px;width:155px}}
 @media(prefers-reduced-motion:reduce){#dramaCatalog .drama-catalog-card{transition:none}}
 </style>
 
@@ -1225,7 +1224,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           <button id="dramaHeroNext" type="button" aria-label="Next drama" class="absolute z-20 right-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/50 border border-white/20 text-white text-2xl">›</button>
           <div id="dramaHeroDots" class="absolute z-20 bottom-3 right-4 flex items-center gap-1.5"></div>
         </div>
-        <div class="px-4"><div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold">Continue Watching</h3><span class="text-xs text-white/50">See All ›</span></div><div id="dramaContinueRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div></div>
         <div class="px-4"><div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold">Popular Dramas</h3><span class="text-xs text-white/50">Explore ›</span></div><div id="dramaCatalog" class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div></div>
         <div class="px-4"><div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold">All Drama Collections</h3><span class="text-xs text-white/50">Full Playlists</span></div><div id="dramaNewRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div></div>
       </div>
@@ -5897,7 +5895,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const cardHtml=d=>'<button type="button" data-drama-id="'+d.id+'" class="drama-catalog-card text-left"><div class="aspect-video relative p-3 flex flex-col justify-end bg-cover bg-center" style="background-image:linear-gradient(0deg,rgba(5,7,15,.96),rgba(5,7,15,.02) 78%),url(&quot;'+(d.poster||'')+'&quot;);background-color:#211b2b"><strong class="text-sm leading-tight text-white drop-shadow">'+d.title+'</strong><span class="text-[10px] text-white/75 mt-1">'+d.genre+'</span></div><div class="px-3 py-2 flex items-center justify-between"><span class="text-[11px] text-slate-300">View Full Playlist</span><span class="text-fuchsia-400">›</span></div></button>';
       root.innerHTML=window.SARAH_DRAMAS.map(cardHtml).join('');
       const allRow=document.getElementById('dramaNewRow');if(allRow)allRow.innerHTML=window.SARAH_DRAMAS.map(cardHtml).join('');
-      const continueRow=document.getElementById('dramaContinueRow');if(continueRow)continueRow.innerHTML=window.SARAH_DRAMAS.slice(0,4).map(d=>'<button type="button" data-drama-id="'+d.id+'" class="drama-continue-card text-left relative h-[118px] bg-cover bg-center" style="background-image:linear-gradient(0deg,rgba(3,5,12,.94),rgba(3,5,12,.08)),url(&quot;'+(d.poster||'')+'&quot;)"><span class="absolute left-3 bottom-3 right-3"><strong class="block text-sm">'+d.title+'</strong><small class="text-white/70">Continue · View Episodes</small></span><span class="absolute left-3 top-3 rounded-full bg-black/55 w-8 h-8 flex items-center justify-center">▶</span></button>').join('');
       if (!window.__selectedDramaId) selectDrama('ishq-murshid', false);
       setupDramaHeroSlider();
     }
