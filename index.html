@@ -1030,6 +1030,16 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
   .hs.in .hs-art.vid img { transform: none; transition: none; }
 }
 </style>
+  <style id="sarah-drama-detail-screen">
+#dramaDetailHero{position:relative;isolation:isolate;aspect-ratio:16/7;min-height:150px;max-height:330px;border-radius:18px;overflow:hidden;background:#171421}
+#dramaDetailPoster{position:absolute;inset:0;background-size:cover;background-position:center 28%;transform:scale(1.02)}
+#dramaDetailHero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,15,.92),rgba(5,7,15,.55) 52%,rgba(5,7,15,.08)),linear-gradient(0deg,rgba(5,7,15,.48),transparent 60%);z-index:0}
+#dramaDetailHeroContent{position:absolute;z-index:1;left:clamp(14px,4vw,34px);right:14px;bottom:clamp(14px,3vw,26px)}
+#dramaDetailTitle{font-size:clamp(20px,4vw,34px);line-height:1.08;text-shadow:0 2px 12px #000}
+#dramaWikiInfo{background:rgba(255,255,255,.045)}
+#dramaEpisodeList img{object-fit:cover}
+@media(max-width:640px){#dramaDetailHero{aspect-ratio:16/9;min-height:132px;border-radius:14px}#dramaDetailTitle{font-size:20px}}
+</style>
   <style id="sarah-apple-drama-theme">
 #viewDrama{background:radial-gradient(ellipse at 78% 0%,rgba(87,45,145,.16),transparent 42%),#070911}
 #dramaAppleHero{isolation:isolate;aspect-ratio:25/8;min-height:0;height:auto}
@@ -1261,7 +1271,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         <div class="px-4"><div class="flex items-center justify-between mb-3"><h3 class="text-lg font-bold">All Drama Collections</h3><span class="text-xs text-white/50">Full Playlists</span></div><div id="dramaNewRow" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div></div>
         <div class="px-4 pt-1"><p class="text-[10px] text-white/45">Actress dramas are integrated into the same Sarah TV playlist catalog below.</p></div>
       </div>
-      <section id="dramaEpisodesView" class="hidden space-y-4 px-4 pt-4"><div class="flex items-center gap-3 border-b border-white/10 pb-3"><button id="dramaEpisodesBack" class="w-10 h-10 rounded-full bg-white/10 text-white text-2xl" aria-label="Back">‹</button><div class="min-w-0 flex-1"><h2 id="dramaEpisodeTitle" class="font-bold text-xl truncate">Drama title</h2><p id="dramaEpisodeHint" class="text-xs text-slate-400">Episode list</p></div><button id="dramaEpisodeRefresh" class="w-10 h-10 rounded-full bg-white/10 text-white" aria-label="Refresh">↻</button></div><article id="dramaWikiInfo" class="rounded-2xl overflow-hidden border border-white/10 bg-white/[.045]"><div class="p-4 text-sm text-slate-400">Wikipedia থেকে ড্রামার তথ্য লোড হচ্ছে…</div></article><div class="pt-1"><h3 class="text-lg font-bold">All Episodes</h3><p class="text-xs text-slate-400 mt-1">সম্পূর্ণ YouTube playlist</p></div><div id="dramaEpisodeList" class="space-y-3"><div class="py-10 text-center text-sm text-slate-400">Episode list loading…</div></div></section>
+      <section id="dramaEpisodesView" class="hidden space-y-4 px-4 pt-4"><div class="flex items-center gap-3 border-b border-white/10 pb-3"><button id="dramaEpisodesBack" class="w-10 h-10 rounded-full bg-white/10 text-white text-2xl" aria-label="Back">‹</button><div class="min-w-0 flex-1"><h2 id="dramaEpisodeTitle" class="font-bold text-xl truncate">Drama title</h2><p id="dramaEpisodeHint" class="text-xs text-slate-400">Drama details & full playlist</p></div><button id="dramaEpisodeRefresh" class="w-10 h-10 rounded-full bg-white/10 text-white" aria-label="Refresh">↻</button></div><div id="dramaDetailHero"><div id="dramaDetailPoster"></div><div id="dramaDetailHeroContent"><span class="inline-flex rounded-full bg-fuchsia-500/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white mb-2">Sarah TV Drama</span><h2 id="dramaDetailTitle" class="font-extrabold text-white">Drama title</h2><p id="dramaDetailGenre" class="text-xs sm:text-sm text-white/80 mt-2"></p></div></div><article id="dramaWikiInfo" class="rounded-2xl overflow-hidden border border-white/10 bg-white/[.045]"><div class="p-4 text-sm text-slate-400">Wikipedia থেকে ড্রামার তথ্য লোড হচ্ছে…</div></article><div class="pt-1"><h3 class="text-lg font-bold">All Episodes</h3><p class="text-xs text-slate-400 mt-1">সম্পূর্ণ YouTube playlist</p></div><div id="dramaEpisodeList" class="space-y-3"><div class="py-10 text-center text-sm text-slate-400">Episode list loading…</div></div></section>
     </section>
     <!-- MY LIST VIEW -->
     <section id="viewMyList" class="hidden px-4 py-4 space-y-4">
@@ -5953,6 +5963,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         document.getElementById('dramaCatalogView').classList.add('hidden');
         document.getElementById('dramaEpisodesView').classList.remove('hidden');
         document.getElementById('dramaEpisodeTitle').textContent = d.title;
+        const detailPoster=document.getElementById('dramaDetailPoster');
+        if(detailPoster) detailPoster.style.backgroundImage='linear-gradient(90deg,rgba(5,7,15,.12),rgba(5,7,15,.02)),url("'+(d.poster||'')+'")';
+        const detailTitle=document.getElementById('dramaDetailTitle');if(detailTitle)detailTitle.textContent=d.title;
+        const detailGenre=document.getElementById('dramaDetailGenre');if(detailGenre)detailGenre.textContent=d.genre||'Drama Series';
         loadDramaWikiInfo(d);
         loadDramaEpisodes(d);
         window.scrollTo(0,0);
