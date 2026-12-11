@@ -1051,9 +1051,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
 
   <style id="webview-bottom-nav-fix">
-    /* APK-only navigation fix. The native wrapper must set this class on <html>. */
-    html.sarah-apk body { padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)) !important; }
-    html.sarah-apk #mainBottomNav {
+    /* Apply only when the existing app detector identifies the Android WebView wrapper. */
+    html.app-mode body { padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)) !important; }
+    html.app-mode #mainBottomNav {
       position:fixed !important; left:0 !important; right:0 !important; bottom:0 !important;
       top:auto !important; display:block !important; visibility:visible !important;
       opacity:1 !important; transform:none !important; z-index:2147483000 !important;
@@ -1061,10 +1061,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       background:rgba(24,24,28,.98) !important; border-top:1px solid rgba(255,255,255,.16) !important;
       box-shadow:0 -8px 24px rgba(0,0,0,.45) !important; pointer-events:auto !important;
     }
-    html.sarah-apk #mainBottomNav > div { display:flex !important; flex-wrap:nowrap !important; align-items:center !important; overflow-x:auto !important; min-height:60px; }
-    html.sarah-apk #mainBottomNav .bottom-nav-btn { display:flex !important; flex:0 0 auto !important; min-width:58px !important; min-height:48px; color:#cbd5e1; }
-    html.sarah-apk #mainBottomNav .bottom-nav-btn.text-pink-500 { color:#ec4899 !important; }
-    @media (min-width:700px) { html.sarah-apk #mainBottomNav > div { justify-content:center !important; } }
+    html.app-mode #mainBottomNav > div { display:flex !important; flex-wrap:nowrap !important; align-items:center !important; overflow-x:auto !important; min-height:60px; }
+    html.app-mode #mainBottomNav .bottom-nav-btn { display:flex !important; flex:0 0 auto !important; min-width:58px !important; min-height:48px; color:#cbd5e1; }
+    html.app-mode #mainBottomNav .bottom-nav-btn.text-pink-500 { color:#ec4899 !important; }
+    @media (min-width:700px) { html.app-mode #mainBottomNav > div { justify-content:center !important; } }
   </style>
 </head>
 <body class="min-h-screen bg-[#000000] text-white flex flex-col justify-between pb-20">
