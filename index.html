@@ -1639,6 +1639,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
   <!-- BOTTOM NAVIGATION BAR -->
   <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#1c1c1e]/95 backdrop-blur-md border-t border-white/10">
+    <style>.bottom-nav-btn{flex-shrink:0;min-width:48px}.bottom-nav-btn:focus-visible{outline:2px solid #ec4899;outline-offset:3px;border-radius:8px}</style>
     <div class="max-w-full mx-auto flex items-center justify-start gap-6 overflow-x-auto no-scrollbar px-4 py-2" style="scrollbar-width:none">
       <button data-nav="home" class="bottom-nav-btn flex flex-col items-center gap-1 text-pink-500 font-semibold text-xs relative">
         <span id="navIndicatorHome" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2"></span>
@@ -6179,6 +6180,16 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         }
       });
 
+      if (viewName === 'live') {
+        const track = document.getElementById('eplRowTrack');
+        const empty = document.getElementById('liveEventsEmpty');
+        if (empty) empty.classList.toggle('hidden', !!(track && track.children.length));
+      }
+      if (viewName === 'schedule') {
+        const wrap = document.getElementById('upWrap');
+        const empty = document.getElementById('scheduleEmpty');
+        if (empty) empty.classList.toggle('hidden', !!(wrap && !wrap.classList.contains('hidden')));
+      }
       if (viewName === 'discover') renderDiscoverGrid();
       if (viewName === 'drama') renderDramaCatalog();
       if (viewName === 'mylist') renderMyList();
