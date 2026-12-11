@@ -5855,37 +5855,90 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     async function loadDramaEpisodes(drama) {
       const root = document.getElementById('dramaEpisodeList');
       const token = ++dramaFetchToken;
-      root.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Episode list loading…</div>';
-      const rss = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' + encodeURIComponent(drama.playlist);
+      root.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">সব Episode খোঁজা হচ্ছে…</div>';
+
+      const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const parseVideoId = value => {
+        const text = String(value || '');
+        const match = text.match(/[?&]v=([\w-]{11})|youtu\.be\/([\w-]{11})|\/watch\/([\w-]{11})|yt:video:([\w-]{11})/);
+        return match ? (match[1] || match[2] || match[3] || match[4]) : (/^[\w-]{11}$/.test(text) ? text : '');
+      };
+      const normalize = (v, i) => {
+        const id = parseVideoId(v.videoId || v.url || v.link || v.id);
+        if (!id) return null;
+        const thumbs = v.thumbnail || (Array.isArray(v.thumbnails) && v.thumbnails[0] && v.thumbnails[0].url) ||
+          (Array.isArray(v.videoThumbnails) && ((v.videoThumbnails.find(t => t.quality === 'medium') || v.videoThumbnails[0] || {}).url)) ||
+          ('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg');
+        return {videoId:id,title:String(v.title || ('Episode ' + (i+1))),author:String(v.uploader || v.author || v.channel || drama.title),thumbnail:thumbs,duration:v.duration || v.lengthSeconds || 0,views:v.views || v.viewCount || 0,index:v.index || (i+1)};
+      };
+      const pipedInstances = [
+        'https://pipedapi.aeong.one',
+        'https://api.piped.private.coffee',
+        'https://pipedapi.qwik.space',
+        'https://api.piped.minionflo.net',
+        'https://pipedapi.ducks.party',
+        'https://api.piped.projectsegfau.lt'
+      ];
+      async function fetchAllFromPiped(base) {
+        let url = base + '/playlists/' + encodeURIComponent(drama.playlist);
+        let next = null, all = [], page = 0;
+        const seen = new Set();
+        while (url && page < 50) {
+          const response = await fetch(url, {cache:'no-store'});
+          if (!response.ok) throw new Error('Piped HTTP ' + response.status);
+          const data = await response.json();
+          const rows = data.relatedStreams || data.videos || [];
+          rows.forEach(v => {
+            const item = normalize(v, all.length);
+            if (item && !seen.has(item.videoId)) { seen.add(item.videoId); all.push(item); }
+          });
+          next = data.nextpage || null;
+          page++;
+          if (!next || !rows.length) break;
+          url = base + '/nextpage/playlists/' + encodeURIComponent(drama.playlist) + '?nextpage=' + encodeURIComponent(next);
+          if (token !== dramaFetchToken) return [];
+        }
+        if (!all.length) throw new Error('No playlist entries');
+        return all;
+      }
+
       try {
-        const api = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss);
-        const response = await fetch(api, {cache:'no-store'});
-        if (!response.ok) throw new Error('feed request failed');
-        const data = await response.json();
+        let items = [], source = '';
+        for (const base of pipedInstances) {
+          if (token !== dramaFetchToken) return;
+          try {
+            items = await fetchAllFromPiped(base);
+            if (items.length) { source = 'Piped'; break; }
+          } catch (e) { /* try next public instance */ }
+        }
+        if (!items.length) {
+          // Last-resort public YouTube RSS: this feed has a hard 15-item limit.
+          const rss = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' + encodeURIComponent(drama.playlist);
+          const api = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss);
+          const response = await fetch(api, {cache:'no-store'});
+          if (!response.ok) throw new Error('Playlist services unavailable');
+          const data = await response.json();
+          items = (data.items || []).map((v,i)=>normalize({videoId:v.link || v.guid,title:v.title,author:v.author,thumbnail:v.thumbnail},i)).filter(Boolean);
+          source = 'RSS fallback';
+        }
         if (token !== dramaFetchToken) return;
-        if (!data.items || !data.items.length) throw new Error('empty playlist');
-        const items = data.items.map((item, i) => {
-          const match = String(item.link || item.guid || '').match(/[?&]v=([\w-]{11})|youtu\.be\/([\w-]{11})|yt:video:([\w-]{11})/);
-          const videoId = match ? (match[1] || match[2] || match[3]) : '';
-          return {item, videoId, index:i+1};
-        }).filter(x => x.videoId);
-        if (!items.length) throw new Error('no playable entries');
-        window.__sarahDramaEpisodeItems = items.map(x => ({videoId:x.videoId,title:String(x.item.title || ('Episode '+x.index))}));
+        if (!items.length) throw new Error('Empty playlist');
+        items = items.map((v,i)=>({...v,index:i+1}));
+        window.__sarahDramaEpisodeItems = items.map(x => ({videoId:x.videoId,title:x.title}));
         window.__sarahDramaEpisodeIndex = -1;
         root.innerHTML = items.map(x => {
-          const item=x.item, thumb=item.thumbnail || ('https://i.ytimg.com/vi/'+x.videoId+'/mqdefault.jpg');
-          const title=String(item.title || ('Episode '+x.index)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-          const channel=String(item.author || drama.title).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-          const ep=String(x.index).padStart(2,'0');
-          return '<button type="button" data-drama-episode="'+x.videoId+'" data-episode-title="'+title+'" class="w-full flex gap-3 text-left items-center rounded-xl p-2 bg-white/[.035] active:bg-white/10 border border-white/5">' +
-            '<div class="relative w-[42%] max-w-[150px] shrink-0 aspect-video rounded-lg overflow-hidden bg-slate-800"><img loading="lazy" src="'+thumb+'" alt="" class="w-full h-full object-cover"><span class="absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-white">S1 E'+ep+'</span></div>' +
-            '<div class="min-w-0 flex-1"><p class="text-[10px] text-slate-400 mb-1">S1 E'+ep+'</p><p class="text-sm font-semibold text-white leading-snug line-clamp-3">'+title+'</p><p class="text-xs text-slate-400 mt-2 truncate">'+channel+'</p></div><span class="text-slate-400 text-xl px-1">⋮</span></button>';
+          const duration = x.duration ? Math.floor(x.duration/60)+':'+String(x.duration%60).padStart(2,'0') : '';
+          const views = x.views ? (Number(x.views).toLocaleString()+' views') : '';
+          const ep = String(x.index).padStart(2,'0');
+          return '<button type="button" data-drama-episode="'+x.videoId+'" data-episode-title="'+escapeHtml(x.title)+'" class="w-full flex gap-3 text-left items-center rounded-xl p-2 bg-white/[.035] active:bg-white/10 border border-white/5">' +
+            '<div class="relative w-[42%] max-w-[150px] shrink-0 aspect-video rounded-lg overflow-hidden bg-slate-800"><img loading="lazy" src="'+escapeHtml(x.thumbnail)+'" alt="" class="w-full h-full object-cover"><span class="absolute bottom-1 left-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-white">S1 E'+ep+'</span>'+(duration?'<span class="absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-white">'+duration+'</span>':'')+'</div>' +
+            '<div class="min-w-0 flex-1"><p class="text-[10px] text-slate-400 mb-1">S1 E'+ep+'</p><p class="text-sm font-semibold text-white leading-snug line-clamp-3">'+escapeHtml(x.title)+'</p><p class="text-xs text-slate-400 mt-2 truncate">'+escapeHtml(x.author)+(views?' · '+views:'')+'</p></div><span class="text-slate-400 text-xl px-1">⋮</span></button>';
         }).join('');
-        document.getElementById('dramaEpisodeHint').textContent = items.length + ' episodes · Tap an episode to play';
+        document.getElementById('dramaEpisodeHint').textContent = items.length + ' episodes loaded' + (source === 'RSS fallback' ? ' · limited feed' : ' · complete playlist');
       } catch (err) {
         if (token !== dramaFetchToken) return;
-        root.innerHTML = '<div class="rounded-xl border border-white/10 p-4 text-center"><p class="text-sm text-slate-300">এই মুহূর্তে Episode list লোড করা যাচ্ছে না।</p><button id="dramaEpisodeRetry" class="mt-3 px-4 py-2 rounded-full bg-pink-600 text-white text-xs font-bold">Retry</button><a class="block mt-3 text-xs text-pink-300 underline" href="https://www.youtube.com/playlist?list='+encodeURIComponent(drama.playlist)+'" target="_blank" rel="noopener">YouTube-এ Playlist খুলুন</a></div>';
-        document.getElementById('dramaEpisodeHint').textContent = 'Playlist data unavailable';
+        root.innerHTML = '<div class="rounded-xl border border-white/10 p-4 text-center"><p class="text-sm text-slate-300">সম্পূর্ণ Episode List লোড করা যাচ্ছে না। আবার চেষ্টা করো।</p><button id="dramaEpisodeRetry" class="mt-3 px-4 py-2 rounded-full bg-pink-600 text-white text-xs font-bold">Retry</button></div>';
+        document.getElementById('dramaEpisodeHint').textContent = 'Playlist service unavailable';
       }
     }
 
