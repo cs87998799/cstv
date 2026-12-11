@@ -5879,6 +5879,49 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         'https://pipedapi.ducks.party',
         'https://api.piped.projectsegfau.lt'
       ];
+      // Invidious exposes playlist pagination through ?page=N. Prefer official,
+      // community-listed instances and collect every page, de-duplicating overlap.
+      const invidiousInstances = [
+        'https://inv.nadeko.net',
+        'https://invidious.nerdvpn.de',
+        'https://yt.chocolatemoo53.com',
+        'https://invidious.tiekoetter.com'
+      ];
+      async function fetchAllFromInvidious(base) {
+        const all = [], seen = new Set();
+        let expected = 0, page = 1, unchangedPages = 0;
+        while (page <= 100) {
+          if (token !== dramaFetchToken) return [];
+          const url = base + '/api/v1/playlists/' + encodeURIComponent(drama.playlist) + '?page=' + page;
+          const response = await fetch(url, {cache:'no-store'});
+          if (!response.ok) throw new Error('Invidious HTTP ' + response.status);
+          const data = await response.json();
+          if (page === 1) expected = Number(data.videoCount || 0);
+          const rows = Array.isArray(data.videos) ? data.videos : [];
+          if (!rows.length) break;
+          let added = 0;
+          rows.forEach(v => {
+            const item = normalize({
+              videoId:v.videoId, title:v.title, author:v.author,
+              videoThumbnails:v.videoThumbnails, lengthSeconds:v.lengthSeconds,
+              index:v.index
+            }, all.length);
+            if (item && !seen.has(item.videoId)) {
+              seen.add(item.videoId);
+              all.push(item);
+              added++;
+            }
+          });
+          unchangedPages = added ? 0 : unchangedPages + 1;
+          if (expected && all.length >= expected) break;
+          if (rows.length < 50 || unchangedPages >= 2) break;
+          page++;
+        }
+        if (!all.length) throw new Error('No Invidious playlist entries');
+        // Do not call a truncated result complete when the API reports a larger count.
+        if (expected && all.length < expected) throw new Error('Incomplete Invidious playlist: ' + all.length + '/' + expected);
+        return all;
+      }
       async function fetchAllFromPiped(base) {
         let url = base + '/playlists/' + encodeURIComponent(drama.playlist);
         let next = null, all = [], page = 0;
@@ -5904,15 +5947,26 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       try {
         let items = [], source = '';
-        for (const base of pipedInstances) {
+        // First choice: page-based Invidious API, which can enumerate long playlists.
+        for (const base of invidiousInstances) {
           if (token !== dramaFetchToken) return;
           try {
-            items = await fetchAllFromPiped(base);
-            if (items.length) { source = 'Piped'; break; }
-          } catch (e) { /* try next public instance */ }
+            items = await fetchAllFromInvidious(base);
+            if (items.length) { source = 'Invidious'; break; }
+          } catch (e) { /* try next official public instance */ }
         }
+        // Second choice: Piped continuation-token pagination.
         if (!items.length) {
-          // Last-resort public YouTube RSS: this feed has a hard 15-item limit.
+          for (const base of pipedInstances) {
+            if (token !== dramaFetchToken) return;
+            try {
+              items = await fetchAllFromPiped(base);
+              if (items.length) { source = 'Piped'; break; }
+            } catch (e) { /* try next Piped instance */ }
+          }
+        }
+        // Last resort only: YouTube RSS has a hard 15-item limit.
+        if (!items.length) {
           const rss = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' + encodeURIComponent(drama.playlist);
           const api = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss);
           const response = await fetch(api, {cache:'no-store'});
@@ -5934,7 +5988,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             '<div class="relative w-[42%] max-w-[150px] shrink-0 aspect-video rounded-lg overflow-hidden bg-slate-800"><img loading="lazy" src="'+escapeHtml(x.thumbnail)+'" alt="" class="w-full h-full object-cover"><span class="absolute bottom-1 left-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-white">S1 E'+ep+'</span>'+(duration?'<span class="absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-white">'+duration+'</span>':'')+'</div>' +
             '<div class="min-w-0 flex-1"><p class="text-[10px] text-slate-400 mb-1">S1 E'+ep+'</p><p class="text-sm font-semibold text-white leading-snug line-clamp-3">'+escapeHtml(x.title)+'</p><p class="text-xs text-slate-400 mt-2 truncate">'+escapeHtml(x.author)+(views?' · '+views:'')+'</p></div><span class="text-slate-400 text-xl px-1">⋮</span></button>';
         }).join('');
-        document.getElementById('dramaEpisodeHint').textContent = items.length + ' episodes loaded' + (source === 'RSS fallback' ? ' · limited feed' : ' · complete playlist');
+        document.getElementById('dramaEpisodeHint').textContent = items.length + ' episodes loaded' + (source === 'RSS fallback' ? ' · limited feed (15 max)' : ' · full playlist pagination');
       } catch (err) {
         if (token !== dramaFetchToken) return;
         root.innerHTML = '<div class="rounded-xl border border-white/10 p-4 text-center"><p class="text-sm text-slate-300">সম্পূর্ণ Episode List লোড করা যাচ্ছে না। আবার চেষ্টা করো।</p><button id="dramaEpisodeRetry" class="mt-3 px-4 py-2 rounded-full bg-pink-600 text-white text-xs font-bold">Retry</button></div>';
