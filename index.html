@@ -8459,7 +8459,7 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
       d.innerHTML = '<span>📢 ' + esc(a.text) + '</span>' + (a.link ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener">দেখুন</a>' : '') + '<button type="button" data-an-x aria-label="বন্ধ">×</button>';
       host.insertBefore(d, host.firstChild);
     };
-    var q = (location.search.match(/[?&]announce=([^&]+)/) || [])[1]; if (q) { show({ id: 'preview', text: decodeURIComponent(q) }); return; }
+    // Only the repository-controlled announce.json may publish an official banner.
     fetch('./announce.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(show).catch(function () {});
   }
 
