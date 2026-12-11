@@ -1060,6 +1060,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 </style>
 
 
+  <style id="web-home-feature-banners">
+    .home-feature-banner{border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 26px rgba(0,0,0,.25);transition:transform .16s ease,filter .16s ease}
+    .home-feature-banner:active{transform:scale(.97);filter:brightness(1.12)}
+    .home-feature-live{background:radial-gradient(circle at 90% 15%,rgba(244,63,94,.36),transparent 42%),linear-gradient(135deg,#30101b,#15131d 72%)}
+    .home-feature-schedule{background:radial-gradient(circle at 90% 15%,rgba(56,189,248,.32),transparent 42%),linear-gradient(135deg,#10253a,#151722 72%)}
+    .home-feature-kicker,.home-feature-title,.home-feature-sub{display:block;position:relative;z-index:1}
+    .home-feature-kicker{font-size:9px;font-weight:800;letter-spacing:.13em;color:#fda4af}
+    .home-feature-schedule .home-feature-kicker{color:#7dd3fc}
+    .home-feature-title{font-size:17px;font-weight:900;line-height:1.25;margin-top:8px;color:#fff}
+    .home-feature-sub{font-size:10px;color:#cbd5e1;margin-top:4px}
+    .home-feature-icon{position:absolute;right:12px;bottom:8px;font-size:36px;opacity:.22}
+    @media(min-width:640px){.home-feature-banner{min-height:118px;padding:18px}.home-feature-title{font-size:20px}}
+    html.app-mode #webHomeFeatureBanners{display:none!important}
+  </style>
   <style id="webview-bottom-nav-fix">
     /* Apply only when the existing app detector identifies the Android WebView wrapper. */
     html.app-mode body { padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)) !important; }
@@ -1154,6 +1168,22 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         <button id="heroNextBtn" aria-label="Next Slide" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full text-white flex items-center justify-center">›</button>
 
         <div id="heroDots"><button data-slide="0" class="hero-dot on" aria-label="Slide 1"></button></div>
+      </div>
+
+      <!-- WEB HOME FEATURE SHORTCUTS -->
+      <div id="webHomeFeatureBanners" class="grid grid-cols-2 gap-3 px-4 -mt-2">
+        <button type="button" data-home-feature="live" class="home-feature-banner home-feature-live text-left rounded-2xl p-4 min-h-[104px] relative overflow-hidden">
+          <span class="home-feature-kicker">● LIVE NOW</span>
+          <span class="home-feature-title">Live Match</span>
+          <span class="home-feature-sub">চলমান ম্যাচ ও লাইভ ইভেন্ট</span>
+          <span class="home-feature-icon">⚽</span>
+        </button>
+        <button type="button" data-home-feature="schedule" class="home-feature-banner home-feature-schedule text-left rounded-2xl p-4 min-h-[104px] relative overflow-hidden">
+          <span class="home-feature-kicker">UP NEXT</span>
+          <span class="home-feature-title">Schedule</span>
+          <span class="home-feature-sub">আসন্ন ম্যাচের সময়সূচি</span>
+          <span class="home-feature-icon">🗓️</span>
+        </button>
       </div>
 
       <!-- UPCOMING SCHEDULE BANNER (SonyLIV + Tapmad) -->
@@ -6445,6 +6475,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => { if (btn.dataset.nav === 'discover') state.discoverCat = ''; switchMainView(btn.dataset.nav); });
+      });
+      document.querySelectorAll('[data-home-feature]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.homeFeature === 'live' ? 'eplRowTrack' : 'upSection';
+          const section = document.getElementById(target);
+          if (section) section.scrollIntoView({behavior:'smooth', block:'start'});
+        });
       });
       renderDramaCatalog();
       document.getElementById('dramaCatalog').addEventListener('click', (e) => {
