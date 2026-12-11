@@ -3164,11 +3164,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       }, 2600);
     }
 
+    function safeImageUrl(raw) { try { const u = new URL(String(raw || ''), location.href); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : ''; } catch (e) { return ''; } }
     function getChannelCircleAvatarHtml(ch, sizeClasses = 'w-20 h-20 sm:w-24 sm:h-24') {
-      if (ch.logo) {
+      const logoUrl = safeImageUrl(ch && ch.logo);
+      if (logoUrl) {
         return `
           <div class="${sizeClasses} rounded-full bg-white border-2 border-white/20 group-hover:border-pink-500 shadow-lg flex items-center justify-center p-2 text-center overflow-hidden relative">
-            <img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${ch.logo}" alt="${ch.name}" class="w-full h-full object-contain" onerror="logoFail(this,'flex')" />
+            <img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(logoUrl)}" alt="${esc(ch.name)}" class="w-full h-full object-contain" onerror="logoFail(this,'flex')" />
             <div style="display:none" class="flex-col items-center justify-center w-full h-full">
               <svg viewBox="0 0 24 24" class="w-1/2 h-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/></svg>
             </div>
@@ -3782,10 +3784,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       }
 
       renderChannelItemsBatched(grid, list, ch => `
-        <button data-play-channel="${ch.id}" class="p-3 rounded-2xl bg-[#141416] hover:bg-[#1f1f23] border border-white/10 hover:border-pink-500/50 flex flex-col items-center text-center group transition active:scale-95 shadow-md">
+        <button data-play-channel="${esc(ch.id)}" class="p-3 rounded-2xl bg-[#141416] hover:bg-[#1f1f23] border border-white/10 hover:border-pink-500/50 flex flex-col items-center text-center group transition active:scale-95 shadow-md">
           ${getChannelCircleAvatarHtml(ch, 'w-16 h-16')}
-          <span class="text-xs font-bold text-white mt-2 line-clamp-1 w-full text-center">${ch.name}</span>
-          <span class="text-[10px] text-slate-400 font-medium truncate w-full text-center mt-0.5">${ch.category}</span>
+          <span class="text-xs font-bold text-white mt-2 line-clamp-1 w-full text-center">${esc(ch.name)}</span>
+          <span class="text-[10px] text-slate-400 font-medium truncate w-full text-center mt-0.5">${esc(ch.category)}</span>
         </button>
       `, 48);
     }
@@ -3803,16 +3805,16 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       grid.innerHTML = savedChannels.map(ch => `
         <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
-          <button data-play-channel="${ch.id}" class="flex items-center gap-3 text-left flex-1 overflow-hidden">
+          <button data-play-channel="${esc(ch.id)}" class="flex items-center gap-3 text-left flex-1 overflow-hidden">
             <div class="w-12 h-12 rounded-full bg-white flex-shrink-0 flex items-center justify-center text-xs ${ch.badgeColor} overflow-hidden p-1">
-              ${(ch.poster || ch.banner || ch.thumbnail || ch.image || ch.logo) ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="logoFail(this,'remove')" src="${ch.logo}" alt="${ch.name}" class="w-full h-full object-contain" />` : ch.shortLabel}
+              ${(ch.poster || ch.banner || ch.thumbnail || ch.image || ch.logo) ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="logoFail(this,'remove')" src="${safeImageUrl(ch.logo || ch.poster || ch.banner || ch.thumbnail || ch.image)}" alt="${esc(ch.name)}" class="w-full h-full object-contain" />` : ch.shortLabel}
             </div>
             <div class="overflow-hidden">
-              <p class="font-bold text-xs sm:text-sm text-white truncate">${ch.name}</p>
+              <p class="font-bold text-xs sm:text-sm text-white truncate">${esc(ch.name)}</p>
               <p class="text-[10px] text-pink-400">▶ Tap to Play Live</p>
             </div>
           </button>
-          <button data-remove-fav="${ch.id}" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">✕</button>
+          <button data-remove-fav="${esc(ch.id)}" class="text-xs text-slate-400 hover:text-rose-400 px-2 py-1">✕</button>
         </div>
       `).join('');
     }
