@@ -2639,7 +2639,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       
       // Order matters: SonyLiv & Live Sports events first, then M3U, then local base
       // Hide source-prefix labels from the channel list (e.g. "BD ..." and "IN| ...").
-      const hasHiddenSourcePrefix = (c) => /^(?:BD|IN\\s*\\|)/i.test(String(c && c.name || '').trim());
+      const hasHiddenSourcePrefix = (c) => /^(?:BD|IN\s*\|)/i.test(String(c && c.name || '').trim());
       let all = REMOTE_JSON_CHANNELS.concat(M3U_CHANNELS, base)
         .filter(c => !isBlockedTitle(c) && !hasHiddenSourcePrefix(c));
       const isAyna = (c) => !c.localAyna && /ayna/i.test((c.sourceName || '') + ' ' + (c.id || ''));
