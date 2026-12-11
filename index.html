@@ -1389,7 +1389,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     #playerModal.pl-drama-mode #toggleChannelPopupBtn,
     #playerModal.pl-drama-mode #playerServerBar{display:none!important}
     #playerModal.pl-drama-mode #ytHost{pointer-events:auto!important}
-    #playerModal.pl-drama-mode #ytHost iframe{pointer-events:auto!important}
+    /* Drama: YouTube iframe must never receive taps; all gestures go to Sarah TV. */
+    #playerModal.pl-drama-mode #ytHost,
+    #playerModal.pl-drama-mode #ytHost iframe{pointer-events:none!important}
+    #playerModal.pl-drama-mode #ytHost{touch-action:none!important}
+    /* Hide account sign-in entry points and Sarah chatbot UI. */
+    #signInTopBtn,#settingsAuthActionBtn,#sbFab,#sbPanel{display:none!important}
     #playerModal #playerPopupTrack{scroll-snap-type:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;scroll-behavior:auto;will-change:scroll-position;cursor:grab;padding-left:6px;padding-right:6px}
     #playerModal #playerPopupTrack:active{cursor:grabbing}
     #playerModal .pl-chip{content-visibility:auto;contain-intrinsic-size:58px 56px}
@@ -4990,12 +4995,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           sw.busy = true;
           slideTo(-dir * w, 170);
           setTimeout(() => {
-            changeChannel(dir);
+            const activeCh=CHANNELS[state.currentChannelIndex];
+            if(activeCh && String(activeCh.id)==='__sarah_drama_player__' && Array.isArray(window.__sarahDramaEpisodeItems) && window.__sarahDramaEpisodeItems.length) {
+              const list=window.__sarahDramaEpisodeItems;
+              const next=Math.max(0,Math.min(list.length-1,(window.__sarahDramaEpisodeIndex||0)+dir));
+              if(next!==window.__sarahDramaEpisodeIndex) {
+                window.__sarahDramaEpisodeIndex=next;
+                const ep=list[next];
+                playDramaInSarahPlayer('https://www.youtube-nocookie.com/embed/'+encodeURIComponent(ep.videoId)+'?autoplay=1&controls=0&rel=0',ep.title);
+                setPlayerStatus(ep.title,1200);
+              }
+            } else changeChannel(dir);
             slideTo(dir * w, 0);
             void viewport.offsetWidth;
             slideTo(0, 280);
-            const ch = CHANNELS[state.currentChannelIndex];
-            if (ch) setPlayerStatus(ch.name, 1200);
             setTimeout(() => { viewport.style.transition = ''; viewport.style.transform = ''; viewport.style.opacity = ''; sw.busy = false; }, 300);
           }, 175);
         };
@@ -5857,6 +5870,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           return {item, videoId, index:i+1};
         }).filter(x => x.videoId);
         if (!items.length) throw new Error('no playable entries');
+        window.__sarahDramaEpisodeItems = items.map(x => ({videoId:x.videoId,title:String(x.item.title || ('Episode '+x.index))}));
+        window.__sarahDramaEpisodeIndex = -1;
         root.innerHTML = items.map(x => {
           const item=x.item, thumb=item.thumbnail || ('https://i.ytimg.com/vi/'+x.videoId+'/mqdefault.jpg');
           const title=String(item.title || ('Episode '+x.index)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6077,7 +6092,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         const retry=e.target.closest('#dramaEpisodeRetry');
         if(retry){const d=window.SARAH_DRAMAS.find(x=>x.id===window.__selectedDramaId);if(d)loadDramaEpisodes(d);return;}
         const row=e.target.closest('[data-drama-episode]');
-        if(row) playDramaInSarahPlayer('https://www.youtube-nocookie.com/embed/'+encodeURIComponent(row.dataset.dramaEpisode)+'?autoplay=1&controls=1&rel=0', row.dataset.episodeTitle || 'Drama Episode');
+        if(row) {
+          const rows=Array.from(document.querySelectorAll('#dramaEpisodeList [data-drama-episode]'));
+          window.__sarahDramaEpisodeItems=rows.map(el=>({videoId:el.dataset.dramaEpisode,title:el.dataset.episodeTitle||'Drama Episode'}));
+          window.__sarahDramaEpisodeIndex=rows.indexOf(row);
+          playDramaInSarahPlayer('https://www.youtube-nocookie.com/embed/'+encodeURIComponent(row.dataset.dramaEpisode)+'?autoplay=1&controls=0&rel=0', row.dataset.episodeTitle || 'Drama Episode');
+        }
       });
       document.getElementById('dramaFeaturedPlay').addEventListener('click', () => {
         const d=window.SARAH_DRAMAS.find(x=>x.id===window.__selectedDramaId); if(d) selectDrama(d.id,true);
