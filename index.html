@@ -1580,6 +1580,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
   <!-- APP UI (shown only in app mode) -->
   <div id="appUI">
     <div id="appPlayerSlot" class="flex-shrink-0 bg-black" style="padding-top:max(env(safe-area-inset-top), 0px)"></div>
+    <nav id="appBottomNav" aria-label="Sarah TV sections" style="display:flex;flex-shrink:0;gap:7px;padding:9px 10px;background:#171719;border-bottom:1px solid rgba(255,255,255,.12);z-index:20">
+      <button type="button" data-app-view="drama" class="flex-1 rounded-xl py-3 text-xs sm:text-sm font-bold text-white" style="background:#7c3aed">🎬 Drama</button>
+      <button type="button" data-app-view="live" class="flex-1 rounded-xl py-3 text-xs sm:text-sm font-bold text-white" style="background:#303034">🔴 Live</button>
+      <button type="button" data-app-view="schedule" class="flex-1 rounded-xl py-3 text-xs sm:text-sm font-bold text-white" style="background:#303034">🗓 Schedule</button>
+      <button type="button" data-app-view="channels" class="flex-1 rounded-xl py-3 text-xs sm:text-sm font-bold text-white" style="background:#303034">📺 Live TV</button>
+    </nav>
 
     <div id="appChannelHeader" class="flex items-center gap-3 px-4 py-4 flex-shrink-0">
       <div id="appChLogo" class="w-14 h-14 rounded-sm bg-white flex items-center justify-center overflow-hidden flex-shrink-0 text-xs font-extrabold text-slate-800 text-center leading-tight"></div>
@@ -1598,10 +1604,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     <div id="appCatBar" class="flex gap-3 overflow-x-auto no-scrollbar px-4 pb-4 flex-shrink-0"></div>
     <div id="appGrid" class="flex-1 overflow-y-auto"></div>
     <section id="appDramaHost" class="hidden flex-1 min-h-0 overflow-y-auto pb-3"></section>
-    <nav id="appBottomNav" aria-label="Sarah TV navigation" style="display:flex;flex-shrink:0;gap:10px;padding:9px 14px max(10px,env(safe-area-inset-bottom));background:#171719;border-top:1px solid rgba(255,255,255,.12);z-index:20">
-      <button type="button" data-app-view="channels" class="flex-1 rounded-xl py-3 text-sm font-bold text-white" style="background:#303034">📺 Live TV</button>
-      <button type="button" data-app-view="drama" class="flex-1 rounded-xl py-3 text-sm font-bold text-white" style="background:#303034">🎬 Drama</button>
-    </nav>
+    <section id="appAuxHost" class="hidden flex-1 min-h-0 overflow-y-auto pb-3"></section>
   </div>
 
   <!-- REAL-TIME LOGIN MODAL (Firebase) -->
@@ -5513,24 +5516,35 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const dramaView = $p('viewDrama');
       const dramaHost = $p('appDramaHost');
       if (dramaView && dramaHost) dramaHost.appendChild(dramaView);
+      const auxHost = $p('appAuxHost');
+      const liveView = $p('viewLive'), scheduleView = $p('viewSchedule');
+      if (auxHost) { if (liveView) auxHost.appendChild(liveView); if (scheduleView) auxHost.appendChild(scheduleView); }
       const appNav = $p('appBottomNav');
-      if (appNav) appNav.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-app-view]');
-        if (!btn) return;
-        const isDrama = btn.dataset.appView === 'drama';
-        $p('appPlayerSlot').style.display = isDrama ? 'none' : '';
-        $p('appChannelHeader').style.display = isDrama ? 'none' : '';
-        $p('appChannelSearch').style.display = isDrama ? 'none' : '';
-        $p('appCatBar').style.display = isDrama ? 'none' : '';
-        $p('appGrid').style.display = isDrama ? 'none' : '';
-        $p('appDramaHost').classList.toggle('hidden', !isDrama);
+      const showAppView = (view) => {
+        const isDrama = view === 'drama', isLive = view === 'live', isSchedule = view === 'schedule';
+        const isChannels = view === 'channels';
+        $p('appPlayerSlot').style.display = '';
+        $p('appChannelHeader').style.display = isChannels ? '' : 'none';
+        $p('appChannelSearch').style.display = isChannels ? '' : 'none';
+        $p('appCatBar').style.display = isChannels ? '' : 'none';
+        $p('appGrid').style.display = isChannels ? '' : 'none';
+        dramaHost.classList.toggle('hidden', !isDrama);
         if (dramaView) dramaView.classList.toggle('hidden', !isDrama);
-        appNav.querySelectorAll('[data-app-view]').forEach(b => {
-          b.style.background = b === btn ? '#7c3aed' : '#303034';
-          b.setAttribute('aria-current', b === btn ? 'page' : 'false');
+        if (auxHost) auxHost.classList.toggle('hidden', !(isLive || isSchedule));
+        if (liveView) liveView.classList.toggle('hidden', !isLive);
+        if (scheduleView) scheduleView.classList.toggle('hidden', !isSchedule);
+        if (appNav) appNav.querySelectorAll('[data-app-view]').forEach(b => {
+          b.style.background = b.dataset.appView === view ? '#7c3aed' : '#303034';
+          b.setAttribute('aria-current', b.dataset.appView === view ? 'page' : 'false');
         });
         if (isDrama && typeof renderDramaCatalog === 'function') renderDramaCatalog();
+      };
+      if (appNav) appNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-app-view]');
+        if (btn) showAppView(btn.dataset.appView);
       });
+      window.__showSarahAppView = showAppView;
+      showAppView('channels');
       const modal = $p('playerModal');
       $p('appPlayerSlot').appendChild(modal);
       modal.classList.remove('hidden');
@@ -5941,6 +5955,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       ch.name = title;
       state.currentChannelIndex = CHANNELS.indexOf(ch);
       openPlayerByChannelId(ch.id, url);
+      if (IS_APP) {
+        const slot=$p('appPlayerSlot');
+        if(slot){slot.style.display='';slot.scrollIntoView({behavior:'smooth',block:'start'});}
+      }
     }
     function selectDrama(id, scrollToEpisodes) {
       const d = window.SARAH_DRAMAS.find(x => x.id === id); if (!d) return;
