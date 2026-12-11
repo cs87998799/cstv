@@ -1377,6 +1377,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     #playerModal .pl-seek-time{font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
     #playerModal #playerViewport{will-change:transform}
     #playerModal #playerHorizontalPopup{transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s ease}
+    #playerModal.pl-drama-mode #playerHorizontalPopup,
+    #playerModal.pl-drama-mode #toggleChannelPopupBtn,
+    #playerModal.pl-drama-mode #playerServerBar{display:none!important}
+    #playerModal.pl-drama-mode #ytHost{pointer-events:auto!important}
+    #playerModal.pl-drama-mode #ytHost iframe{pointer-events:auto!important}
     #playerModal #playerPopupTrack{scroll-snap-type:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;scroll-behavior:auto;will-change:scroll-position;cursor:grab;padding-left:6px;padding-right:6px}
     #playerModal #playerPopupTrack:active{cursor:grabbing}
     #playerModal .pl-chip{content-visibility:auto;contain-intrinsic-size:58px 56px}
@@ -3518,6 +3523,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       track.scrollTo({ left, behavior: 'smooth' });
     }
     function renderPlayerHorizontalPopup() {
+      const drawer = document.getElementById('playerHorizontalPopup');
+      const channelToggle = document.getElementById('toggleChannelPopupBtn');
+      const active = CHANNELS[state.currentChannelIndex];
+      const dramaMode = !!(active && String(active.id) === '__sarah_drama_player__');
+      if (drawer) drawer.classList.toggle('hidden', dramaMode);
+      if (channelToggle) channelToggle.classList.toggle('hidden', dramaMode);
+      if (dramaMode) return;
       const track = document.getElementById('playerPopupTrack');
       const n = CHANNELS.length;
       if (!track || !n) return;
@@ -3826,7 +3838,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       const u = new URL(embedUrl);
       const q = u.searchParams;
-      q.set('autoplay', '1'); q.set('controls', '0'); q.set('disablekb', '1'); q.set('fs', '0');
+      const dramaMode = !!(CHANNELS[state.currentChannelIndex] && String(CHANNELS[state.currentChannelIndex].id) === '__sarah_drama_player__');
+      q.set('autoplay', '1'); q.set('controls', dramaMode ? '1' : '0'); q.set('disablekb', dramaMode ? '0' : '1'); q.set('fs', '0');
       q.set('modestbranding', '1'); q.set('rel', '0'); q.set('iv_load_policy', '3');
       q.set('playsinline', '1'); q.set('cc_load_policy', '0'); q.set('enablejsapi', '1');
       if (/^https?:$/.test(location.protocol)) q.set('origin', location.origin);
@@ -4508,7 +4521,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       qSel = state.quality || 'Auto';
 
       state.isPlaying = true;
-      $p('playerChannelTitle').textContent = customUrl ? 'Custom Stream' : ch.name;
+      const dramaMode = String(ch.id) === '__sarah_drama_player__';
+      $p('playerModal').classList.toggle('pl-drama-mode', dramaMode);
+      $p('playerChannelTitle').textContent = customUrl ? (dramaMode ? ch.name : 'Custom Stream') : ch.name;
       const srvTag = (!customUrl && ch.servers && ch.servers.length > 1) ? ` • Server ${(ch.srv || 0) + 1}/${ch.servers.length}` : '';
       $p('playerChannelSub').textContent = `${ch.category} • ${qSel} Stream${srvTag}`;
       renderServerBar();
