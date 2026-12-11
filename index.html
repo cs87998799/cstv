@@ -1385,9 +1385,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     #playerModal .pl-seek-time{font-size:12px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
     #playerModal #playerViewport{will-change:transform}
     #playerModal #playerHorizontalPopup{transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s ease}
+    /* Drama player must be a drama-only surface: no Live TV channel labels,
+       channel strip, server picker, favourites, channel switcher or LIVE badge. */
     #playerModal.pl-drama-mode #playerHorizontalPopup,
     #playerModal.pl-drama-mode #toggleChannelPopupBtn,
-    #playerModal.pl-drama-mode #playerServerBar{display:none!important}
+    #playerModal.pl-drama-mode #playerServerBar,
+    #playerModal.pl-drama-mode #playerChannelTitle,
+    #playerModal.pl-drama-mode #playerChannelSub,
+    #playerModal.pl-drama-mode #playerFavBtn,
+    #playerModal.pl-drama-mode #playerInfoBtn,
+    #playerModal.pl-drama-mode #playerLiveBtn,
+    #playerModal.pl-drama-mode #playerTimeLabel,
+    #playerModal.pl-drama-mode #playerCenterControls,
+    #playerModal.pl-drama-mode #playerPrevChannelBtn,
+    #playerModal.pl-drama-mode #playerNextChannelBtn{display:none!important}
     #playerModal.pl-drama-mode #ytHost{pointer-events:auto!important}
     /* Drama: YouTube iframe must never receive taps; all gestures go to Sarah TV. */
     #playerModal.pl-drama-mode #ytHost,
