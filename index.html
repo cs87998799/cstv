@@ -637,6 +637,7 @@
       border-color: rgba(255, 255, 255, 0.35);
       box-shadow: 0 2px 10px rgba(var(--sx-rgb), 0.4);
     }
+    .srv-chip .toffee-server-logo { display:block; width:25px; height:25px; object-fit:contain; border-radius:5px; }
     html.tv-mode #playerServerBar { display: none !important; }
     /* TV settings panel: remote focus */
     html.tv-mode #appSettingsPanel :focus { outline: 3px solid var(--sx-acc); outline-offset: 3px; border-radius: 14px; }
@@ -2505,10 +2506,15 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (/entertain|drama|serial|bangla|hindi|star ?(plus|jalsha|gold|bharat)|zee|colors|sony ?(tv|liv|sab|pal)|sab|toffee|ayna|iptv|sarah|local|general|variety|live tv|tv/.test(t)) return 'Entertainment';
       return 'Live TV';
     }
+    function isToffeeServer(ch, sv) {
+      const x = [sv && sv.sourceName, ch && ch.sourceName, sv && sv.url, sv && sv.rawUrl, sv && sv.iframe]
+        .map(v => String(v || '')).join(' ');
+      return /toffee/i.test(x);
+    }
     function groupChannels(list) {
       const map = new Map(), groups = [];
       list.forEach(ch => {
-        const key = (ch.noMerge ? 'src:' + ch.sourceName + ':' : '') + (nameKey(ch.name) || ('id:' + ch.id));
+        const key = nameKey(ch.name) || ('id:' + ch.id);
         let g = map.get(key);
         if (!g) { g = []; map.set(key, g); groups.push(g); }
         g.push(ch);
@@ -2521,7 +2527,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         const servers = [], seen = new Set();
         ordered.forEach(m => {
           (m.servers && m.servers.length ? m.servers : [{ url: m.streamUrl, rawUrl: m.streamUrl, iframe: m.iframeUrl, drm: m.drm, hdr: m.hdr, sourceName: m.sourceName }]).forEach(sv => {
-            const k = (sv.rawUrl || sv.url || sv.iframe || '').trim();
+            const k = String(sv.rawUrl || sv.url || sv.iframe || '').trim().split('?')[0].split('#')[0];
             if (!k || seen.has(k)) return;
             seen.add(k);
             servers.push({
@@ -2549,15 +2555,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         };
         if (servers.length > 1) {
           servers.map((sv, i) => ({ sv, i, sc: score(sv) })).sort((a, b) => a.sc - b.sc || a.i - b.i).forEach((o, k) => { servers[k] = o.sv; });
-          // Prottek source theke best ta (Ayna + Toffee dutoi thakbe), tarpor baki diye max 3
-          const seenSrc = new Set(), keep = [], rest = [];
-          servers.forEach(sv => { const k = String(sv.sourceName || ''); if (!seenSrc.has(k)) { seenSrc.add(k); keep.push(sv); } else rest.push(sv); });
-          const merged2 = keep.concat(rest).slice(0, Math.max(2, Math.min(3, keep.length)));
-          servers.length = 0; merged2.forEach(sv => servers.push(sv));
+          // Keep every distinct endpoint for this channel; all alternatives remain selectable.
         }
         if (!servers.length) servers.push({ url: base.streamUrl || '', rawUrl: base.streamUrl || '', iframe: base.iframeUrl || '' });
         servers.forEach((sv, i) => {
-          sv.name = `Server ${i + 1}`;
+          sv.name = isToffeeServer(base, sv) ? 'Toffee' : `Server ${i + 1}`;
         });
         base.servers = servers;
         base.srv = 0;
@@ -4184,9 +4186,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         return;
       }
       // Toffee/SonyLIV: refresh an expired playlist link once before failing over.
-      const isToffeeFailure = !!(ch && /toffee/i.test(String(ch.sourceName || '') + ' ' + (ch.servers || []).map(sv => sv && sv.sourceName || '').join(' ')));
+      const failedServer = ch ? activeServer(ch) : null;
+      const isToffeeFailure = !!(ch && isToffeeServer(ch, failedServer));
+      const isSonyFailure = /sony/i.test([failedServer && failedServer.sourceName, failedServer && failedServer.url, ch && ch.sourceName].join(' '));
       window.__toffeeRefreshedIds = window.__toffeeRefreshedIds || new Set();
-      if (ch && /toffee|sony/i.test(String(ch.sourceName || '') + ' ' + (ch.servers || []).map(sv => sv && sv.sourceName || '').join(' ')) &&
+      if (ch && (isToffeeFailure || isSonyFailure) &&
           Date.now() - (window.__lastLinkRefresh || 0) > 45000 && (!isToffeeFailure || !window.__toffeeRefreshedIds.has(ch.id))) {
         window.__lastLinkRefresh = Date.now();
         if (isToffeeFailure) window.__toffeeRefreshedIds.add(ch.id);
@@ -4515,8 +4519,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       if (!bar) return;
       const ch = CHANNELS[state.currentChannelIndex];
       if (!ch || currentIsCustom || !ch.servers || ch.servers.length < 2) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
-      bar.innerHTML = ch.servers.map((sv, i) =>
-        `<button data-server-idx="${i}" class="srv-chip ${i === (ch.srv || 0) ? 'on' : ''}">${appEsc(sv.name || ('Server ' + (i + 1)))}</button>`).join('');
+      bar.innerHTML = ch.servers.map((sv, i) => {
+        const toffee = isToffeeServer(ch, sv);
+        const label = toffee
+          ? '<img class="toffee-server-logo" src="https://www.veon.com/fileadmin/static_assets/brands/toffee.png" alt="Toffee" title="Toffee" referrerpolicy="no-referrer">'
+          : appEsc(sv.name || ('Server ' + (i + 1)));
+        return `<button type="button" data-server-idx="${i}" title="${toffee ? 'Toffee' : (sv.sourceName || sv.name || ('Server ' + (i + 1)))}" aria-label="${toffee ? 'Toffee server' : ('Server ' + (i + 1))}" class="srv-chip ${i === (ch.srv || 0) ? 'on' : ''}">${label}</button>`;
+      }).join('');
       bar.classList.remove('hidden');
       const on = bar.querySelector('.on');
       if (on) bar.scrollLeft = on.offsetLeft - 12;
@@ -4527,7 +4536,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const n = ch.servers.length;
       ch.srv = ((i % n) + n) % n;
       ch.streamUrl = ch.servers[ch.srv].url; ch.iframeUrl = ch.servers[ch.srv].iframe;
-      srvMemoSave(ch);
       failStreak = 0;
       loadCurrentChannelInPlayer();
       return true;
@@ -4612,8 +4620,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       engineIdx = 0;
 
       // Startup timeout -> auto next channel
-      const isToffeeChannel = /toffee/i.test(String(ch.sourceName || '') + ' ' + (ch.servers || []).map(sv => sv && sv.sourceName || '').join(' '));
-      streamCheckTimer = setTimeout(() => handleStreamFailure(token, 'timeout'), (isToffeeChannel ? 90000 : 24000) + (engineChain.length - 1) * 8000);
+      const isToffeeActiveServer = isToffeeServer(ch, curSrv);
+      streamCheckTimer = setTimeout(() => handleStreamFailure(token, 'timeout'), isToffeeActiveServer ? 90000 : START_TIMEOUT_MS);
 
       armStartWatch(token);
       runEngine(token);
@@ -4623,9 +4631,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     function armStartWatch(token) {
       clearTimeout(startWatchTimer);
       const activeCh = CHANNELS[state.currentChannelIndex];
-      const isToffeeChannel = /toffee/i.test(String(activeCh && activeCh.sourceName || '') + ' ' + ((activeCh && activeCh.servers) || []).map(sv => sv && sv.sourceName || '').join(' '));
-      const isHttpStream = /^http:\/\//i.test(String(engineSrc || ''));
-      const waitMs = isToffeeChannel ? 85000 : (isHttpStream || currentIsCustom ? Math.max(18000, engineChain.length * 6500) : Math.max(START_TIMEOUT_MS, engineChain.length * 4500));
+      const activeSrv = activeServer(activeCh || {});
+      const waitMs = isToffeeServer(activeCh, activeSrv) ? 85000 : (currentIsCustom ? 18000 : START_TIMEOUT_MS);
       startWatchTimer = setTimeout(() => {
         startWatchTimer = null;
         const v = $p('liveVideoEl');
@@ -5242,6 +5249,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         setSpinner(false);
         setPlayerStatus(null);
         failStreak = 0;
+        srvFail = 0;
         waitStrike = 0;
         updatePlayPauseIcon();
       });
