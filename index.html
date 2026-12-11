@@ -6254,6 +6254,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       document.getElementById('dramaCatalog').addEventListener('click', (e) => {
         const card = e.target.closest('[data-drama-id]'); if (card) selectDrama(card.dataset.dramaId, true);
       });
+      document.getElementById('dramaNewRow').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-drama-id]'); if (card) selectDrama(card.dataset.dramaId, true);
+      });
       document.getElementById('dramaEpisodesBack').addEventListener('click', () => {
         dramaFetchToken++;
         document.getElementById('dramaEpisodesView').classList.add('hidden');
