@@ -2641,7 +2641,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       // Hide source-prefix labels from the channel list (e.g. "BD ..." and "IN| ...").
       const hasHiddenSourcePrefix = (c) => /^(?:BD|IN\s*\|)/i.test(String(c && c.name || '').trim());
       let all = REMOTE_JSON_CHANNELS.concat(M3U_CHANNELS, base)
-        .filter(c => !isBlockedTitle(c) && !hasHiddenSourcePrefix(c));
+        .filter(c => !isBlockedTitle(c) && !hasHiddenSourcePrefix(c) && !!String(c && c.logo || '').trim());
       const isAyna = (c) => !c.localAyna && /ayna/i.test((c.sourceName || '') + ' ' + (c.id || ''));
       if (AYNA_MODE === 'off') all = all.filter(c => !isAyna(c));
       else if (AYNA_MODE === 'unique') {
