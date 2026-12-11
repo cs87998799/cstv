@@ -1197,6 +1197,22 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     </section>
 
+    <!-- DEDICATED LIVE / SCHEDULE / CHANNEL VIEWS (shared live data nodes are moved into these views at startup) -->
+    <section id="viewLive" class="hidden px-4 py-5 pb-10 space-y-4">
+      <div><p class="text-[10px] uppercase tracking-[.2em] text-rose-400 font-bold">Sarah TV</p><h2 class="text-2xl font-black mt-1">Live Events</h2><p class="text-sm text-slate-400 mt-1">চলমান ম্যাচ ও লাইভ ইভেন্ট</p></div>
+      <div id="liveEventsMount" class="space-y-5"></div>
+      <div id="liveEventsEmpty" class="hidden rounded-2xl border border-white/10 p-5 text-center text-sm text-slate-400">এখন কোনো Live Event পাওয়া যাচ্ছে না।</div>
+    </section>
+    <section id="viewSchedule" class="hidden px-4 py-5 pb-10 space-y-4">
+      <div><p class="text-[10px] uppercase tracking-[.2em] text-sky-400 font-bold">Sarah TV</p><h2 class="text-2xl font-black mt-1">Upcoming Schedule</h2><p class="text-sm text-slate-400 mt-1">বাংলাদেশ সময় (BDT) অনুযায়ী আসন্ন ইভেন্ট</p></div>
+      <div id="scheduleMount" class="space-y-4"></div>
+      <div id="scheduleEmpty" class="hidden rounded-2xl border border-white/10 p-5 text-center text-sm text-slate-400">Schedule লোড হলে এখানে দেখা যাবে।</div>
+    </section>
+    <section id="viewChannels" class="hidden px-4 py-5 pb-10 space-y-5">
+      <div><p class="text-[10px] uppercase tracking-[.2em] text-pink-400 font-bold">Sarah TV</p><h2 class="text-2xl font-black mt-1">Live TV Channels</h2><p class="text-sm text-slate-400 mt-1">সব চ্যানেল ও ক্যাটাগরি</p></div>
+      <div id="channelsMount" class="space-y-6"></div>
+    </section>
+
     <!-- DISCOVER VIEW -->
     <section id="viewDiscover" class="hidden px-4 py-4 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1623,7 +1639,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
   <!-- BOTTOM NAVIGATION BAR -->
   <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#1c1c1e]/95 backdrop-blur-md border-t border-white/10">
-    <div class="max-w-md mx-auto flex items-center justify-around py-2">
+    <div class="max-w-full mx-auto flex items-center justify-start gap-6 overflow-x-auto no-scrollbar px-4 py-2" style="scrollbar-width:none">
       <button data-nav="home" class="bottom-nav-btn flex flex-col items-center gap-1 text-pink-500 font-semibold text-xs relative">
         <span id="navIndicatorHome" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2"></span>
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
@@ -1634,6 +1650,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Discover</span>
       </button>
       <button data-nav="drama" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative"><span id="navIndicatorDrama" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>Drama</span></button>
+      <button data-nav="live" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative flex-shrink-0"><span id="navIndicatorLive" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span><span class="bn-emo">🔴</span><span>Live</span></button>
+      <button data-nav="schedule" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative flex-shrink-0"><span id="navIndicatorSchedule" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span><span class="bn-emo">🗓️</span><span>Schedule</span></button>
+      <button data-nav="channels" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative flex-shrink-0"><span id="navIndicatorChannels" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span><span class="bn-emo">📺</span><span>Live TV</span></button>
 <button data-nav="score" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative">
         <span id="navIndicatorScore" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
         <span class="bn-emo">⚽</span>
@@ -6114,6 +6133,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         home: document.getElementById('viewHome'),
         discover: document.getElementById('viewDiscover'),
         drama: document.getElementById('viewDrama'),
+        live: document.getElementById('viewLive'),
+        schedule: document.getElementById('viewSchedule'),
+        channels: document.getElementById('viewChannels'),
         mylist: document.getElementById('viewMyList'),
         settings: document.getElementById('viewSettings'),
         score: document.getElementById('viewScore'),
@@ -6124,6 +6146,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         home: document.getElementById('navIndicatorHome'),
         discover: document.getElementById('navIndicatorDiscover'),
         drama: document.getElementById('navIndicatorDrama'),
+        live: document.getElementById('navIndicatorLive'),
+        schedule: document.getElementById('navIndicatorSchedule'),
+        channels: document.getElementById('navIndicatorChannels'),
         mylist: document.getElementById('navIndicatorMylist'),
         settings: document.getElementById('navIndicatorSettings'),
         score: document.getElementById('navIndicatorScore'),
@@ -6132,7 +6157,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       };
 
       const categoryNav = document.getElementById("topCategoryNav");
-      if (categoryNav) categoryNav.classList.toggle("hidden", viewName === "drama");
+      if (categoryNav) categoryNav.classList.toggle("hidden", ["drama","live","schedule"].includes(viewName));
 
       Object.keys(views).forEach(k => {
         if (k === viewName) {
@@ -6174,6 +6199,21 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     // Double Back Press Exit Logic & 2 Seconds Splash Screen Timer
     window.addEventListener('DOMContentLoaded', () => {
+      // Separate the existing live data surfaces into dedicated app navigation sections.
+      const upSection = document.getElementById('upSection');
+      const scheduleMount = document.getElementById('scheduleMount');
+      if (upSection && scheduleMount) scheduleMount.appendChild(upSection);
+      const row1Title = document.getElementById('row1Title');
+      if (row1Title) row1Title.textContent = 'Live Events & Matches';
+      const row1Track = document.getElementById('eplRowTrack');
+      const liveMount = document.getElementById('liveEventsMount');
+      if (row1Track && liveMount) liveMount.appendChild(row1Track.parentElement);
+      const channelMount = document.getElementById('channelsMount');
+      const circlesTrack = document.getElementById('liveTvCirclesTrack');
+      const dynamicCats = document.getElementById('dynamicCategorySections');
+      if (channelMount && circlesTrack) channelMount.appendChild(circlesTrack.parentElement);
+      if (channelMount && dynamicCats) channelMount.appendChild(dynamicCats);
+
       loadSavedState();
       syncAuthAndSettingsUI();
 
