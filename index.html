@@ -1073,6 +1073,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     .home-feature-icon{position:absolute;right:12px;bottom:8px;font-size:36px;opacity:.22}
     @media(min-width:640px){.home-feature-banner{min-height:118px;padding:18px}.home-feature-title{font-size:20px}}
     html.app-mode #webHomeFeatureBanners{display:none!important}
+    html:not(.app-mode) .bottom-nav-btn[data-nav="live"],html:not(.app-mode) .bottom-nav-btn[data-nav="schedule"],html:not(.app-mode) .bottom-nav-btn[data-nav="channels"]{display:none!important}
   </style>
   <style id="webview-bottom-nav-fix">
     /* Apply only when the existing app detector identifies the Android WebView wrapper. */
