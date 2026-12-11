@@ -5519,6 +5519,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const auxHost = $p('appAuxHost');
       const liveView = $p('viewLive'), scheduleView = $p('viewSchedule');
       if (auxHost) { if (liveView) auxHost.appendChild(liveView); if (scheduleView) auxHost.appendChild(scheduleView); }
+      // APK Live tab: show only the same featured live banner cards from the home page.
+      if (liveView) {
+        const liveIntro = liveView.querySelector(':scope > div:first-child');
+        if (liveIntro) liveIntro.style.display = 'none';
+        const liveTrack = $p('eplRowTrack');
+        const liveBannerWrap = liveTrack && liveTrack.parentElement;
+        if (liveBannerWrap) {
+          const bannerHeading = liveBannerWrap.querySelector(':scope > div:first-child');
+          if (bannerHeading) bannerHeading.style.display = 'none';
+          liveBannerWrap.style.padding = '0';
+        }
+        const liveEmpty = $p('liveEventsEmpty');
+        if (liveEmpty) liveEmpty.textContent = 'এখন ব্যানারে কোনো Live Event নেই।';
+      }
       const appNav = $p('appBottomNav');
       const showAppView = (view) => {
         const isDrama = view === 'drama', isLive = view === 'live', isSchedule = view === 'schedule';
