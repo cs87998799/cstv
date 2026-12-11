@@ -3847,9 +3847,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const u = new URL(embedUrl);
       const q = u.searchParams;
       const dramaMode = !!(CHANNELS[state.currentChannelIndex] && String(CHANNELS[state.currentChannelIndex].id) === '__sarah_drama_player__');
-      q.set('autoplay', '1'); q.set('controls', dramaMode ? '1' : '0'); q.set('disablekb', dramaMode ? '0' : '1'); q.set('fs', '0');
+      // Keep YouTube's own chrome hidden; playback remains inside Sarah TV's webpage player.
+      // Sarah TV's custom player controls are wired to the YouTube IFrame API.
+      q.set('autoplay', '1'); q.set('controls', '0'); q.set('disablekb', '1'); q.set('fs', '0');
       q.set('modestbranding', '1'); q.set('rel', '0'); q.set('iv_load_policy', '3');
       q.set('playsinline', '1'); q.set('cc_load_policy', '0'); q.set('enablejsapi', '1');
+      q.set('loop', '0');
       if (/^https?:$/.test(location.protocol)) q.set('origin', location.origin);
       const ifr = document.createElement('iframe');
       ifr.id = 'ytFrame';
@@ -4557,7 +4560,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       // Iframe / embed channel (YouTube, Vimeo, Dailymotion, embed page)
       const embedUrl = (!customUrl && curSrv.iframe) ? curSrv.iframe : toEmbedUrl(streamSrc);
       if (embedUrl && isYtEmbed(embedUrl)) {
-        $p('playerChannelSub').textContent = `${ch.category} • YouTube`;
+        $p('playerChannelSub').textContent = dramaMode ? 'Drama • Sarah TV Player' : `${ch.category} • YouTube`;
         loadYouTubeOwnPlayer(token, embedUrl);
         return;
       }
