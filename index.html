@@ -6299,20 +6299,28 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     // Double Back Press Exit Logic & 2 Seconds Splash Screen Timer
     window.addEventListener('DOMContentLoaded', () => {
-      // Separate the existing live data surfaces into dedicated app navigation sections.
-      const upSection = document.getElementById('upSection');
-      const scheduleMount = document.getElementById('scheduleMount');
-      if (upSection && scheduleMount) scheduleMount.appendChild(upSection);
-      const row1Title = document.getElementById('row1Title');
-      if (row1Title) row1Title.textContent = 'Live Events & Matches';
-      const row1Track = document.getElementById('eplRowTrack');
-      const liveMount = document.getElementById('liveEventsMount');
-      if (row1Track && liveMount) liveMount.appendChild(row1Track.parentElement);
-      const channelMount = document.getElementById('channelsMount');
-      const circlesTrack = document.getElementById('liveTvCirclesTrack');
-      const dynamicCats = document.getElementById('dynamicCategorySections');
-      if (channelMount && circlesTrack) channelMount.appendChild(circlesTrack.parentElement);
-      if (channelMount && dynamicCats) channelMount.appendChild(dynamicCats);
+      // Keep the classic two-banner Home layout on the website.
+      // Only the APK moves these shared sections into its dedicated tabs.
+      if (IS_APP) {
+        const upSection = document.getElementById('upSection');
+        const scheduleMount = document.getElementById('scheduleMount');
+        if (upSection && scheduleMount) scheduleMount.appendChild(upSection);
+        const row1Title = document.getElementById('row1Title');
+        if (row1Title) row1Title.textContent = 'Live Match';
+        const row1Track = document.getElementById('eplRowTrack');
+        const liveMount = document.getElementById('liveEventsMount');
+        if (row1Track && liveMount && row1Track.parentElement) liveMount.appendChild(row1Track.parentElement);
+        const channelMount = document.getElementById('channelsMount');
+        const circlesTrack = document.getElementById('liveTvCirclesTrack');
+        const dynamicCats = document.getElementById('dynamicCategorySections');
+        if (channelMount && circlesTrack) channelMount.appendChild(circlesTrack.parentElement);
+        if (channelMount && dynamicCats) channelMount.appendChild(dynamicCats);
+      } else {
+        const row1Title = document.getElementById('row1Title');
+        if (row1Title) row1Title.textContent = 'Live Match';
+        const upTitle = document.querySelector('#upSection h3');
+        if (upTitle) upTitle.innerHTML = '🗓 Schedule <span class="text-[10px] font-medium text-slate-400">(BDT)</span>';
+      }
 
       loadSavedState();
       syncAuthAndSettingsUI();
