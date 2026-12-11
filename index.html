@@ -2507,7 +2507,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       return 'Live TV';
     }
     function isToffeeServer(ch, sv) {
-      const x = [sv && sv.sourceName, ch && ch.sourceName, sv && sv.url, sv && sv.rawUrl, sv && sv.iframe]
+      const provider = sv && sv.sourceName ? sv.sourceName : (ch && ch.sourceName);
+      const x = [provider, sv && sv.url, sv && sv.rawUrl, sv && sv.iframe]
         .map(v => String(v || '')).join(' ');
       return /toffee/i.test(x);
     }
@@ -4188,7 +4189,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       // Toffee/SonyLIV: refresh an expired playlist link once before failing over.
       const failedServer = ch ? activeServer(ch) : null;
       const isToffeeFailure = !!(ch && isToffeeServer(ch, failedServer));
-      const isSonyFailure = /sony/i.test([failedServer && failedServer.sourceName, failedServer && failedServer.url, ch && ch.sourceName].join(' '));
+      const failedProvider = failedServer && failedServer.sourceName ? failedServer.sourceName : (ch && ch.sourceName);
+      const isSonyFailure = /sony/i.test([failedProvider, failedServer && failedServer.url].join(' '));
       window.__toffeeRefreshedIds = window.__toffeeRefreshedIds || new Set();
       if (ch && (isToffeeFailure || isSonyFailure) &&
           Date.now() - (window.__lastLinkRefresh || 0) > 45000 && (!isToffeeFailure || !window.__toffeeRefreshedIds.has(ch.id))) {
