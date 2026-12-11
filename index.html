@@ -1188,6 +1188,20 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       <div id="discoverGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 pt-2"></div>
     </section>
 
+    <!-- DRAMA VIEW: standalone series library, separate from live-TV categories -->
+    <section id="viewDrama" class="hidden px-4 py-5 space-y-6 pb-8">
+      <div class="space-y-1"><p class="text-[10px] font-bold tracking-[.24em] text-pink-400 uppercase">Sarah TV Originals & Series</p><h2 class="text-2xl font-extrabold tracking-tight">Drama & Series</h2><p class="text-xs text-slate-400">তোমার পছন্দের বাংলা ও পাকিস্তানি ড্রামা — এক জায়গায়</p></div>
+      <div class="rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#30134d] via-[#17152d] to-[#101827] p-5 min-h-[190px] flex flex-col justify-end">
+        <span class="text-[10px] tracking-[.2em] uppercase text-pink-200 font-bold">Featured series</span><h3 id="dramaFeaturedTitle" class="text-2xl font-black mt-2">Ishq Murshid</h3><p id="dramaFeaturedMeta" class="text-xs text-slate-300 mt-1">Romance · Pakistani Drama</p><p class="text-xs text-slate-300 mt-3 max-w-sm">ড্রামা বেছে নিয়ে নিচে তার episode playlist দেখুন।</p>
+        <div class="flex gap-2 mt-4"><button id="dramaFeaturedPlay" class="px-4 py-2 rounded-full bg-pink-600 text-white text-xs font-bold">▶ Episodes দেখুন</button><button id="dramaFeaturedTrailer" class="px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold">▷ Teaser</button></div>
+      </div>
+      <div><div class="flex items-center justify-between mb-3"><h3 class="font-bold text-base">Popular Dramas</h3><span class="text-[10px] text-slate-500">SELECT A SERIES</span></div><div id="dramaCatalog" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div></div>
+      <section id="dramaEpisodeSection" class="space-y-3"><div class="flex items-center justify-between gap-2"><div><h3 id="dramaEpisodeTitle" class="font-bold text-lg">Ishq Murshid</h3><p class="text-[11px] text-slate-400">Episode playlist</p></div><span class="text-[10px] rounded-full bg-pink-500/15 text-pink-300 px-2 py-1">PLAYLIST</span></div>
+        <div class="rounded-2xl overflow-hidden bg-black border border-white/10 aspect-video"><iframe id="dramaPlaylistFrame" title="Drama episodes" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLbVdwtmx18stTtCjoSSn7qHWzT_O9wPsd" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        <p class="text-[11px] text-slate-500">Episode তালিকা ও playback YouTube playlist থেকে আসে। কোনো episode region-restricted বা unavailable হলে সেটি YouTube-এ নাও চলতে পারে।</p>
+      </section>
+    </section>
+
     <!-- MY LIST VIEW -->
     <section id="viewMyList" class="hidden px-4 py-4 space-y-4">
       <div class="flex items-center justify-between">
@@ -1568,9 +1582,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       </button>
       <button data-nav="discover" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative">
         <span id="navIndicatorDiscover" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <span>Discover</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span>Discover</span>
       </button>
+      <button data-nav="drama" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative"><span id="navIndicatorDrama" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>Drama</span></button>
 <button data-nav="score" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-white font-medium text-xs relative">
         <span id="navIndicatorScore" class="w-8 h-1 rounded-full bg-pink-500 absolute -top-2 hidden"></span>
         <span class="bn-emo">⚽</span>
@@ -5754,10 +5768,38 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       document.getElementById('customJsonUrlInput').value = state.jsonUrl || './channels.json';
     }
 
+    // Standalone drama catalogue; separate from live-TV channel data.
+    window.SARAH_DRAMAS = [
+      {id:'ishq-murshid',title:'Ishq Murshid',genre:'Romance · Pakistani',playlist:'PLbVdwtmx18stTtCjoSSn7qHWzT_O9wPsd',trailer:'x5_nP5AKSgw',art:'linear-gradient(145deg,#48204d,#17152d 68%,#101827)'},
+      {id:'meem-se-mohabbat',title:'Meem Se Mohabbat',genre:'Romance · Pakistani',playlist:'PLbVdwtmx18sv5yjgfkIOpaSBt8sZrTh76',art:'linear-gradient(145deg,#24516a,#17152d 68%,#101827)'},
+      {id:'hurmat',title:'Hurmat',genre:'Drama · Pakistani',playlist:'PLUhXU7qvJUJ0',trailer:'Djm38S_ts-I',art:'linear-gradient(145deg,#653d31,#211b2b 68%,#101827)'},
+      {id:'ehd-e-wafa',title:'Ehd e Wafa',genre:'Friendship · Pakistani',playlist:'PLrJcyKzhAZJe1JHO06q466jOdrtkvIGlM',trailer:'HflaKwOIa3s',art:'linear-gradient(145deg,#244c3d,#171d2c 68%,#101827)'},
+      {id:'aangan',title:'Aangan',genre:'Family · Pakistani',playlist:'PLCOi0U3guskE',art:'linear-gradient(145deg,#70452c,#241b2c 68%,#101827)'},
+      {id:'dar-e-nijat',title:'Dar e Nijat',genre:'Drama · Pakistani',playlist:'PLSRofOhAwpGU',art:'linear-gradient(145deg,#35436d,#17152d 68%,#101827)'}
+    ];
+    function selectDrama(id, scrollToEpisodes) {
+      const d = window.SARAH_DRAMAS.find(x => x.id === id); if (!d) return;
+      window.__selectedDramaId = id;
+      document.getElementById('dramaFeaturedTitle').textContent = d.title;
+      document.getElementById('dramaFeaturedMeta').textContent = d.genre;
+      document.getElementById('dramaEpisodeTitle').textContent = d.title;
+      document.getElementById('dramaPlaylistFrame').src = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(d.playlist);
+      document.querySelectorAll('[data-drama-id]').forEach(el => el.classList.toggle('drama-card-active', el.dataset.dramaId === id));
+      if (scrollToEpisodes) document.getElementById('dramaEpisodeSection').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function renderDramaCatalog() {
+      const root = document.getElementById('dramaCatalog'); if (!root) return;
+      root.innerHTML = window.SARAH_DRAMAS.map(d => '<button type="button" data-drama-id="'+d.id+'" class="drama-catalog-card text-left rounded-2xl overflow-hidden border border-white/10 bg-white/[.04]">' +
+        '<div class="aspect-[4/5] p-3 flex flex-col justify-end" style="background:'+d.art+'"><span class="text-[9px] tracking-[.18em] uppercase text-white/65">SARAH TV SERIES</span><strong class="text-lg leading-tight mt-1 text-white">'+d.title+'</strong><span class="text-[10px] text-white/70 mt-1">'+d.genre+'</span></div>' +
+        '<div class="px-3 py-2 flex items-center justify-between"><span class="text-[11px] text-slate-300">View episodes</span><span class="text-pink-400">▶</span></div></button>').join('');
+      if (!window.__selectedDramaId) selectDrama('ishq-murshid', false);
+    }
+
     function switchMainView(viewName) {
       const views = {
         home: document.getElementById('viewHome'),
         discover: document.getElementById('viewDiscover'),
+        drama: document.getElementById('viewDrama'),
         mylist: document.getElementById('viewMyList'),
         settings: document.getElementById('viewSettings'),
         score: document.getElementById('viewScore'),
@@ -5767,6 +5809,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const indicators = {
         home: document.getElementById('navIndicatorHome'),
         discover: document.getElementById('navIndicatorDiscover'),
+        drama: document.getElementById('navIndicatorDrama'),
         mylist: document.getElementById('navIndicatorMylist'),
         settings: document.getElementById('navIndicatorSettings'),
         score: document.getElementById('navIndicatorScore'),
@@ -5795,6 +5838,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       });
 
       if (viewName === 'discover') renderDiscoverGrid();
+      if (viewName === 'drama') renderDramaCatalog();
       if (viewName === 'mylist') renderMyList();
       if (viewName === 'epg' && window.epgOpen) window.epgOpen();
       try { window.scrollTo(0, 0); if (window.__sxOnNav) window.__sxOnNav(viewName); } catch (e) {}
@@ -5936,6 +5980,16 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
       document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => { if (btn.dataset.nav === 'discover') state.discoverCat = ''; switchMainView(btn.dataset.nav); });
+      });
+      renderDramaCatalog();
+      document.getElementById('dramaCatalog').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-drama-id]'); if (card) selectDrama(card.dataset.dramaId, true);
+      });
+      document.getElementById('dramaFeaturedPlay').addEventListener('click', () => document.getElementById('dramaEpisodeSection').scrollIntoView({behavior:'smooth',block:'start'}));
+      document.getElementById('dramaFeaturedTrailer').addEventListener('click', () => {
+        const d = window.SARAH_DRAMAS.find(x => x.id === window.__selectedDramaId);
+        if (d && d.trailer) window.open('https://www.youtube.com/watch?v=' + d.trailer, '_blank', 'noopener');
+        else showToast('এই ড্রামার teaser এখনো যোগ করা হয়নি');
       });
 
       document.body.addEventListener('click', (e) => {
@@ -7890,7 +7944,10 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
 </script>
 
 <style id="sarah-epg-css">
-.bottom-nav-btn { flex:1 1 0; min-width:0; font-size:10.5px !important; }
+.bottom-nav-btn { flex:1 1 0; min-width:0; font-size:10px !important; }
+.drama-catalog-card { transition:transform .15s,border-color .15s; }
+.drama-catalog-card:active { transform:scale(.98); }
+.drama-catalog-card.drama-card-active { border-color:rgba(236,72,153,.9); box-shadow:0 0 0 1px rgba(236,72,153,.35); }
 .ep-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .ep-tabs button { padding:10px 6px; border-radius:12px; background:#202024; color:#e5e5ea; font-size:13px; font-weight:700; border:1px solid rgba(255,255,255,.08); }
 .ep-tabs button.on { background:linear-gradient(135deg,var(--sx-acc),var(--sx-acc2) 55%,var(--sx-acc3)); color:#fff; border-color:rgba(255,255,255,.25); }
