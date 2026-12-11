@@ -1091,6 +1091,79 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     html.app-mode #mainBottomNav .bottom-nav-btn.text-pink-500 { color:#ec4899 !important; }
     @media (min-width:700px) { html.app-mode #mainBottomNav > div { justify-content:center !important; } }
   </style>
+
+  <style id="sarah-apk-drama-details-v3">
+    /* APK only: premium poster + information layout (selected concept 3). */
+    html.app-mode #dramaEpisodesView:not(.hidden){
+      display:grid!important;
+      grid-template-columns:minmax(112px,.78fr) minmax(0,1.55fr);
+      gap:12px!important;
+      align-items:start;
+      padding:14px!important;
+    }
+    html.app-mode #dramaEpisodesView:not(.hidden)>:first-child{
+      grid-column:1/-1;
+      margin-bottom:2px;
+    }
+    html.app-mode #dramaDetailHero{
+      grid-column:1;
+      grid-row:2;
+      aspect-ratio:3/4;
+      min-height:210px;
+      max-height:none;
+      border-radius:15px;
+      box-shadow:0 10px 28px rgba(0,0,0,.32);
+    }
+    html.app-mode #dramaDetailPoster{
+      background-position:center!important;
+      transform:none;
+    }
+    html.app-mode #dramaDetailHero:after{
+      background:linear-gradient(0deg,rgba(5,7,15,.94),rgba(5,7,15,.05) 76%);
+    }
+    html.app-mode #dramaDetailHeroContent{
+      left:10px;right:8px;bottom:11px;
+    }
+    html.app-mode #dramaDetailHeroContent>span{font-size:8px;padding:4px 7px;margin-bottom:6px}
+    html.app-mode #dramaDetailTitle{font-size:clamp(15px,4vw,21px);line-height:1.12}
+    html.app-mode #dramaDetailGenre{font-size:10px;line-height:1.35;margin-top:5px}
+    html.app-mode #dramaWikiInfo{
+      grid-column:2;
+      grid-row:2;
+      min-width:0;
+      height:100%;
+      border-radius:15px;
+      background:linear-gradient(145deg,rgba(39,28,60,.88),rgba(18,20,31,.96));
+      border-color:rgba(192,132,252,.2);
+    }
+    html.app-mode #dramaWikiInfo>div{padding:11px!important;display:block!important}
+    html.app-mode #dramaWikiInfo img{width:48px;height:64px;border-radius:8px;margin-bottom:8px}
+    html.app-mode #dramaWikiInfo h3{font-size:14px;line-height:1.25}
+    html.app-mode #dramaWikiInfo p{font-size:11px;line-height:1.55}
+    html.app-mode #dramaWikiInfo p.text-sm{font-size:11px}
+    html.app-mode #dramaWikiInfo a{font-size:10px}
+    html.app-mode #dramaEpisodesView:not(.hidden)>:nth-child(4),
+    html.app-mode #dramaEpisodeList{grid-column:1/-1;min-width:0}
+    html.app-mode #dramaEpisodesView:not(.hidden)>:nth-child(4){
+      margin-top:5px;
+      padding-top:13px;
+      border-top:1px solid rgba(255,255,255,.1);
+    }
+    html.app-mode #dramaEpisodesView:not(.hidden)>:nth-child(4) h3{font-size:17px}
+    html.app-mode #dramaEpisodeList{gap:9px}
+    html.app-mode #dramaEpisodeList>button,
+    html.app-mode #dramaEpisodeList>a{
+      border-radius:13px;
+      overflow:hidden;
+    }
+    @media(max-width:380px){
+      html.app-mode #dramaEpisodesView:not(.hidden){grid-template-columns:minmax(98px,.68fr) minmax(0,1.5fr);gap:9px!important}
+      html.app-mode #dramaDetailHero{min-height:190px}
+      html.app-mode #dramaWikiInfo>div{padding:9px!important}
+      html.app-mode #dramaWikiInfo p{font-size:10px;line-height:1.45}
+    }
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#000000] text-white flex flex-col justify-between pb-20">
 
