@@ -2329,6 +2329,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     // ===== Remote JSON Sources (Cleared as requested; all SM IPTV M3U Playlists are in M3U_SOURCES below) =====
     const REMOTE_JSON_SOURCES = [
+      // 📡 Eamin TV channel feed — separate source/server label: E
+      {
+        url: 'https://eamintv.vercel.app/IPTV/Apps/Info/Channel_Data/Api/Channel_Data.json',
+        prefix: 'eamin-e',
+        sourceName: 'E',
+        defaultCategory: 'Live TV'
+      },
       // 📡 Tapmad live/upcoming matches (JSON) - Tapmad M3U er sathe merge hobe
       {
         url: 'https://raw.githubusercontent.com/sm-monirulislam/Tapmad_Auto_Update_Playlist/refs/heads/main/tapmad_data.json',
@@ -2766,10 +2773,23 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     async function fetchRemoteJsonPlaylists() {
       const lists = await Promise.all(REMOTE_JSON_SOURCES.map(async (src) => {
         try {
-          const r = await fetchTimeout(src.url + '?t=' + Date.now(), { cache: 'no-store' });
+          const sep = src.url.includes('?') ? '&' : '?';
+          const r = await fetchTimeout(src.url + sep + 't=' + Date.now(), { cache: 'no-store' });
           if (!r.ok) return [];
           const rawText = await r.text();
-          return normalizeChannelsJson(rawText, 0, src.defaultCategory, src.sourceName, src.prefix, src.fallbackLogo, src.isEvent) || [];
+          const parsed = normalizeChannelsJson(rawText, 0, src.defaultCategory, src.sourceName, src.prefix, src.fallbackLogo, src.isEvent) || [];
+          // Eamin feed-er protiti stream-ke alada source E hisebe chinbe;
+          // server selector-eo E, E 2... dekhabe and normal player failover thakbe.
+          if (src.prefix === 'eamin-e') {
+            parsed.forEach(ch => {
+              ch.sourceName = 'E';
+              (ch.servers || []).forEach((sv, i) => {
+                sv.name = i === 0 ? 'E' : 'E ' + (i + 1);
+                sv.sourceName = 'E';
+              });
+            });
+          }
+          return parsed;
         } catch (e) {
           return [];
         }
