@@ -2334,7 +2334,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         url: 'https://eamintv.vercel.app/IPTV/Apps/Info/Channel_Data/Api/Channel_Data.json',
         prefix: 'eamin-e',
         sourceName: 'E',
-        defaultCategory: 'Live TV'
+        defaultCategory: 'Ticktack'
       },
       // 📡 Tapmad live/upcoming matches (JSON) - Tapmad M3U er sathe merge hobe
       {
@@ -2678,8 +2678,9 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
 
     // ===== Category komiye ekta chhoto fixed set e ana =====
-    const CAT_ORDER = ['Sports', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV'];
+    const CAT_ORDER = ['Sports', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV', 'Ticktack'];
     function canonCategory(cat, name) {
+      if (/^ticktack$/i.test(String(cat || '').trim())) return 'Ticktack';
       const t = (String(cat || '') + ' ' + String(name || '')).toLowerCase();
       if (/sport|cricket|football|soccer|epl|ucl|la ?liga|serie|bundesliga|f1|nba|nfl|tennis|kabaddi|wwe|ufc|match|\bvs\b|tapmad|ten ?\d|star sports|sony sports|bein|willow|fancode|t20|\bodi\b|ipl|bpl|live event/.test(t)) return 'Sports';
       if (/news|khobor|খবর|jamuna|somoy|ekattor|independent|channel ?24|dbc|nagorik|ary|cnn|bbc|al ?jazeera|aaj ?tak|abp|ndtv|republic|zee ?24/.test(t)) return 'News';
@@ -2700,7 +2701,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     function groupChannels(list) {
       const map = new Map(), groups = [];
       list.forEach(ch => {
-        const key = nameKey(ch.name) || ('id:' + ch.id);
+        const baseKey = nameKey(ch.name) || ('id:' + ch.id);
+        const key = ch.separateSource === 'ticktack' ? 'ticktack:' + baseKey : baseKey;
         let g = map.get(key);
         if (!g) { g = []; map.set(key, g); groups.push(g); }
         g.push(ch);
@@ -2745,7 +2747,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         }
         if (!servers.length) servers.push({ url: base.streamUrl || '', rawUrl: base.streamUrl || '', iframe: base.iframeUrl || '' });
         servers.forEach((sv, i) => {
-          sv.name = isToffeeServer(base, sv) ? 'Toffee' : `Server ${i + 1}`;
+          sv.name = isToffeeServer(base, sv) ? 'Toffee' : (base.separateSource === 'ticktack' ? 'E' : `Server ${i + 1}`);
         });
         base.servers = servers;
         base.srv = 0;
@@ -2756,7 +2758,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         base.isEvent = ordered.some(m => m.isEvent);
         base.heroLive = ordered.some(m => m.heroLive);
         base.name = cleanTxt(base.name).replace(/\s[-–—]\s*\d+\s*$/, '') || 'Channel';
-        base.category = canonCategory(cleanTxt(base.category), base.name);
+        base.category = base.separateSource === 'ticktack' ? 'Ticktack' : canonCategory(cleanTxt(base.category), base.name);
         base.shortLabel = cleanTxt(base.shortLabel) || base.name.slice(0, 8);
         base.subLabel = cleanTxt(base.subLabel);
         base.ticker = cleanTxt(base.ticker);
@@ -2783,6 +2785,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           if (src.prefix === 'eamin-e') {
             parsed.forEach(ch => {
               ch.sourceName = 'E';
+              ch.category = 'Ticktack';
+              ch.separateSource = 'ticktack';
               (ch.servers || []).forEach((sv, i) => {
                 sv.name = i === 0 ? 'E' : 'E ' + (i + 1);
                 sv.sourceName = 'E';
