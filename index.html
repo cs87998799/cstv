@@ -2380,30 +2380,29 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     // Stream proxy (Cloudflare Worker). Fancode er Referer/User-Agent lage, browser eta pathate pare na.
     // Worker URL ekhane boshan ba site er link e ?proxy=https://your-worker.workers.dev joure din (browser e save thake).
     // Cloudflare Worker link ekhane boshan (ba ?proxy=... diye ekbar khulun)
-    const DEFAULT_STREAM_PROXY = '';
+    const DEFAULT_STREAM_PROXY = 'https://cstv-hls-proxy.cs87998799.workers.dev';
     let STREAM_PROXY = DEFAULT_STREAM_PROXY;
     try {
       const q = new URLSearchParams(location.search).get('proxy');
       if (q !== null) localStorage.setItem('sarah_stream_proxy', q);
       let savedProxy = localStorage.getItem('sarah_stream_proxy') || '';
-      // Clear the previously forced cstv proxy; it was breaking otherwise-working channels.
-      if (savedProxy.replace(/\/+$/, '') === 'https://cstv.cs87998799.workers.dev') {
-        localStorage.removeItem('sarah_stream_proxy');
-        savedProxy = '';
-      }
-      STREAM_PROXY = (savedProxy || STREAM_PROXY || '').trim().replace(/\/+$/, '');
+      // Migrate the old proxy setting to the new HLS-aware Worker.
+      if (savedProxy.replace(/\/+$/, '') === 'https://cstv.cs87998799.workers.dev') savedProxy = DEFAULT_STREAM_PROXY;
+      STREAM_PROXY = (savedProxy || DEFAULT_STREAM_PROXY).trim().replace(/\/+$/, '');
+      if (savedProxy === DEFAULT_STREAM_PROXY) localStorage.setItem('sarah_stream_proxy', DEFAULT_STREAM_PROXY);
     } catch (e) {}
-    function proxify(url, headers) {
-      if (!STREAM_PROXY) return url;
-      // Sudhu header lagbe emon ba SonyLIV/Akamai stream proxy te jabe (Worker er free limit bachate)
-      const needs = (location.protocol === 'https:' && /^http:\/\//i.test(String(url))) || !!(headers && (headers.referer || headers.ua || headers.cookie)) || /sonyeventsglobal|sonydaime|sonyliv|toffeelive|toffee/i.test(String(url));
-      if (!needs) return url;
-      let u = STREAM_PROXY + '?url=' + encodeURIComponent(url);
+    function workerProxyUrl(url, headers) {
+      if (!STREAM_PROXY || !url || String(url).indexOf(STREAM_PROXY) === 0) return url;
+      let u = STREAM_PROXY + '?url=' + encodeURIComponent(String(url));
       if (headers && headers.referer) u += '&referer=' + encodeURIComponent(headers.referer);
       if (headers && headers.ua) u += '&ua=' + encodeURIComponent(headers.ua);
-      if (headers && headers.cookie) u += '&cookie=' + encodeURIComponent(String(headers.cookie).replace(/^cookie:\s*/i, ''));
       if (headers && headers.origin) u += '&origin=' + encodeURIComponent(headers.origin);
       return u;
+    }
+    function proxify(url, headers) {
+      if (!STREAM_PROXY) return url;
+      const needs = (location.protocol === 'https:' && /^http:\/\//i.test(String(url))) || !!(headers && (headers.referer || headers.ua || headers.cookie)) || /m3u8|sonyeventsglobal|sonydaime|sonyliv|toffeelive|toffee/i.test(String(url));
+      return needs ? workerProxyUrl(url, headers) : url;
     }
     let M3U_CHANNELS = [];
 
@@ -5000,17 +4999,14 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             fragLoadingTimeOut: 20000,
             xhrSetup: function (xhr, url) {
               xhr.withCredentials = false;
-              // Forward Akamai hdntl / hdnea query tokens to child variant playlists and segments if missing
+              // Keep signed tokens, then route every HLS manifest/variant/key/segment through our CORS HLS Worker.
               let target = url;
-              if (masterToken && url && !url.includes('hdntl=') && !url.includes('hdnea=') && !url.includes('Signature=') && !url.includes('edge-cache-token=')) {
+              if (masterToken && url && url.indexOf(STREAM_PROXY) !== 0 && !url.includes('hdntl=') && !url.includes('hdnea=') && !url.includes('Signature=') && !url.includes('edge-cache-token=')) {
                 target = appendTokenToSubUrl(url, masterToken);
               }
+              target = workerProxyUrl(target, curSrv.hdr || curSrv.headers || ch.hdr || ch.headers || null);
               try {
-                if (pubBase && target.indexOf(pubBase) !== 0 && !/^(https?:\/\/(?:corsproxy\.io|api\.codetabs\.com|api\.allorigins\.win))/i.test(target)) {
-                  xhr.open('GET', pubBase + encodeURIComponent(target), true);
-                } else if (target !== url) {
-                  xhr.open('GET', target, true);
-                }
+                if (target !== url) xhr.open('GET', target, true);
               } catch (e) {}
             }
           });
@@ -5073,7 +5069,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             try { const pr = player.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
           }).catch(() => failEngine(token, 'mpegts-load'));
         } else {
-          video.src = streamSrc;
+          video.src = workerProxyUrl(streamSrc, curSrv.hdr || curSrv.headers || ch.hdr || ch.headers || null);
           tryPlayVideo();
         }
       } catch (e) {
