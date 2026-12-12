@@ -4897,7 +4897,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     function appendTokenToSubUrl(targetUrl, masterToken) {
       if (!masterToken || !targetUrl) return targetUrl;
-      if (targetUrl.includes('hdntl=') || targetUrl.includes('hdnea=') || targetUrl.includes('Signature=') || targetUrl.includes('URLPrefix=') || targetUrl.includes('edge-cache-token=')) return targetUrl;
+      if (/(?:[?&])(?:token|hdntl|hdnea|Signature|URLPrefix|edge-cache-token)=/i.test(targetUrl)) return targetUrl;
       return targetUrl + (targetUrl.includes('?') ? '&' : '?') + masterToken;
     }
 
