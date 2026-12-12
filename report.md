@@ -1,7 +1,7 @@
 # CRICFLIX M3U DETECTION REPORT
 
 Website: https://www.tv.cricflixs.com/
-Pages scanned: 1
+Pages scanned: 16
 Candidates: 0
 Verified playlists: 0
 
@@ -13,5 +13,3 @@ No verified playlist found.
 
 
 ## Errors
-
-- https://www.tv.cricflixs.com/ : 403 Client Error: Forbidden for url: https://tv.cricflixs.com/
