@@ -3530,7 +3530,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         try {
           if (eng === 'hls') {
             const h = new Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 8, maxMaxBufferLength: 12, capLevelToPlayerSize: true, startLevel: 0,
-              xhrSetup: (xhr, url) => { if (masterToken) { const u2 = appendTokenToSubUrl(url, masterToken); if (u2 !== url) xhr.open('GET', u2, true); } } });
+              xhrSetup: (xhr, url) => { let target = url; if (masterToken) target = appendTokenToSubUrl(target, masterToken); target = workerProxyUrl(target, (srv && (srv.hdr || srv.headers)) || (ch && (ch.hdr || ch.headers)) || null); if (target !== url) { try { xhr.open('GET', target, true); } catch (e) {} } } });
             HP.hls = h;
             h.on(Hls.Events.ERROR, (_, d) => { if (d && d.fatal && HP.hls === h) next(); });
             h.loadSource(src); h.attachMedia(video);
@@ -5011,7 +5011,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             }
           });
           hlsInstance = hls;
-          hls.loadSource(streamSrc);
+          hls.loadSource(workerProxyUrl(streamSrc, curSrv.hdr || curSrv.headers || ch.hdr || ch.headers || null));
           hls.attachMedia(video);
 
           hls.on(Hls.Events.MANIFEST_PARSED, () => {
