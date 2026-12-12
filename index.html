@@ -2380,7 +2380,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     // Stream proxy (Cloudflare Worker). Fancode er Referer/User-Agent lage, browser eta pathate pare na.
     // Worker URL ekhane boshan ba site er link e ?proxy=https://your-worker.workers.dev joure din (browser e save thake).
     // Cloudflare Worker link ekhane boshan (ba ?proxy=... diye ekbar khulun)
-    const DEFAULT_STREAM_PROXY = '';
+    const DEFAULT_STREAM_PROXY = 'https://cstv.cs87998799.workers.dev';
     let STREAM_PROXY = DEFAULT_STREAM_PROXY;
     try {
       const q = new URLSearchParams(location.search).get('proxy');
