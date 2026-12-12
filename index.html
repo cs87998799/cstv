@@ -2380,12 +2380,18 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     // Stream proxy (Cloudflare Worker). Fancode er Referer/User-Agent lage, browser eta pathate pare na.
     // Worker URL ekhane boshan ba site er link e ?proxy=https://your-worker.workers.dev joure din (browser e save thake).
     // Cloudflare Worker link ekhane boshan (ba ?proxy=... diye ekbar khulun)
-    const DEFAULT_STREAM_PROXY = 'https://cstv.cs87998799.workers.dev';
+    const DEFAULT_STREAM_PROXY = '';
     let STREAM_PROXY = DEFAULT_STREAM_PROXY;
     try {
       const q = new URLSearchParams(location.search).get('proxy');
       if (q !== null) localStorage.setItem('sarah_stream_proxy', q);
-      STREAM_PROXY = (localStorage.getItem('sarah_stream_proxy') || STREAM_PROXY || '').trim().replace(/\/+$/, '');
+      let savedProxy = localStorage.getItem('sarah_stream_proxy') || '';
+      // Clear the previously forced cstv proxy; it was breaking otherwise-working channels.
+      if (savedProxy.replace(/\/+$/, '') === 'https://cstv.cs87998799.workers.dev') {
+        localStorage.removeItem('sarah_stream_proxy');
+        savedProxy = '';
+      }
+      STREAM_PROXY = (savedProxy || STREAM_PROXY || '').trim().replace(/\/+$/, '');
     } catch (e) {}
     function proxify(url, headers) {
       if (!STREAM_PROXY) return url;
