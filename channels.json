@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-12T21:49:35+00:00",
-  "count": 807,
+  "updated": "2026-12-13T12:30:32+00:00",
+  "count": 802,
   "channels": [
     {
       "id": "AnandaTV.bd",
@@ -1342,10 +1342,10 @@
       ],
       "languages": [],
       "logo": "https://i.imgur.com/NwOQUDp.png",
-      "url": "https://cc-t2mudtkmuz4wb.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-t2mudtkmuz4wb/B4U_Bhojpuri/master.m3u8",
+      "url": "https://b4u-bhojpuri.cdn.runn.tv/master.m3u8",
       "backups": [
-        "https://b4u-bhojpuri.cdn.runn.tv/master.m3u8",
-        "https://cdnb4u.wiseplayout.com/B4U_Bhojpuri/master.m3u8"
+        "https://cdnb4u.wiseplayout.com/B4U_Bhojpuri/master.m3u8",
+        "https://p-tr1.planetcast.in/B4U_Bhojpuri/master.m3u8"
       ]
     },
     {
@@ -1387,10 +1387,10 @@
       ],
       "languages": [],
       "logo": "https://dtil.tmsimg.com/assets/s158141_ld_h15_aa.png?lock=720x540",
-      "url": "http://66.102.126.10:8000/play/a01e/index.m3u8",
+      "url": "https://cdn.pishow.tv/ott/live/415/master.m3u8",
       "backups": [
-        "https://cdn.pishow.tv/ott/live/415/master.m3u8",
-        "https://fta.ektv.in/live/157/master.m3u8"
+        "https://fta.ektv.in/live/157/master.m3u8",
+        "https://mumbai-edge.smartplaytv.in/B4uMusic/index.m3u8"
       ]
     },
     {
@@ -1727,9 +1727,8 @@
       "categories": [],
       "languages": [],
       "logo": "https://i.imgur.com/BvQzwSp.png",
-      "url": "https://5dd3981940faa.streamlock.net/calvarytv/calvarytv/playlist.m3u8",
+      "url": "https://cdn.pishow.tv/ott/live/963/master.m3u8",
       "backups": [
-        "https://cdn.pishow.tv/ott/live/963/master.m3u8",
         "https://d1msejlow1t3l4.cloudfront.net/211125/calvarytv/playlist.m3u8"
       ]
     },
@@ -2634,10 +2633,8 @@
       ],
       "languages": [],
       "logo": "https://dtil.tmsimg.com/assets/s142800_ld_h15_aa.png?lock=720x540",
-      "url": "https://fta.ektv.in/live/177/master.m3u8",
-      "backups": [
-        "https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/da821c24a59d4e57960497aeaca8fb33/index.m3u8"
-      ]
+      "url": "https://d3qs3d2rkhfqrt.cloudfront.net/out/v1/da821c24a59d4e57960497aeaca8fb33/index.m3u8",
+      "backups": []
     },
     {
       "id": "DDRajasthan.in",
@@ -4330,18 +4327,6 @@
       ]
     },
     {
-      "id": "JalshaMovies.in",
-      "name": "Jalsha Movies",
-      "country": "IN",
-      "categories": [
-        "movies"
-      ],
-      "languages": [],
-      "logo": "https://img10.hotstar.com/image/upload/f_auto/sources/r1/cms/prod/1445/1782291521445-h.jpg",
-      "url": "https://box.bbaria.net:8083/Jalsha_Movie/tracks-v1a1/mono.m3u8",
-      "backups": []
-    },
-    {
       "id": "JanTV.in",
       "name": "Jan TV",
       "country": "IN",
@@ -4626,18 +4611,6 @@
       "languages": [],
       "logo": "https://dtil.tmsimg.com/assets/s143249_ld_h15_aa.png?lock=720x540",
       "url": "https://segment.yuppcdn.net/240122/kalaignartv/playlist.m3u8",
-      "backups": []
-    },
-    {
-      "id": "KalikaTV.in",
-      "name": "Kalika TV",
-      "country": "IN",
-      "categories": [
-        "music"
-      ],
-      "languages": [],
-      "logo": "https://i.imgur.com/XWXFoJA.png",
-      "url": "http://server.applelive.in/kalikatv/kalikatv.m3u8",
       "backups": []
     },
     {
@@ -6208,18 +6181,6 @@
       "languages": [],
       "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/NewsCapital_Gujarat.png",
       "url": "https://newscapital.com/hls/main4/stream.m3u8",
-      "backups": []
-    },
-    {
-      "id": "NewsCapitalMarket.in",
-      "name": "News Capital Market",
-      "country": "IN",
-      "categories": [
-        "business"
-      ],
-      "languages": [],
-      "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/NewsCapitalMarket.png",
-      "url": "https://newscapital.com/hls/stream.m3u8?token=Nc360PermanentSecureKey987",
       "backups": []
     },
     {
@@ -10358,16 +10319,6 @@
       "backups": []
     },
     {
-      "id": "WinTV.in",
-      "name": "Win TV",
-      "country": "IN",
-      "categories": [],
-      "languages": [],
-      "logo": "https://i.imgur.com/xQutJMq.png",
-      "url": "https://mumt06.tangotv.in/qYyB8fXVWINTV/index.m3u8",
-      "backups": []
-    },
-    {
       "id": "WION.in",
       "name": "WION",
       "country": "IN",
@@ -10395,22 +10346,6 @@
       "backups": [
         "https://livingindiaottlive.akamaized.net/worldpunjabitv/index.m3u8",
         "https://stream.ottlive.co.in/worldpunjabitv/index.m3u8"
-      ]
-    },
-    {
-      "id": "WOWKidz.in",
-      "name": "WOW Kidz",
-      "country": "IN",
-      "categories": [
-        "animation",
-        "kids"
-      ],
-      "languages": [],
-      "logo": "https://d229kpbsb5jevy.cloudfront.net/yupptvnew/content/common/channel/logos/mjvezt.png",
-      "url": "https://yuppparoriglin.akamaized.net/181224/smil:wowkidzhindi.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
-      "backups": [
-        "https://yuppparoriglin.akamaized.net/181224/smil:wowkidztam.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
-        "https://yuppparoriglin.akamaized.net/181224/smil:wowkidztelgu.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b"
       ]
     },
     {
