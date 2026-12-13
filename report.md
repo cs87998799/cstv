@@ -1,7 +1,7 @@
 # CRICFLIX M3U DETECTION REPORT
 
 Website: https://www.tv.cricflixs.com/
-Pages scanned: 16
+Pages scanned: 25
 Candidates: 0
 Verified playlists: 0
 
