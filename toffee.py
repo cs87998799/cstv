@@ -32,7 +32,14 @@ def main():
             "keeping the previous working file."
         )
 
-    OUTPUT.write_text(text.rstrip() + "\n", encoding="utf-8")
+    # Toffee streams expect the Android app's User-Agent; the player proxy forwards it.
+    playback_lines = []
+    for line in lines:
+        if line.startswith(("http://", "https://")):
+            playback_lines.append("#EXTVLCOPT:http-user-agent=okhttp/5.1.0")
+            playback_lines.append("#EXTVLCOPT:http-referrer=https://toffeelive.com/")
+        playback_lines.append(line)
+    OUTPUT.write_text("\n".join(playback_lines) + "\n", encoding="utf-8")
     print(f"Updated {OUTPUT} with {channel_count} channels.")
 
 if __name__ == "__main__":
