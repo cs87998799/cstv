@@ -4294,8 +4294,16 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         channel && channel.id, channel && channel.name
       ].filter(Boolean).join(' '));
       if (toffeeSource) {
-        if (shakaOk) return ['shaka', ...(hlsOk ? ['hls'] : []), 'native'];
-        return hlsOk ? ['hls', 'native'] : ['native'];
+        let hasDrm = false;
+        try {
+          const active = (channel && typeof activeServer === 'function') ? (activeServer(channel) || {}) : {};
+          const drm = active.drm || (channel && channel.drm) || null;
+          hasDrm = !!(drm && (Object.keys(drm.clearKeys || {}).length || drm.licenseUrl));
+        } catch (e) {}
+        // Plain Toffee HLS: HLS.js first is more reliable in Android WebView.
+        // DRM-protected Toffee: retain Shaka as the first engine.
+        if (hasDrm) return shakaOk ? ['shaka', ...(hlsOk ? ['hls'] : []), 'native'] : ['hls', 'native'];
+        return hlsOk ? ['hls', ...(shakaOk ? ['shaka'] : []), 'native'] : (shakaOk ? ['shaka', 'native'] : ['native']);
       }
       switch (type) {
         case 'drm': return shakaOk ? ['shaka', 'dash', 'hls', 'native'] : ['dash', 'hls', 'native'];
