@@ -1,0 +1,38 @@
+name: Refresh Toffee M3U
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toffee-m3u-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Sarah TV
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and validate latest Toffee playlist
+        run: python toffee.py
+      - name: Commit updated playlist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add toffee.m3u
+          if git diff --cached --quiet; then
+            echo "Toffee playlist is already up to date."
+            exit 0
+          fi
+          git commit -m "Auto-update Toffee M3U"
+          git push
