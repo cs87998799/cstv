@@ -2666,7 +2666,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
 
     // ===== Category komiye ekta chhoto fixed set e ana =====
-    const CAT_ORDER = ['Sports', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV', 'Ticktack'];
+    const CAT_ORDER = ['Sports', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV', 'Candy', 'Ticktack'];
     function canonCategory(cat, name) {
       if (/^ticktack$/i.test(String(cat || '').trim())) return 'Ticktack';
       const t = (String(cat || '') + ' ' + String(name || '')).toLowerCase();
@@ -2685,6 +2685,11 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const x = [provider, sv && sv.url, sv && sv.rawUrl, sv && sv.iframe]
         .map(v => String(v || '')).join(' ');
       return /toffee/i.test(x);
+    }
+    function isToffeeChannel(ch) {
+      const x = [ch && ch.sourceName, ch && ch.id, ch && ch.streamUrl, ch && ch.iframeUrl]
+        .map(v => String(v || '')).join(' ');
+      return /toffee/i.test(x) || (ch && Array.isArray(ch.servers) && ch.servers.some(sv => isToffeeServer(ch, sv)));
     }
     function groupChannels(list) {
       const map = new Map(), groups = [];
@@ -2746,7 +2751,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         base.isEvent = ordered.some(m => m.isEvent);
         base.heroLive = ordered.some(m => m.heroLive);
         base.name = cleanTxt(base.name).replace(/\s[-–—]\s*\d+\s*$/, '') || 'Channel';
-        base.category = base.separateSource === 'ticktack' ? 'Ticktack' : canonCategory(cleanTxt(base.category), base.name);
+        base.category = base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Candy' : canonCategory(cleanTxt(base.category), base.name));
         base.shortLabel = cleanTxt(base.shortLabel) || base.name.slice(0, 8);
         base.subLabel = cleanTxt(base.subLabel);
         base.ticker = cleanTxt(base.ticker);
@@ -2829,7 +2834,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       // Hide source-prefix labels from the channel list (e.g. "BD ..." and "IN| ...").
       const hasHiddenSourcePrefix = (c) => /^(?:BD|IN\s*[:|])/i.test(String(c && c.name || '').trim());
       let all = REMOTE_JSON_CHANNELS.concat(M3U_CHANNELS, base)
-        .filter(c => !isBlockedTitle(c) && !hasHiddenSourcePrefix(c) && (!!String(c && c.logo || '').trim() || c.separateSource === 'ticktack'));
+        .filter(c => (!isBlockedTitle(c) || isToffeeChannel(c)) && !hasHiddenSourcePrefix(c) && (!!String(c && c.logo || '').trim() || c.separateSource === 'ticktack'));
       const isAyna = (c) => !c.localAyna && /ayna/i.test((c.sourceName || '') + ' ' + (c.id || ''));
       if (AYNA_MODE === 'off') all = all.filter(c => !isAyna(c));
       else if (AYNA_MODE === 'unique') {
