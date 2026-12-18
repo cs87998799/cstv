@@ -2540,7 +2540,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             logo: normalizeLogoUrl(meta && meta.logo),
             streamUrl: proxify(streamLine, hdr),
             servers: [{
-              name: sourceName,
+              name: source && source.serverLogo ? sourceName : 'Server 1',
               url: proxify(streamLine, hdr),
               rawUrl: streamLine,
               iframe: '',
