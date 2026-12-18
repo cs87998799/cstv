@@ -2366,6 +2366,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         defaultCategory: 'Akash',
         forceCategory: true,
         noMerge: true,
+        corsFallback: true,
         serverLogo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTd6-Qsr9ByoMJTOxQq7UpFCg8eCZKUQpBZV9MSvG63ETizxHGbOJoGLlxk&s=10'
       },
     ];
@@ -2686,9 +2687,10 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
 
     // ===== Category komiye ekta chhoto fixed set e ana =====
-    const CAT_ORDER = ['Sports', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV', 'Candy', 'Ticktack'];
+    const CAT_ORDER = ['Sports', 'Entertainment', 'Movies', 'News', 'Kids', 'Music', 'Religious', 'Documentary', 'Live TV', 'Candy', 'Ticktack', 'Akash'];
     function canonCategory(cat, name) {
       if (/^ticktack$/i.test(String(cat || '').trim())) return 'Ticktack';
+      if (/^akash$/i.test(String(cat || '').trim())) return 'Akash';
       const t = (String(cat || '') + ' ' + String(name || '')).toLowerCase();
       if (/sport|cricket|football|soccer|epl|ucl|la ?liga|serie|bundesliga|f1|nba|nfl|tennis|kabaddi|wwe|ufc|match|\bvs\b|tapmad|ten ?\d|star sports|sony sports|bein|willow|fancode|t20|\bodi\b|ipl|bpl|live event/.test(t)) return 'Sports';
       if (/news|khobor|খবর|jamuna|somoy|ekattor|independent|channel ?24|dbc|nagorik|ary|cnn|bbc|al ?jazeera|aaj ?tak|abp|ndtv|republic|zee ?24/.test(t)) return 'News';
@@ -2715,7 +2717,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const map = new Map(), groups = [];
       list.forEach(ch => {
         const baseKey = nameKey(ch.name) || ('id:' + ch.id);
-        const key = ch.separateSource === 'ticktack' ? 'ticktack:' + baseKey : baseKey;
+        const key = ch.noMerge ? 'source:' + String(ch.sourceName || '') + ':' + String(ch.id || baseKey) : (ch.separateSource === 'ticktack' ? 'ticktack:' + baseKey : baseKey);
         let g = map.get(key);
         if (!g) { g = []; map.set(key, g); groups.push(g); }
         g.push(ch);
@@ -2737,7 +2739,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
               iframe: sv.iframe || '',
               drm: sv.drm || m.drm || null,
               hdr: sv.hdr || m.hdr || null,
-              sourceName: sv.sourceName || m.sourceName || ''
+              sourceName: sv.sourceName || m.sourceName || '',
+              serverLogo: sv.serverLogo || m.serverLogo || ''
             });
           });
         });
@@ -2771,7 +2774,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         base.isEvent = ordered.some(m => m.isEvent);
         base.heroLive = ordered.some(m => m.heroLive);
         base.name = cleanTxt(base.name).replace(/\s[-–—]\s*\d+\s*$/, '') || 'Channel';
-        base.category = base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Candy' : canonCategory(cleanTxt(base.category), base.name));
+        base.category = base.separateSource === 'ticktack' ? 'Ticktack' : (base.noMerge && /^akash$/i.test(String(base.sourceName || '')) ? 'Akash' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Candy' : canonCategory(cleanTxt(base.category), base.name)));
         base.shortLabel = cleanTxt(base.shortLabel) || base.name.slice(0, 8);
         base.subLabel = cleanTxt(base.subLabel);
         base.ticker = cleanTxt(base.ticker);
