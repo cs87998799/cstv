@@ -4721,7 +4721,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       bar.innerHTML = ch.servers.map((sv, i) => {
         const toffee = isToffeeServer(ch, sv);
         const label = toffee
-          ? '<img class="toffee-server-logo" src="https://www.veon.com/fileadmin/static_assets/brands/toffee.png" alt="Toffee" title="Toffee" referrerpolicy="no-referrer">'
+          ? '<img class="toffee-server-logo" src="https://cdnthumbs77.penthouse.com/members/content/contentthumbs/30662-set.jpg?secure=aCYdZdDVL3EEzM0GNlDi_g==,1797628512" alt="Toffee" title="Toffee" referrerpolicy="no-referrer">'
           : appEsc(sv.name || ('Server ' + (i + 1)));
         return `<button type="button" data-server-idx="${i}" title="${toffee ? 'Toffee' : (sv.sourceName || sv.name || ('Server ' + (i + 1)))}" aria-label="${toffee ? 'Toffee server' : ('Server ' + (i + 1))}" class="srv-chip ${i === (ch.srv || 0) ? 'on' : ''}">${label}</button>`;
       }).join('');
