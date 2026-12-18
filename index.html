@@ -2717,7 +2717,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const map = new Map(), groups = [];
       list.forEach(ch => {
         const baseKey = nameKey(ch.name) || ('id:' + ch.id);
-        const key = ch.noMerge ? 'source:' + String(ch.sourceName || '') + ':' + String(ch.id || baseKey) : (ch.separateSource === 'ticktack' ? 'ticktack:' + baseKey : baseKey);
+        // Same normalized channel name always belongs to one group, regardless of playlist/source.
+        const key = baseKey;
         let g = map.get(key);
         if (!g) { g = []; map.set(key, g); groups.push(g); }
         g.push(ch);
@@ -2762,8 +2763,12 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
           // Keep every distinct endpoint for this channel; all alternatives remain selectable.
         }
         if (!servers.length) servers.push({ url: base.streamUrl || '', rawUrl: base.streamUrl || '', iframe: base.iframeUrl || '' });
+        const serverNameCounts = new Map();
         servers.forEach((sv, i) => {
-          sv.name = isToffeeServer(base, sv) ? 'Toffee' : (base.separateSource === 'ticktack' ? 'E' : `Server ${i + 1}`);
+          const label = isToffeeServer(base, sv) ? 'Toffee' : cleanTxt(sv.sourceName || 'Server');
+          const count = (serverNameCounts.get(label) || 0) + 1;
+          serverNameCounts.set(label, count);
+          sv.name = count === 1 ? label : label + ' ' + count;
         });
         base.servers = servers;
         base.srv = 0;
@@ -2774,7 +2779,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         base.isEvent = ordered.some(m => m.isEvent);
         base.heroLive = ordered.some(m => m.heroLive);
         base.name = cleanTxt(base.name).replace(/\s[-–—]\s*\d+\s*$/, '') || 'Channel';
-        base.category = base.separateSource === 'ticktack' ? 'Ticktack' : (base.noMerge && /^akash$/i.test(String(base.sourceName || '')) ? 'Akash' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Candy' : canonCategory(cleanTxt(base.category), base.name)));
+        base.category = ordered.some(m => /^akash$/i.test(String(m.sourceName || ''))) ? 'Akash' : (base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Candy' : canonCategory(cleanTxt(base.category), base.name)));
         base.shortLabel = cleanTxt(base.shortLabel) || base.name.slice(0, 8);
         base.subLabel = cleanTxt(base.subLabel);
         base.ticker = cleanTxt(base.ticker);
