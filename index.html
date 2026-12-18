@@ -2333,23 +2333,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     // ===== 🔰 Active M3U Playlists (SonyLiv, Both Toffee, Ayna OTT, Tapmad, Jago BD, SM Combined) 🔰 =====
     const M3U_SOURCES = [
-      // 📡 BD ISP Server playlist (SM-IPTV)
-      {
-        url: 'https://raw.githubusercontent.com/sm-monirulislam/SM-IPTV/refs/heads/main/new_isp.m3u',
-        prefix: 'sm-isp',
-        sourceName: 'BD ISP Server',
-        defaultCategory: 'Live TV',
-        corsFallback: true
-      },
       // Root folder er sokol .m3u file auto-discover hoye ekhane add hoy (discoverRootFiles)
-      // 📡 RedForce API auto-updating M3U playlist
-      {
-        url: 'https://redforce-api.shamim-iptv.workers.dev/',
-        prefix: 'redforce',
-        sourceName: 'RedForce',
-        defaultCategory: 'RedForce',
-        corsFallback: true
-      },
       // 📡 Ayna OTT Playlist
       {
         url: 'https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u',
@@ -2897,8 +2881,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     // Repo er sokol .json + .m3u (pordax, m3u_sources shoho) load hobe
     const ROOT_FILES = [
       'aynaott_data.json', 'channels.json', 'channels(1).json',
-      'iptvidn.json', 'iptvidn.m3u',
-      'pordax.json', 'pordax.m3u',
       'm3u_sources.json',
       'sarah.json', 'sarah.m3u',
       'sonyLiv.m3u', 'sonyLiv_data.json',
@@ -2919,7 +2901,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const files = [];
       const add = (n) => {
         n = String(n || '').replace(/^\.?\//, '').replace(/\.dat$/i, '');
-        if (!n || /khusbu/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
+        if (!n || /khusbu|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
         if (!files.includes(n)) files.push(n);
       };
       // 1) Server directory listing (Apache / nginx autoindex / python http.server)
