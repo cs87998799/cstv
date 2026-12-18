@@ -2666,7 +2666,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       // Bachelor EP 105 -> EP 134
       /bachelor[^0-9]{0,30}0*(?:10[5-9]|1[12][0-9]|13[0-4])(?![0-9])/i,
       // Spy X Family S3E1 -> S3E13
-      /spy[\s_.\-x\u00d7]*family[^0-9]{0,15}s0*3[\s_.\-]*e(?:p(?:isode)?)?[\s_.\-]*0*(?:[1-9]|1[0-3])(?![0-9])/i
+      /spy[\\s_.\\-x\\u00d7]*family[^0-9]{0,15}s0*3[\\s_.\\-]*e(?:p(?:isode)?)?[\\s_.\\-]*0*(?:[1-9]|1[0-3])(?![0-9])/i,
+      // Hide clearly unwanted/adult, shopping, and radio-only channels
+      /\\b(?:adult|xxx|porn|sex(?:y)?|18\\+|blue film)\\b/i,
+      /\\b(?:shopping channel|home shopping|teleshopping)\\b/i,
+      /\\b(?:radio|fm radio)\\b/i,
+      // Unwanted regional entertainment feeds; sports feeds are retained
+      /\\b(?:nepali|nepalese|urdu entertainment|pashto|bhojpuri|marathi entertainment|gujarati entertainment|punjabi entertainment|tamil entertainment|telugu entertainment|kannada entertainment|malayalam entertainment)\\b/i
     ];
     function isBlockedTitle(c) {
       const t = [c && c.name, c && c.category, c && c.shortLabel, c && c.subLabel, c && c.ticker]
