@@ -2369,6 +2369,13 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         corsFallback: true,
         serverLogo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTd6-Qsr9ByoMJTOxQq7UpFCg8eCZKUQpBZV9MSvG63ETizxHGbOJoGLlxk&s=10'
       },
+      // 📡 SM Star Channels — explicitly load this repo playlist
+      {
+        url: './sm_star_channels.m3u',
+        prefix: 'sm-star-channels',
+        sourceName: 'SM Star',
+        defaultCategory: 'Live TV'
+      },
     ];
     const FETCH_TIMEOUT_MS = 14000; // ekta source atke gele baki gulo jeno na atke
     const M3U_REFRESH_MS = 2 * 60 * 60 * 1000; // token expire hoy tai 5 min por por refresh
