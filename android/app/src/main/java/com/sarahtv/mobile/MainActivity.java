@@ -13,7 +13,6 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 
 public class MainActivity extends Activity {
-    // Explicitly identify as Android TV and force the TV layout for this APK.
     private static final String HOME = "https://cs87998799.github.io/cstv/?mode=tv";
     private WebView webView;
 
@@ -29,14 +28,19 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadsImagesAutomatically(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        // Force TV device detection in the site and avoid stale cached UI on APK updates.
-        s.setUserAgentString(s.getUserAgentString() + " Android TV SarahTVAndroid/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " Android TV SarahTVAndroid/2.0");
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         webView.clearCache(true);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (url != null && url.startsWith("https://cs87998799.github.io/cstv/")) {
+                    view.loadUrl("javascript:(function(){var s=document.createElement('script');s.src='https://cs87998799.github.io/cstv/tv-apk-ui.js?v=2';s.onload=function(){console.log('Sarah TV remote UI loaded')};document.head.appendChild(s);})()");
+                }
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost() == null ? "" : uri.getHost();
