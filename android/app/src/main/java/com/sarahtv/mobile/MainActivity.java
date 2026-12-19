@@ -11,6 +11,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://cs87998799.github.io/cstv/?mode=tv";
@@ -38,7 +41,15 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 if (url != null && url.startsWith("https://cs87998799.github.io/cstv/")) {
-                    view.loadUrl("javascript:(function(){var s=document.createElement('script');s.src='https://cs87998799.github.io/cstv/tv-apk-ui.js?v=2';s.onload=function(){console.log('Sarah TV remote UI loaded')};document.head.appendChild(s);})()");
+                    try {
+                        InputStream input = getAssets().open("tv-apk-ui.js");
+                        ByteArrayOutputStream output = new ByteArrayOutputStream();
+                        byte[] buffer = new byte[8192]; int count;
+                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                        input.close();
+                        String script = new String(output.toByteArray(), StandardCharsets.UTF_8);
+                        view.evaluateJavascript(script, null);
+                    } catch (Exception error) { android.util.Log.e("SarahTV", "TV UI injection failed", error); }
                 }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
