@@ -13,7 +13,7 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 
 public class MainActivity extends Activity {
-    // Auto mode selects the phone UI on handsets and the remote-friendly TV UI on Android TV.
+    // Explicitly identify as Android TV and force the TV layout for this APK.
     private static final String HOME = "https://cs87998799.github.io/cstv/?mode=tv";
     private WebView webView;
 
@@ -29,7 +29,10 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadsImagesAutomatically(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        s.setUserAgentString(s.getUserAgentString() + " SarahTVAndroid/1.0");
+        // Force TV device detection in the site and avoid stale cached UI on APK updates.
+        s.setUserAgentString(s.getUserAgentString() + " Android TV SarahTVAndroid/1.1");
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         webView.setWebChromeClient(new WebChromeClient());
