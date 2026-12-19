@@ -10,10 +10,9 @@ import android.webkit.WebResourceRequest;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.WindowManager;
+import android.view.View;
+import android.view.KeyEvent;
 import android.webkit.CookieManager;
-import java.io.InputStream;
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://cs87998799.github.io/cstv/?mode=tv";
@@ -22,6 +21,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON, WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        enterImmersiveMode();
         webView = new WebView(this);
         setContentView(webView);
         WebSettings s = webView.getSettings();
@@ -31,26 +31,16 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadsImagesAutomatically(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        s.setUserAgentString(s.getUserAgentString() + " Android TV SarahTVAndroid/2.0");
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        webView.clearCache(true);
+        s.setUserAgentString(s.getUserAgentString() + " Android TV SarahTVAndroid/2.1");
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (url != null && url.startsWith("https://cs87998799.github.io/cstv/")) {
-                    try {
-                        InputStream input = getAssets().open("tv-apk-ui.js");
-                        ByteArrayOutputStream output = new ByteArrayOutputStream();
-                        byte[] buffer = new byte[8192]; int count;
-                        while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-                        input.close();
-                        String script = new String(output.toByteArray(), StandardCharsets.UTF_8);
-                        view.evaluateJavascript(script, null);
-                    } catch (Exception error) { android.util.Log.e("SarahTV", "TV UI injection failed", error); }
-                }
+                // The website already contains the real TV layout and D-pad controller.
+                // Do not cover it with a fake HTML overlay.
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -66,9 +56,25 @@ public class MainActivity extends Activity {
         else webView.loadUrl(HOME);
     }
 
+    private void enterImmersiveMode() {
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        );
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) enterImmersiveMode();
+    }
+
     @Override protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        webView.saveState(outState);
+        if (webView != null) webView.saveState(outState);
     }
 
     @Override public void onBackPressed() {
