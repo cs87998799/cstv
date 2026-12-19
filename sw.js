@@ -1,10 +1,14 @@
-const CACHE = 'sarah-tv-shell-v3';
+const CACHE = 'sarah-tv-shell-v4';
 const SHELL = ['./', './index.html', './offline.html'];
 const OFFLINE_IMAGES = [
   'https://globalzonetoday.com/wp-content/uploads/2020/12/Alyx-Star-Actress-1.jpg',
+  'https://i2.wp.com/celebritate.com/wp-content/uploads/2023/05/Alyx-Star.jpg',
   'https://image.tmdb.org/t/p/original/hTg7TICJNfl3GJ5h0DG95yZRmrK.jpg',
+  'https://i0.wp.com/celebritate.com/wp-content/uploads/2023/05/Leah-Gotti.jpg?resize=1382%2C1536&ssl=1',
   'https://comatozze.in/images/Comatozze2.jpg',
-  'https://assets.mycast.io/actor_images/actor-ellie-nova-1586832_large.jpg'
+  'https://img.gazeta.press/files3/979/22404979/photo_2026-01-27_12-45-06-pic_32ratio_1200x800-1200x800-60997.jpg',
+  'https://assets.mycast.io/actor_images/actor-ellie-nova-1586832_large.jpg',
+  'https://globalzonetoday.com/wp-content/uploads/Ellie-Nova-Actress-1.jpg'
 ];
 
 self.addEventListener('install', event => {
