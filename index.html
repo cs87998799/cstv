@@ -2797,7 +2797,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         base.isEvent = ordered.some(m => m.isEvent);
         base.heroLive = ordered.some(m => m.heroLive);
         base.name = cleanTxt(base.name).replace(/\s[-–—]\s*\d+\s*$/, '') || 'Channel';
-        base.category = ordered.some(m => /^akash$/i.test(String(m.sourceName || ''))) ? 'Akash' : (base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Candy' : canonCategory(cleanTxt(base.category), base.name)));
+        base.category = ordered.some(m => /^akash$/i.test(String(m.sourceName || ''))) ? 'Akash' : (base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Toffee' : canonCategory(cleanTxt(base.category), base.name)));
         base.shortLabel = cleanTxt(base.shortLabel) || base.name.slice(0, 8);
         base.subLabel = cleanTxt(base.subLabel);
         base.ticker = cleanTxt(base.ticker);
@@ -2933,7 +2933,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     const ROOT_SKIP = /^(package(-lock)?|manifest|composer|tsconfig|jsconfig|vercel|netlify|firebase|renovate|\.eslintrc|\.prettierrc)\.json$/i;
     // Repo er sokol .json + .m3u (pordax, m3u_sources shoho) load hobe
     const ROOT_FILES = [
-      'aynaott_data.json', 'channels.json', 'channels(1).json',
+      'aynaott_data.json', 'toffee_data.json', 'channels.json', 'channels(1).json',
       'm3u_sources.json',
       'sarah.json', 'sarah.m3u',
       'sonyLiv.m3u', 'sonyLiv_data.json',
@@ -2951,7 +2951,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const files = [];
       const add = (n) => {
         n = String(n || '').replace(/^\.?\//, '').replace(/\.dat$/i, '');
-        if (!n || /khusbu|momo|toffee|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
+        if (!n || /khusbu|momo|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
         if (!files.includes(n)) files.push(n);
       };
       // 1) Server directory listing (Apache / nginx autoindex / python http.server)
@@ -3087,7 +3087,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         const pfx = isToffee ? 'toffee' : (isSony ? 'sonyliv' : (isAyna ? 'aynajson' : 'f_' + fnm.replace(/\W+/g, '_').toLowerCase()));
         const list = normalizeChannelsJson(r.data, merged.length, isToffee ? 'Toffee Live' : (isSony ? 'SonyLIV Live' : (isAyna ? 'Ayna OTT' : 'Live TV')), srcName, pfx);
         if (list && isAyna) list.forEach(ch => { ch.localAyna = true; ch.category = 'Ayna OTT'; });
-        if (list && (isToffee || isSony)) list.forEach(ch => { ch.heroLive = true; });
+        if (list && isToffee) list.forEach(ch => { ch.heroLive = true; ch.category = 'Toffee'; ch.sourceName = 'Toffee'; (ch.servers || []).forEach(sv => { sv.sourceName = 'Toffee'; }); });
+        if (list && isSony) list.forEach(ch => { ch.heroLive = true; });
         if (!list || !list.length) return;
         filesLoaded++;
         list.forEach(ch => {
