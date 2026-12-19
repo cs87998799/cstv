@@ -2935,7 +2935,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       'sarah.json', 'sarah.m3u',
       'sonyLiv.m3u', 'sonyLiv_data.json',
       'bongo_live_tv.m3u',
-      'momo.json',
       'channels(1).json', 'channels.json'
     ];
     // Ayna OTT: 'unique' = sudhu je channel onno source e nai; 'off' = Ayna ekdom bondho
@@ -2949,7 +2948,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const files = [];
       const add = (n) => {
         n = String(n || '').replace(/^\.?\//, '').replace(/\.dat$/i, '');
-        if (!n || /khusbu|toffee|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
+        if (!n || /khusbu|momo|toffee|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
         if (!files.includes(n)) files.push(n);
       };
       // 1) Server directory listing (Apache / nginx autoindex / python http.server)
