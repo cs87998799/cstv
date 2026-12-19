@@ -2313,13 +2313,6 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
 
     // ===== Remote JSON Sources (Cleared as requested; all SM IPTV M3U Playlists are in M3U_SOURCES below) =====
     const REMOTE_JSON_SOURCES = [
-      // 📡 Locally cached Toffee JSON — refreshed by GitHub Actions every 2 hours
-      {
-        url: './toffee_data.json',
-        prefix: 'toffee-json',
-        sourceName: 'Toffee',
-        defaultCategory: 'Toffee'
-      },
       // 📡 Eamin TV channel feed — separate source/server label: E
       {
         url: 'https://eamintv.vercel.app/IPTV/Apps/Info/Channel_Data/Api/Channel_Data.json',
@@ -2940,7 +2933,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     const ROOT_SKIP = /^(package(-lock)?|manifest|composer|tsconfig|jsconfig|vercel|netlify|firebase|renovate|\.eslintrc|\.prettierrc)\.json$/i;
     // Repo er sokol .json + .m3u (pordax, m3u_sources shoho) load hobe
     const ROOT_FILES = [
-      'aynaott_data.json', 'channels.json', 'channels(1).json',
+      'aynaott_data.json', 'toffee_data.json', 'channels.json', 'channels(1).json',
       'm3u_sources.json',
       'sarah.json', 'sarah.m3u',
       'sonyLiv.m3u', 'sonyLiv_data.json',
