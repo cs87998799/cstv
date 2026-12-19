@@ -1,0 +1,31 @@
+(()=>{if(window.__SARAH_APK_TV_UI__)return;window.__SARAH_APK_TV_UI__=true;
+const css=`
+#sarah-apk-tv{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(ellipse at 78% 12%,#18345f 0%,#0b1220 42%,#050810 100%);color:#f8fafc;font-family:Arial,sans-serif;display:flex;overflow:hidden}
+#sarah-apk-tv *{box-sizing:border-box}
+#sarah-apk-tv .rail{width:220px;flex-shrink:0;background:rgba(4,8,18,.72);border-right:1px solid #26334b;padding:34px 22px;display:flex;flex-direction:column;gap:18px}
+#sarah-apk-tv .brand{font-size:26px;font-weight:900;letter-spacing:1px;margin:0 0 25px;color:#fff}
+#sarah-apk-tv .brand span{color:#54a5ff}
+#sarah-apk-tv button{font:inherit;color:#f8fafc;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:15px;text-align:left;padding:17px 18px;cursor:pointer;outline:none}
+#sarah-apk-tv button:focus,#sarah-apk-tv button.active{background:linear-gradient(110deg,#1768d6,#3449a8);border-color:#86baff;box-shadow:0 0 0 3px rgba(84,165,255,.28);transform:scale(1.025)}
+#sarah-apk-tv .rail button{font-size:18px;font-weight:700}
+#sarah-apk-tv .main{padding:38px 48px;flex:1;min-width:0;overflow:auto}
+#sarah-apk-tv .eyebrow{font-size:14px;letter-spacing:4px;color:#79b9ff;font-weight:bold}
+#sarah-apk-tv h1{font-size:clamp(36px,5vw,64px);line-height:1.04;margin:12px 0 16px;font-weight:900}
+#sarah-apk-tv .lead{font-size:20px;color:#c3cede;max-width:760px;line-height:1.5}
+#sarah-apk-tv .hero{border:1px solid #34445e;border-radius:28px;padding:30px 34px;background:linear-gradient(120deg,rgba(22,57,103,.82),rgba(15,22,39,.75));min-height:240px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+#sarah-apk-tv .hero button{font-size:21px;font-weight:bold;background:linear-gradient(110deg,#1675e8,#4d59d5);min-width:210px;text-align:center}
+#sarah-apk-tv .section{font-size:23px;font-weight:800;margin:30px 0 14px}
+#sarah-apk-tv .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#sarah-apk-tv .tile{min-height:132px;padding:22px;background:linear-gradient(145deg,#1b2c48,#111a2a);font-size:22px;font-weight:800;display:flex;flex-direction:column;justify-content:space-between}
+#sarah-apk-tv .tile small{font-size:14px;color:#9bb5d8;font-weight:500}
+#sarah-apk-tv .hint{margin-top:22px;color:#8093ad;font-size:14px}
+@media(max-width:700px){#sarah-apk-tv .rail{width:145px;padding:20px 12px}#sarah-apk-tv .main{padding:22px}#sarah-apk-tv .hero{flex-direction:column;align-items:flex-start}#sarah-apk-tv .cards{grid-template-columns:1fr}}
+`;
+const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+const root=document.createElement('div');root.id='sarah-apk-tv';root.innerHTML='<aside class="rail"><div class="brand">SARAH <span>TV</span></div><button class="active" data-act="home">⌂　Home</button><button data-act="channels">▣　Live TV</button><button data-act="drama">▶　Drama</button><button data-act="match">⚽　Live Match</button><button data-act="schedule">▦　Schedule</button></aside><main class="main"><div class="eyebrow">YOUR ENTERTAINMENT HUB</div><section class="hero"><div><h1>Welcome to<br>Sarah TV</h1><div class="lead">Live television, drama and sports — made easy with your TV remote.</div></div><button data-act="channels">▶　Browse Channels</button></section><div class="section">Explore Sarah TV</div><div class="cards"><button class="tile" data-act="channels">Live TV <small>Browse channels and categories</small></button><button class="tile" data-act="drama">Drama <small>Continue to drama collection</small></button><button class="tile" data-act="match">Live Match <small>Find sports and events</small></button></div><div class="hint">Use ▲ ▼ ◀ ▶ on your remote to navigate · OK to select · Back to return</div></main>';
+document.body.appendChild(root);
+const buttons=[...root.querySelectorAll('button')];let idx=0;buttons[0].focus();
+function selectAction(act){if(act==='home'){root.style.display='flex';buttons[0].focus();return}root.remove();const candidates=[...document.querySelectorAll('.bottom-nav-btn,button,[role=button]')];let rx=act==='channels'?/discover|channel|live tv|চ্যানেল|ডিসকভার/i:act==='drama'?/drama|নাটক/i:act==='match'?/live match|match|sports|খেলা/i:/schedule|সূচি/i;const target=candidates.find(el=>rx.test((el.innerText||el.getAttribute('aria-label')||el.dataset.nav||'').trim())&&!el.closest('#sarah-apk-tv'));if(target)target.click();else{const note=document.createElement('div');note.style.cssText='position:fixed;z-index:2147483000;left:8%;right:8%;bottom:8%;padding:22px;background:#101a2c;color:white;border:1px solid #4c8ee8;border-radius:16px;font:20px Arial';note.textContent='Selected '+act+'. Use the website navigation to continue.';document.body.appendChild(note);setTimeout(()=>note.remove(),3500)}}
+buttons.forEach((b,i)=>{b.addEventListener('click',()=>selectAction(b.dataset.act));b.addEventListener('focus',()=>idx=i)});
+document.addEventListener('keydown',function(e){if(!document.getElementById('sarah-apk-tv'))return;const active=document.activeElement;let cur=buttons.indexOf(active);if(cur<0)cur=idx;if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){e.preventDefault();idx=(cur+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;buttons[idx].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();active.click()}else if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();root.style.display='none'}},true);
+})();
