@@ -2339,7 +2339,8 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         url: 'https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u',
         prefix: 'sm-ayna',
         sourceName: 'Ayna OTT',
-        defaultCategory: 'Ayna OTT'
+        defaultCategory: 'Ayna OTT',
+        forceCategory: true
       },
       // 📡 Tapmad Playlist
       {
@@ -3085,7 +3086,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         const srcName = srcNameFromFile(fnm);
         const pfx = isToffee ? 'toffee' : (isSony ? 'sonyliv' : (isAyna ? 'aynajson' : 'f_' + fnm.replace(/\W+/g, '_').toLowerCase()));
         const list = normalizeChannelsJson(r.data, merged.length, isToffee ? 'Toffee Live' : (isSony ? 'SonyLIV Live' : (isAyna ? 'Ayna OTT' : 'Live TV')), srcName, pfx);
-        if (list && isAyna) list.forEach(ch => { ch.localAyna = true; });
+        if (list && isAyna) list.forEach(ch => { ch.localAyna = true; ch.category = 'Ayna OTT'; });
         if (list && (isToffee || isSony)) list.forEach(ch => { ch.heroLive = true; });
         if (!list || !list.length) return;
         filesLoaded++;
