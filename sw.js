@@ -1,4 +1,4 @@
-const CACHE = 'sarah-tv-shell-v7';
+const CACHE = 'sarah-tv-shell-v8';
 const SHELL = ['./', './index.html', './offline.html'];
 const OFFLINE_IMAGES = [];
 
