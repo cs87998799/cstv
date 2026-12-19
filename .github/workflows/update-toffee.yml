@@ -26,6 +26,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Sync latest main branch
+        run: git pull --rebase origin main
+
       - name: Fetch latest Toffee channels
         run: python update_toffee.py
 
@@ -38,6 +41,5 @@ jobs:
             echo "Toffee JSON is already up to date"
           else
             git commit -m "chore: update Toffee channel data [skip ci]"
-            git pull --rebase origin main
             git push
           fi
