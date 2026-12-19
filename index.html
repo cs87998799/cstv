@@ -2945,7 +2945,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       const files = [];
       const add = (n) => {
         n = String(n || '').replace(/^\.?\//, '').replace(/\.dat$/i, '');
-        if (!n || /khusbu|momo|toffee|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
+        if (!n || /khusbu|momo|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
         if (!files.includes(n)) files.push(n);
       };
       // 1) Server directory listing (Apache / nginx autoindex / python http.server)
