@@ -2807,7 +2807,7 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
         base.isEvent = ordered.some(m => m.isEvent);
         base.heroLive = ordered.some(m => m.heroLive);
         base.name = cleanTxt(base.name).replace(/\s[-–—]\s*\d+\s*$/, '') || 'Channel';
-        base.category = ordered.some(m => /^akash$/i.test(String(m.sourceName || ''))) ? 'Akash' : (base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Toffee' : canonCategory(cleanTxt(base.category), base.name)));
+        base.category = ordered.some(m => /ayna/i.test(String(m.sourceName || '') + ' ' + String(m.id || ''))) ? 'Ayna OTT' : (ordered.some(m => /^akash$/i.test(String(m.sourceName || ''))) ? 'Akash' : (base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Toffee' : canonCategory(cleanTxt(base.category), base.name))));
         base.shortLabel = cleanTxt(base.shortLabel) || base.name.slice(0, 8);
         base.subLabel = cleanTxt(base.subLabel);
         base.ticker = cleanTxt(base.ticker);
