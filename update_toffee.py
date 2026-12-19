@@ -50,6 +50,7 @@ def main():
     output = {
         "source": SOURCE_URL,
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "upstream_updated": payload.get("Last_update") if isinstance(payload, dict) else None,
         "count": len(channels),
         "channels": channels,
     }
