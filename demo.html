@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b14"><title>Sarah TV — Demo UI</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#101625;--muted:#9ba8bd;--accent:#6b8cff;--line:#202a3d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#172444 0,transparent 42%),var(--bg);color:#f5f7ff;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{min-height:100vh;display:grid;grid-template-columns:220px 1fr}
+aside{padding:26px 18px;border-right:1px solid #ffffff0d;background:#080c16cc;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:21px;letter-spacing:-.7px;margin:4px 8px 32px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#7b9bff,#8c48e8);display:grid;place-items:center;box-shadow:0 5px 24px #6c7fff55}
+.navlabel{color:#68758c;font-size:10px;font-weight:800;letter-spacing:1.8px;margin:20px 10px 9px}.nav button{width:100%;display:flex;gap:12px;align-items:center;padding:12px 13px;border-radius:12px;background:transparent;color:#aab6ca;text-align:left;margin:3px 0}.nav button.active,.nav button:hover{background:#202c47;color:white}.nav button.active{box-shadow:inset 3px 0 #819aff}.sidefoot{position:absolute;bottom:20px;left:22px;color:#66748a;font-size:12px}
+main{min-width:0;padding:22px clamp(18px,4vw,54px) 44px}.top{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:22px}.crumb{color:#8e9bb1;font-size:13px}.search{background:#111827;border:1px solid #253149;border-radius:12px;padding:10px 14px;color:white;width:min(300px,45vw);outline:none}.search:focus{border-color:#7e98ff}
+.hero{min-height:340px;border:1px solid #29334a;border-radius:24px;overflow:hidden;position:relative;display:flex;align-items:end;padding:clamp(22px,4vw,42px);background:linear-gradient(90deg,#070b14 0%,#070b14df 35%,#070b1460 72%,#070b1430),linear-gradient(0deg,#080b14 0%,transparent 60%),url('https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1600&q=85') center/cover}
+.hero:after{content:"DEMO PREVIEW";position:absolute;right:22px;top:22px;border:1px solid #ffffff40;border-radius:999px;padding:7px 11px;font-size:10px;letter-spacing:1.5px;color:#dce5ff;background:#11182788}
+.hero-copy{max-width:540px;position:relative;z-index:1}.eyebrow{color:#9eb4ff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.02;letter-spacing:-1.8px;margin:12px 0}.hero p{color:#c0c9d9;max-width:440px;margin:12px 0 20px}.actions{display:flex;gap:10px;flex-wrap:wrap}.primary,.secondary{padding:11px 17px;border-radius:12px;font-weight:750}.primary{background:#edf1ff;color:#12182a}.secondary{background:#ffffff18;border:1px solid #ffffff2b}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}.sectionhead h2{font-size:18px;margin:0;letter-spacing:-.3px}.sectionhead span{font-size:12px;color:#8290a8}.chips{display:flex;gap:8px;overflow:auto;padding-bottom:5px}.chip{background:#111827;border:1px solid #263249;color:#9eabc0;padding:8px 13px;border-radius:999px;white-space:nowrap;font-size:12px}.chip.selected{background:#27365b;border-color:#637fff;color:white}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.tile{min-width:0;cursor:pointer}.poster{aspect-ratio:2/3;border-radius:15px;overflow:hidden;position:relative;background:#182238;border:1px solid #ffffff10;transition:transform .2s,box-shadow .2s}.tile:hover .poster{transform:translateY(-4px);box-shadow:0 12px 32px #0008}.poster img{width:100%;height:100%;object-fit:cover;display:block}.poster .tag{position:absolute;left:9px;top:9px;background:#111827c9;border:1px solid #ffffff22;border-radius:7px;padding:4px 7px;font-size:9px;font-weight:800;letter-spacing:.7px}.tile h3{font-size:13px;margin:9px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile p{font-size:11px;color:#8290a8;margin:0 2px}.empty{display:none;color:#93a0b6;padding:25px 0}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.app{grid-template-columns:76px 1fr}aside{padding:20px 9px}.brand{justify-content:center;margin:0 0 28px;font-size:0}.navlabel,.sidefoot{display:none}.nav button{justify-content:center;font-size:0;padding:13px}.nav button span{font-size:18px}.hero{min-height:300px}}
+@media(max-width:560px){.app{display:block}aside{height:auto;position:relative;border-right:0;border-bottom:1px solid #ffffff12;padding:10px 14px;display:flex;align-items:center;gap:10px}.brand{margin:0;font-size:16px}.nav{display:flex;overflow:auto;flex:1}.nav button{width:auto;flex:0 0 auto;padding:9px 11px;font-size:12px}.nav button span{font-size:14px}.navlabel,.sidefoot{display:none}main{padding:16px}.top{margin-bottom:14px}.hero{min-height:290px;border-radius:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sectionhead{margin-top:23px}.search{width:145px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="brand"><div class="logo">▶</div> Sarah TV</div>
+<div class="nav">
+<div class="navlabel">DISCOVER</div>
+<button class="active" data-view="Home"><span>⌂</span> Home</button>
+<button data-view="Live TV"><span>◉</span> Live TV</button>
+<button data-view="Movies"><span>▣</span> Movies</button>
+<button data-view="Drama"><span>▤</span> Drama</button>
+<button data-view="Sports"><span>⚽</span> Sports</button>
+<button data-view="My List"><span>♡</span> My List</button>
+</div>
+<div class="sidefoot">Concept UI · Experimental</div>
+</aside>
+<main>
+<div class="top"><div><div class="crumb">Sarah TV / <strong style="color:#eef2ff">Demo UI</strong></div></div><input class="search" id="search" placeholder="⌕  Search demo titles…" aria-label="Search titles"></div>
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow">Sarah TV • Featured</div><h1>A new way<br>to watch.</h1><p>A fresh cinematic interface concept. Explore channels, stories and sports in a clean, modern experience.</p><div class="actions"><button class="primary" id="explore">▶ &nbsp; Explore demo</button><button class="secondary" id="details">ⓘ &nbsp; About this preview</button></div></div>
+</section>
+<div class="sectionhead"><h2 id="sectionTitle">Explore Sarah TV</h2><span>Sample content · UI only</span></div>
+<div class="chips" id="chips"><button class="chip selected" data-filter="All">All</button><button class="chip" data-filter="Live">Live</button><button class="chip" data-filter="Drama">Drama</button><button class="chip" data-filter="Sports">Sports</button><button class="chip" data-filter="Movies">Movies</button></div>
+<div class="sectionhead"><h2>Recommended for you</h2><span>View all ↗</span></div>
+<div class="grid" id="grid">
+<article class="tile" data-category="Drama" data-title="The Silent Sea"><div class="poster"><img loading="lazy" src="https://image.tmdb.org/t/p/w500/1n5VUlCqR1T6N9b0eG6w9QbZ0fP.jpg" alt="Atmospheric drama poster"><span class="tag">DRAMA</span></div><h3>The Silent Sea</h3><p>Series · Featured</p></article>
+<article class="tile" data-category="Movies" data-title="Cinema Night"><div class="poster"><img loading="lazy" src="https://images.unsplash.com/photo-1489599849927-2ee91edef6e4?auto=format&fit=crop&w=600&q=80" alt="Cinema screen"><span class="tag">MOVIE</span></div><h3>Cinema Night</h3><p>Movies · Collection</p></article>
+<article class="tile" data-category="Sports" data-title="Matchday"><div class="poster"><img loading="lazy" src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=600&q=80" alt="Football stadium"><span class="tag">SPORTS</span></div><h3>Matchday</h3><p>Sports · Live mood</p></article>
+<article class="tile" data-category="Drama" data-title="Love & Story"><div class="poster"><img loading="lazy" src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80" alt="Romantic story"><span class="tag">DRAMA</span></div><h3>Love &amp; Story</h3><p>Drama · Romance</p></article>
+<article class="tile" data-category="Live" data-title="Live Spotlight"><div class="poster"><img loading="lazy" src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=600&q=80" alt="Live stage lights"><span class="tag">LIVE</span></div><h3>Live Spotlight</h3><p>Live · Event</p></article>
+</div><div class="empty" id="empty">No demo titles match your search.</div>
+</main>
+</div>
+<script>
+const chips=[...document.querySelectorAll('.chip')],tiles=[...document.querySelectorAll('.tile')],search=document.getElementById('search');let filter='All';
+function render(){let q=search.value.toLowerCase(),n=0;tiles.forEach(t=>{let ok=(filter==='All'||t.dataset.category===filter)&&t.dataset.title.toLowerCase().includes(q);t.style.display=ok?'':'none';if(ok)n++});document.getElementById('empty').style.display=n?'none':'block';}
+chips.forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.filter;chips.forEach(x=>x.classList.toggle('selected',x===c));render()}));search.addEventListener('input',render);
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));filter=b.dataset.view==='Home'?'All':b.dataset.view==='Live TV'?'Live':b.dataset.view;chips.forEach(x=>x.classList.toggle('selected',x.dataset.filter===filter));if(!chips.some(x=>x.dataset.filter===filter)){filter='All';chips[0].classList.add('selected')}document.getElementById('sectionTitle').textContent=b.dataset.view==='Home'?'Explore Sarah TV':b.dataset.view+' • Demo';render()}));
+document.getElementById('explore').addEventListener('click',()=>document.getElementById('chips').scrollIntoView({behavior:'smooth',block:'center'}));
+document.getElementById('details').addEventListener('click',()=>alert('This is an experimental sample UI. No live streams are connected; the existing Sarah TV interface is unchanged.'));
+</script>
+</body></html>
