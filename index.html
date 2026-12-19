@@ -1207,6 +1207,113 @@ html.tv-mode #dramaCatalog .drama-catalog-card:focus-visible,html.tv-mode #drama
 @media(max-width:640px){#dramaCatalogView{gap:20px!important}#dramaAppleHero{margin-left:10px!important;margin-right:10px!important;border-radius:17px!important}#dramaCatalog .drama-catalog-card{flex-basis:145px;width:145px;border-radius:13px!important}#dramaNewRow{gap:10px!important}#dramaNewRow .drama-catalog-card{border-radius:14px!important}#dramaEpisodesView{padding-left:12px!important;padding-right:12px!important}#dramaEpisodeList [data-drama-episode]{gap:10px!important;padding:8px!important;border-radius:13px!important}#dramaEpisodeList [data-drama-episode] p.text-sm{font-size:12px;line-height:1.35}#dramaDetailHero{border-radius:14px!important}}
 @media(prefers-reduced-motion:reduce){#viewDrama *{transition:none!important;animation:none!important}}
 </style>
+
+<style id="sarah-tv-apk-layout-v2">
+/* Sarah TV — Android TV layout only. The normal website layout is untouched. */
+html.tv-mode, html.tv-mode body { width:100%; height:100%; min-height:100%; overflow:hidden !important; background:#050508 !important; }
+html.tv-mode #appUI { display:block !important; position:fixed; inset:0; overflow:hidden; background:#050508; }
+html.tv-mode #appBottomNav,
+html.tv-mode #appChannelHeader,
+html.tv-mode #appChannelSearch { display:none !important; }
+html.tv-mode #appPlayerSlot { position:fixed; inset:0; width:100vw; height:100vh; padding:0 !important; z-index:1; background:#000; }
+html.tv-mode #playerModal.app-inline { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:none !important; aspect-ratio:auto !important; border:0 !important; border-radius:0 !important; }
+html.tv-mode #playerModal.app-inline #liveVideoEl { width:100%; height:100%; object-fit:contain; background:#000; }
+html.tv-mode #playerTopBar, html.tv-mode #playerControlBar,
+html.tv-mode #playerCenterControls, html.tv-mode #playerHorizontalPopup,
+html.tv-mode #playerMenu { display:none !important; }
+
+/* Left-side channel guide — large-screen, ten-foot UI */
+html.tv-mode #tvDrawer {
+  position:fixed; inset:0 auto 0 0; width:min(58vw, 1040px); min-width:650px;
+  z-index:8; display:flex; flex-direction:column;
+  padding:3.1vh 3.2vw 2.4vh;
+  background:linear-gradient(90deg,rgba(9,10,17,.99) 0%,rgba(12,13,23,.97) 82%,rgba(12,13,23,.78) 100%);
+  border-right:1px solid rgba(255,255,255,.12);
+  box-shadow:28px 0 90px rgba(0,0,0,.62);
+  backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+  transform:translateX(-105%); transition:transform .24s ease;
+}
+html.tv-mode #tvDrawer.open { transform:translateX(0); }
+html.tv-mode .tv-title {
+  display:flex; align-items:center; gap:1.1vw; flex-wrap:wrap;
+  min-height:7.5vh; margin:0 0 2.2vh; padding:0 0 1.8vh;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  font-size:clamp(20px,1.7vw,34px); font-weight:900; letter-spacing:.04em;
+}
+html.tv-mode .tv-brand-mark {
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+  width:3.1vw; height:3.1vw; min-width:42px; min-height:42px;
+  border-radius:13px; color:#fff; font-size:clamp(22px,1.7vw,34px);
+  background:linear-gradient(145deg,#9b5cff,#5632c9);
+  box-shadow:0 8px 28px rgba(124,58,237,.38);
+}
+html.tv-mode .tv-heading-main { display:flex; flex-direction:column; gap:.25vh; color:#fff; }
+html.tv-mode .tv-heading-main small { font-size:clamp(10px,.72vw,14px); letter-spacing:.2em; color:#a78bfa; font-weight:800; }
+html.tv-mode .tv-key-hint { margin-left:auto; color:#a1a1aa; font-size:clamp(10px,.68vw,13px); font-weight:600; letter-spacing:0; }
+html.tv-mode #tvDrawer #appCatBar {
+  display:flex; flex:0 0 auto; gap:.7vw; padding:.3vh .2vw 2vh;
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+}
+html.tv-mode #tvDrawer .app-chip {
+  padding:1.05vh 1.35vw; border:1px solid rgba(255,255,255,.12);
+  border-radius:999px; background:rgba(255,255,255,.075); color:#e7e7ee;
+  font-size:clamp(12px,.88vw,17px); font-weight:750; white-space:nowrap;
+}
+html.tv-mode #tvDrawer .app-chip.active {
+  color:#fff; border-color:rgba(167,139,250,.9);
+  background:linear-gradient(100deg,#713be0,#4d35a8);
+  box-shadow:0 5px 22px rgba(124,58,237,.28);
+}
+html.tv-mode #tvDrawer #appGrid {
+  display:grid; flex:1; min-height:0; overflow-y:auto; align-content:start;
+  grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.15vw;
+  padding:.5vh .5vw 2.2vh; scrollbar-width:thin;
+  scrollbar-color:rgba(167,139,250,.55) transparent;
+}
+html.tv-mode #tvDrawer .app-card {
+  min-width:0; padding:.75vw .55vw .8vw; gap:.65vh;
+  border:2px solid transparent; border-radius:13px;
+  background:rgba(255,255,255,.065); transition:transform .12s,border-color .12s,background .12s;
+}
+html.tv-mode #tvDrawer .app-card-logo {
+  width:100%; aspect-ratio:16/10; border-radius:8px;
+  background:#f4f4f5; overflow:hidden;
+}
+html.tv-mode #tvDrawer .app-card-logo img { width:100%; height:100%; object-fit:contain; padding:9%; }
+html.tv-mode #tvDrawer .app-card-name {
+  width:100%; max-width:100%; min-height:2.3em; overflow:hidden;
+  color:#f4f4f5; font-size:clamp(10px,.78vw,15px); line-height:1.15;
+  font-weight:750; text-align:center; overflow-wrap:anywhere;
+}
+html.tv-mode #tvDrawer .app-card.active { border-color:rgba(167,139,250,.75); background:rgba(124,58,237,.2); }
+html.tv-mode #tvDrawer .tv-focus {
+  z-index:4; outline:3px solid #fff; outline-offset:2px;
+  border-color:#fff !important; background:#393047 !important;
+  box-shadow:0 0 0 5px rgba(167,139,250,.3),0 12px 34px rgba(0,0,0,.48);
+  transform:scale(1.055);
+}
+html.tv-mode #tvDrawer .app-chip.tv-focus { color:#fff; background:#6d42d8 !important; }
+html.tv-mode #tvOsd {
+  left:4vw; right:4vw; bottom:4vh; z-index:6; gap:1.5vw;
+  padding:1.6vh 2vw; border-radius:18px;
+  background:rgba(12,13,20,.88); border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 16px 60px rgba(0,0,0,.4); backdrop-filter:blur(18px);
+}
+html.tv-mode #tvOsdNum { min-width:5vw; color:#c4b5fd; font-size:clamp(30px,3vw,58px); }
+html.tv-mode #tvOsdLogo { width:5vw; height:5vw; min-width:58px; min-height:58px; border-radius:10px; }
+html.tv-mode #tvOsdName { font-size:clamp(20px,1.8vw,35px); }
+html.tv-mode #tvOsdInfo { font-size:clamp(12px,.9vw,17px); color:#c4b5fd; }
+html.tv-mode #tvVol { top:4vh; min-width:28vw; padding:1.2vh 1.5vw; border-radius:14px; }
+html.tv-mode #tvNumEntry { top:5vh; right:5vw; font-size:clamp(48px,5vw,92px); }
+html.tv-mode :focus { outline-color:#fff; }
+@media (max-width:1100px) {
+  html.tv-mode #tvDrawer { min-width:0; width:68vw; }
+  html.tv-mode #tvDrawer #appGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  html.tv-mode #tvDrawer, html.tv-mode #tvDrawer * { transition:none !important; }
+}
+</style>
 </head>
 <body class="min-h-screen bg-[#000000] text-white flex flex-col justify-between pb-20">
 
@@ -5885,7 +5992,7 @@ html.tv-mode #dramaCatalog .drama-catalog-card:focus-visible,html.tv-mode #drama
 
       const drawer = document.createElement('div');
       drawer.id = 'tvDrawer';
-      drawer.innerHTML = '<div class="tv-title">📺 Channel List <small>◀ ▶ ▲ ▼ move • OK play • BACK close • Settings = সবার শেষ chip</small></div>';
+      drawer.innerHTML = '<div class="tv-title"><span class="tv-brand-mark">S</span><span class="tv-heading-main">SARAH TV <small>LIVE CHANNELS</small></span><span class="tv-key-hint">▲ ▼ ◀ ▶ Navigate&nbsp;&nbsp; OK Select&nbsp;&nbsp; BACK Close</span></div>';
       drawer.appendChild($p('appCatBar'));
       drawer.appendChild($p('appGrid'));
       ui.appendChild(drawer);
