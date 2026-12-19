@@ -1,12 +1,24 @@
-const CACHE = 'sarah-tv-shell-v2';
+const CACHE = 'sarah-tv-shell-v3';
 const SHELL = ['./', './index.html', './offline.html'];
+const OFFLINE_IMAGES = [
+  'https://globalzonetoday.com/wp-content/uploads/2020/12/Alyx-Star-Actress-1.jpg',
+  'https://image.tmdb.org/t/p/original/hTg7TICJNfl3GJ5h0DG95yZRmrK.jpg',
+  'https://comatozze.in/images/Comatozze2.jpg',
+  'https://assets.mycast.io/actor_images/actor-ellie-nova-1586832_large.jpg'
+];
 
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(SHELL).catch(() => {}))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL).catch(() => {});
+    // Cache portrait images as opaque responses too, so they remain available offline.
+    await Promise.allSettled(OFFLINE_IMAGES.map(async src => {
+      const request = new Request(src, { mode: 'no-cors', cache: 'reload' });
+      const response = await fetch(request);
+      if (response && (response.ok || response.type === 'opaque')) await cache.put(request, response);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
@@ -22,6 +34,16 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  if (OFFLINE_IMAGES.includes(url.href)) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      return fetch(req);
+    })());
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
@@ -35,7 +57,6 @@ self.addEventListener('fetch', event => {
         return response;
       }).catch(async () => {
         const cache = await caches.open(CACHE);
-        // Offline landing page is shown first when the network is unavailable.
         return (await cache.match('./offline.html')) ||
           (await cache.match('./index.html')) ||
           Response.error();
@@ -44,7 +65,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (/\\.(m3u|m3u8|ts|mp4)$/i.test(url.pathname)) return;
+  if (/\.(m3u|m3u8|ts|mp4)$/i.test(url.pathname)) return;
 
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(response => {
