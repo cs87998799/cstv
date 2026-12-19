@@ -1163,6 +1163,50 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
     }
   </style>
 
+  <style id="sarah-drama-ui-refresh">
+/* Cinematic Drama polish — shared responsive Web / Android WebView */
+#viewDrama{background:radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.13),transparent 38%),radial-gradient(ellipse at 92% 28%,rgba(219,39,119,.08),transparent 32%),#070911}
+#dramaCatalogView{gap:clamp(18px,3vw,30px)!important}
+#dramaAppleHero{border:1px solid rgba(255,255,255,.14)!important;border-radius:clamp(16px,2.4vw,26px)!important;box-shadow:0 18px 55px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important}
+#dramaAppleHero:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,rgba(4,6,12,.78),transparent 58%),linear-gradient(90deg,rgba(4,6,12,.24),transparent 75%)}
+#dramaAppleHero>div.relative{z-index:1}
+#dramaFeaturedTitle{letter-spacing:-.035em;line-height:1.08}
+#dramaFeaturedPlay{box-shadow:0 5px 22px rgba(255,255,255,.12);transition:transform .16s,filter .16s}
+#dramaFeaturedTrailer{transition:background .16s,border-color .16s}
+#dramaFeaturedPlay:active,#dramaFeaturedTrailer:active{transform:scale(.96)}
+#dramaHeroPrev,#dramaHeroNext{backdrop-filter:blur(12px);box-shadow:0 4px 16px rgba(0,0,0,.3);transition:transform .16s,background .16s}
+#dramaHeroPrev:hover,#dramaHeroNext:hover{background:rgba(255,255,255,.2)}
+#dramaCatalog .drama-catalog-card{border:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important;overflow:hidden;background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;box-shadow:0 8px 24px rgba(0,0,0,.18);scroll-snap-align:start;transition:transform .2s,border-color .2s,box-shadow .2s}
+#dramaCatalog .drama-catalog-card img{display:block;object-fit:cover;transition:transform .35s,filter .25s}
+#dramaCatalog .drama-catalog-card:hover img{transform:scale(1.04);filter:saturate(1.08)}
+#dramaCatalog .drama-catalog-card:hover,#dramaNewRow .drama-catalog-card:hover{border-color:rgba(192,132,252,.58)!important;box-shadow:0 10px 28px rgba(124,58,237,.15);transform:translateY(-2px)}
+#dramaCatalog,#dramaNewRow{scrollbar-width:none}
+#dramaCatalog::-webkit-scrollbar{display:none}
+#dramaNewRow .drama-catalog-card{border-radius:17px!important;border-color:rgba(255,255,255,.1)!important;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025))!important;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#dramaCatalogView h3{letter-spacing:-.025em}
+#dramaCatalogView h3:after{content:"";display:inline-block;width:22px;height:3px;margin-left:9px;vertical-align:middle;border-radius:8px;background:linear-gradient(90deg,#a855f7,#ec4899);opacity:.85}
+#dramaEpisodesView:not(.hidden){padding-top:clamp(12px,2.4vw,24px)!important}
+#dramaEpisodesView>div:first-child{padding-bottom:12px!important;border-color:rgba(255,255,255,.12)!important}
+#dramaEpisodesBack,#dramaEpisodeRefresh{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);box-shadow:0 4px 16px rgba(0,0,0,.15);transition:background .15s,transform .15s}
+#dramaEpisodesBack:active,#dramaEpisodeRefresh:active{transform:scale(.94)}
+#dramaDetailHero{border:1px solid rgba(255,255,255,.13);box-shadow:0 12px 36px rgba(0,0,0,.28)}
+#dramaDetailHero:after{background:linear-gradient(90deg,rgba(4,6,12,.9),rgba(4,6,12,.48) 58%,rgba(4,6,12,.08)),linear-gradient(0deg,rgba(4,6,12,.55),transparent 65%)}
+#dramaDetailTitle{letter-spacing:-.035em}
+#dramaWikiInfo{border-color:rgba(255,255,255,.12)!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#dramaEpisodesView h3{letter-spacing:-.025em}
+#dramaEpisodeList{gap:10px!important}
+#dramaEpisodeList [data-drama-episode]{border:1px solid rgba(255,255,255,.085)!important;border-radius:15px!important;background:linear-gradient(115deg,rgba(255,255,255,.065),rgba(255,255,255,.025))!important;padding:9px!important;box-shadow:0 5px 18px rgba(0,0,0,.13);transition:border-color .16s,background .16s,transform .16s}
+#dramaEpisodeList [data-drama-episode]:hover{border-color:rgba(192,132,252,.45)!important;background:rgba(255,255,255,.075)!important}
+#dramaEpisodeList [data-drama-episode]:active{transform:scale(.99)}
+#dramaEpisodeList [data-drama-episode] img{transition:filter .2s;filter:saturate(.92)}
+#dramaEpisodeList [data-drama-episode]:hover img{filter:saturate(1.08)}
+/* TV remote focus and larger target states; phone keeps compact layout */
+#viewDrama button:focus-visible{outline:3px solid #c084fc!important;outline-offset:3px!important;box-shadow:0 0 0 5px rgba(192,132,252,.18)!important}
+html.tv-mode #dramaCatalog .drama-catalog-card:focus-visible,html.tv-mode #dramaNewRow .drama-catalog-card:focus-visible{transform:scale(1.04);border-color:#c084fc!important}
+@media(min-width:700px){#dramaCatalog .drama-catalog-card{flex-basis:clamp(160px,16vw,220px);width:clamp(160px,16vw,220px)}#dramaAppleHero{margin-left:clamp(12px,2vw,24px)!important;margin-right:clamp(12px,2vw,24px)!important}}
+@media(max-width:640px){#dramaCatalogView{gap:20px!important}#dramaAppleHero{margin-left:10px!important;margin-right:10px!important;border-radius:17px!important}#dramaCatalog .drama-catalog-card{flex-basis:145px;width:145px;border-radius:13px!important}#dramaNewRow{gap:10px!important}#dramaNewRow .drama-catalog-card{border-radius:14px!important}#dramaEpisodesView{padding-left:12px!important;padding-right:12px!important}#dramaEpisodeList [data-drama-episode]{gap:10px!important;padding:8px!important;border-radius:13px!important}#dramaEpisodeList [data-drama-episode] p.text-sm{font-size:12px;line-height:1.35}#dramaDetailHero{border-radius:14px!important}}
+@media(prefers-reduced-motion:reduce){#viewDrama *{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="min-h-screen bg-[#000000] text-white flex flex-col justify-between pb-20">
 
