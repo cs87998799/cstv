@@ -2646,18 +2646,25 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       });
     }
     const M3U_STATUS = {};
-    async function fetchM3UChannels() {
-      const lists = await Promise.all(M3U_SOURCES.map(async (src) => {
+    async function fetchM3UChannels(onProgress) {
+      const lists = new Array(M3U_SOURCES.length);
+      await Promise.all(M3U_SOURCES.map(async (src, index) => {
         try {
           const r = await fetchPlaylistText(src);
-          if (!r.text) { M3U_STATUS[src.prefix] = { ok: false, errs: r.errs }; return []; }
-          const out = parseM3U(r.text, src.prefix);
-          if (src.heroLive) out.forEach(c => { c.heroLive = true; });
-          M3U_STATUS[src.prefix] = { ok: true, via: r.via, count: out.length };
-          return out;
-        } catch (e) { M3U_STATUS[src.prefix] = { ok: false, errs: [String(e)] }; return []; }
+          if (!r.text) { M3U_STATUS[src.prefix] = { ok: false, errs: r.errs }; lists[index] = []; }
+          else {
+            const out = parseM3U(r.text, src.prefix);
+            if (src.heroLive) out.forEach(c => { c.heroLive = true; });
+            M3U_STATUS[src.prefix] = { ok: true, via: r.via, count: out.length };
+            lists[index] = out;
+          }
+        } catch (e) {
+          M3U_STATUS[src.prefix] = { ok: false, errs: [String(e)] };
+          lists[index] = [];
+        }
+        if (typeof onProgress === 'function') onProgress([].concat(...lists.map(x => x || [])));
       }));
-      return [].concat(...lists);
+      return [].concat(...lists.map(x => x || []));
     }
 
     // ===== Same channel -> ekta card, ekadhik server =====
@@ -2803,31 +2810,35 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
       });
     }
 
-    async function fetchRemoteJsonPlaylists() {
-      const lists = await Promise.all(REMOTE_JSON_SOURCES.map(async (src) => {
+    async function fetchRemoteJsonPlaylists(onProgress) {
+      const lists = new Array(REMOTE_JSON_SOURCES.length);
+      await Promise.all(REMOTE_JSON_SOURCES.map(async (src, index) => {
         try {
           const sep = src.url.includes('?') ? '&' : '?';
           const r = await fetchTimeout(src.url + sep + 't=' + Date.now(), { cache: 'no-store' });
-          if (!r.ok) return [];
-          const rawText = await r.text();
-          const parsed = normalizeChannelsJson(rawText, 0, src.defaultCategory, src.sourceName, src.prefix, src.fallbackLogo, src.isEvent) || [];
-          // Eamin feed-er protiti stream-ke alada source E hisebe chinbe;
-          // server selector-eo E, E 2... dekhabe and normal player failover thakbe.
-          if (src.prefix === 'eamin-e') {
-            parsed.forEach(ch => {
-              ch.sourceName = 'E';
-              (ch.servers || []).forEach((sv, i) => {
-                sv.name = i === 0 ? 'E' : 'E ' + (i + 1);
-                sv.sourceName = 'E';
+          if (!r.ok) lists[index] = [];
+          else {
+            const rawText = await r.text();
+            const parsed = normalizeChannelsJson(rawText, 0, src.defaultCategory, src.sourceName, src.prefix, src.fallbackLogo, src.isEvent) || [];
+            // Eamin feed-er protiti stream-ke alada source E hisebe chinbe;
+            // server selector-eo E, E 2... dekhabe and normal player failover thakbe.
+            if (src.prefix === 'eamin-e') {
+              parsed.forEach(ch => {
+                ch.sourceName = 'E';
+                (ch.servers || []).forEach((sv, i) => {
+                  sv.name = i === 0 ? 'E' : 'E ' + (i + 1);
+                  sv.sourceName = 'E';
+                });
               });
-            });
+            }
+            lists[index] = parsed;
           }
-          return parsed;
         } catch (e) {
-          return [];
+          lists[index] = [];
         }
+        if (typeof onProgress === 'function') onProgress([].concat(...lists.map(x => x || [])));
       }));
-      return [].concat(...lists);
+      return [].concat(...lists.map(x => x || []));
     }
 
     // Remote JSON (SonyLIV + Live Sports) + M3U + Local JSON merge -> CHANNELS
@@ -3041,8 +3052,26 @@ html.perf-lite .hs.in .hs-body > .hs-title { animation-name: sxWipe; }
             return { src, data };
           } catch (err) { return null; }
         })),
-        fetchRemoteJsonPlaylists(),
-        fetchM3UChannels()
+        fetchRemoteJsonPlaylists(partial => {
+          REMOTE_JSON_CHANNELS = partial;
+          if (partial.length || M3U_CHANNELS.length) {
+            rebuildChannels();
+            statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লোড হচ্ছে…`;
+            statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
+            if (sourceText) sourceText.textContent = `Loading… ${CHANNELS.length} channels available`;
+            renderAllFromChannelsJson();
+          }
+        }),
+        fetchM3UChannels(partial => {
+          M3U_CHANNELS = partial;
+          if (partial.length || REMOTE_JSON_CHANNELS.length) {
+            rebuildChannels();
+            statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লোড হচ্ছে…`;
+            statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
+            if (sourceText) sourceText.textContent = `Loading… ${CHANNELS.length} channels available`;
+            renderAllFromChannelsJson();
+          }
+        })
       ]);
 
       const merged = [];
