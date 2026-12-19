@@ -14,7 +14,7 @@ import android.webkit.CookieManager;
 
 public class MainActivity extends Activity {
     // Auto mode selects the phone UI on handsets and the remote-friendly TV UI on Android TV.
-    private static final String HOME = "https://cs87998799.github.io/cstv/?mode=auto";
+    private static final String HOME = "https://cs87998799.github.io/cstv/?mode=tv";
     private WebView webView;
 
     @Override public void onCreate(Bundle savedInstanceState) {
