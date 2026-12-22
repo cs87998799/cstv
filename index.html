@@ -6027,7 +6027,9 @@ html.tv-mode :focus { outline-color:#fff; }
         if (e.target.closest('[data-tv-action]')) { if (window.__tvOpenSettings) window.__tvOpenSettings(); return; }
         const b = e.target.closest('[data-app-cat]');
         if (!b) return;
-        appCat = b.dataset.appCat;
+        const nextAppCat = b.dataset.appCat;
+        if (nextAppCat.toLowerCase() === 'itis pitis' && !unlockItisPitis()) return;
+        appCat = nextAppCat;
         renderAppCats();
         renderAppGrid();
       });
