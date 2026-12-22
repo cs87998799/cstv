@@ -2546,6 +2546,17 @@ html.tv-mode :focus { outline-color:#fff; }
         noMerge: true,
         corsFallback: true,
       },
+      // IPTV Network — auto update every hour
+      {
+        url: 'https://liljnnprtqwoimmsjuhy.supabase.co/storage/v1/object/public/IPTV-Network/Auto%20Update/auto_update.m3u',
+        prefix: 'iptv-network-auto',
+        sourceName: 'iptv',
+        defaultCategory: 'Iptv',
+        forceCategory: true,
+        noMerge: true,
+        corsFallback: true,
+        refreshEveryMs: 60 * 60 * 1000,
+      },
       // 📡 SM Star Channels — explicitly load this repo playlist
       {
         url: './sm_star_channels.m3u',
@@ -2825,21 +2836,33 @@ html.tv-mode :focus { outline-color:#fff; }
       });
     }
     const M3U_STATUS = {};
+    const M3U_SOURCE_CACHE = {};
     async function fetchM3UChannels(onProgress) {
       const lists = new Array(M3U_SOURCES.length);
       await Promise.all(M3U_SOURCES.map(async (src, index) => {
         try {
-          const r = await fetchPlaylistText(src);
-          if (!r.text) { M3U_STATUS[src.prefix] = { ok: false, errs: r.errs }; lists[index] = []; }
-          else {
-            const out = parseM3U(r.text, src.prefix);
-            if (src.heroLive) out.forEach(c => { c.heroLive = true; });
-            M3U_STATUS[src.prefix] = { ok: true, via: r.via, count: out.length };
-            lists[index] = out;
+          const cached = M3U_SOURCE_CACHE[src.prefix];
+          const interval = Number(src.refreshEveryMs) || 0;
+          if (interval > 0 && cached && cached.list && Date.now() - cached.fetchedAt < interval) {
+            lists[index] = cached.list;
+            M3U_STATUS[src.prefix] = { ok: true, via: 'cache', count: cached.list.length, nextRefreshAt: cached.fetchedAt + interval };
+          } else {
+            const r = await fetchPlaylistText(src);
+            if (!r.text) {
+              M3U_STATUS[src.prefix] = { ok: false, errs: r.errs };
+              lists[index] = cached && cached.list ? cached.list : [];
+            } else {
+              const out = parseM3U(r.text, src.prefix);
+              if (src.heroLive) out.forEach(c => { c.heroLive = true; });
+              M3U_STATUS[src.prefix] = { ok: true, via: r.via, count: out.length };
+              lists[index] = out;
+              if (interval > 0) M3U_SOURCE_CACHE[src.prefix] = { list: out, fetchedAt: Date.now() };
+            }
           }
         } catch (e) {
+          const cached = M3U_SOURCE_CACHE[src.prefix];
           M3U_STATUS[src.prefix] = { ok: false, errs: [String(e)] };
-          lists[index] = [];
+          lists[index] = cached && cached.list ? cached.list : [];
         }
         if (typeof onProgress === 'function') onProgress([].concat(...lists.map(x => x || [])));
       }));
