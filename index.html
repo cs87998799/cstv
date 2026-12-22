@@ -2872,7 +2872,7 @@ html.tv-mode :focus { outline-color:#fff; }
               .concat(REMOTE_JSON_CHANNELS || [], JSON_CHANNELS || [], DEFAULT_CHANNELS_JSON || []);
             const shared = new Set(others.map(ch => nameKey(ch && ch.name)).filter(Boolean));
             snapshot[iptvIndex] = snapshot[iptvIndex].filter(ch =>
-              /^mycam(?:tv)?/i.test(String(ch && ch.name || '').trim()) || shared.has(nameKey(ch && ch.name))
+              /^(?:mycam(?:tv)?|m3u)/i.test(String(ch && ch.name || '').trim()) || shared.has(nameKey(ch && ch.name))
             );
           }
           onProgress([].concat(...snapshot));
@@ -2886,7 +2886,7 @@ html.tv-mode :focus { outline-color:#fff; }
           .concat(REMOTE_JSON_CHANNELS || [], JSON_CHANNELS || [], DEFAULT_CHANNELS_JSON || []);
         const sharedNames = new Set(otherChannels.map(ch => nameKey(ch && ch.name)).filter(Boolean));
         const iptvFiltered = iptvRaw.filter(ch =>
-          /^mycam(?:tv)?/i.test(String(ch && ch.name || '').trim()) || sharedNames.has(nameKey(ch && ch.name))
+          /^(?:mycam(?:tv)?|m3u)/i.test(String(ch && ch.name || '').trim()) || sharedNames.has(nameKey(ch && ch.name))
         );
         lists[iptvIndex] = iptvFiltered;
         M3U_STATUS['iptv-network-auto'] = Object.assign({}, M3U_STATUS['iptv-network-auto'], {
