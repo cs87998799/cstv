@@ -2864,28 +2864,38 @@ html.tv-mode :focus { outline-color:#fff; }
           M3U_STATUS[src.prefix] = { ok: false, errs: [String(e)] };
           lists[index] = cached && cached.list ? cached.list : [];
         }
-        if (typeof onProgress === 'function') onProgress([].concat(...lists.map(x => x || [])));
+        if (typeof onProgress === 'function') {
+          const snapshot = lists.map(x => x || []);
+          const iptvIndex = M3U_SOURCES.findIndex(src => src.prefix === 'iptv-network-auto');
+          if (iptvIndex >= 0 && snapshot[iptvIndex].length) {
+            const others = snapshot.filter((list, i) => i !== iptvIndex).flat().filter(Boolean)
+              .concat(REMOTE_JSON_CHANNELS || [], JSON_CHANNELS || [], DEFAULT_CHANNELS_JSON || []);
+            const shared = new Set(others.map(ch => nameKey(ch && ch.name)).filter(Boolean));
+            snapshot[iptvIndex] = snapshot[iptvIndex].filter(ch =>
+              /^mycam\b/i.test(String(ch && ch.name || '').trim()) || shared.has(nameKey(ch && ch.name))
+            );
+          }
+          onProgress([].concat(...snapshot));
+        }
       }));
-      // IPTV Network playlist: retain channels that also occur in another source,
-      // plus names beginning with "Mycam". Keep raw source cache intact for hourly refresh.
+      // Filter IPTV Network once every source has finished, preserving its raw hourly cache.
       const iptvIndex = M3U_SOURCES.findIndex(src => src.prefix === 'iptv-network-auto');
       if (iptvIndex >= 0) {
         const iptvRaw = lists[iptvIndex] || [];
-        const otherM3U = lists.filter((list, i) => i !== iptvIndex).flat().filter(Boolean);
-        const otherChannels = otherM3U.concat(REMOTE_JSON_CHANNELS || [], JSON_CHANNELS || [], DEFAULT_CHANNELS_JSON || []);
+        const otherChannels = lists.filter((list, i) => i !== iptvIndex).flat().filter(Boolean)
+          .concat(REMOTE_JSON_CHANNELS || [], JSON_CHANNELS || [], DEFAULT_CHANNELS_JSON || []);
         const sharedNames = new Set(otherChannels.map(ch => nameKey(ch && ch.name)).filter(Boolean));
         const iptvFiltered = iptvRaw.filter(ch =>
-          /^mycam\b/i.test(String(ch && ch.name || '').trim()) ||
-          sharedNames.has(nameKey(ch && ch.name))
+          /^mycam\b/i.test(String(ch && ch.name || '').trim()) || sharedNames.has(nameKey(ch && ch.name))
         );
         lists[iptvIndex] = iptvFiltered;
         M3U_STATUS['iptv-network-auto'] = Object.assign({}, M3U_STATUS['iptv-network-auto'], {
-          filtered: true,
-          rawCount: iptvRaw.length,
-          count: iptvFiltered.length
+          filtered: true, rawCount: iptvRaw.length, count: iptvFiltered.length
         });
       }
-      return [].concat(...lists.map(x => x || []));
+      const finalList = [].concat(...lists.map(x => x || []));
+      if (typeof onProgress === 'function') onProgress(finalList);
+      return finalList;
     }
 
     // ===== Same channel -> ekta card, ekadhik server =====
