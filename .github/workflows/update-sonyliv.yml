@@ -1,0 +1,39 @@
+name: Auto Update SonyLiv JSON
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-sonyliv-json
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download latest SonyLiv event data
+        run: |
+          curl -fLsS --retry 3 --retry-delay 5 \
+            "https://raw.githubusercontent.com/sm-monirulislam/SonyLiv_Event_Playlist/refs/heads/main/sonyLiv_data.json" \
+            -o sonyLiv_data.json
+          python -m json.tool sonyLiv_data.json > /dev/null
+          python -c "import json; d=json.load(open('sonyLiv_data.json')); assert isinstance(d.get('matches'), list), 'matches list missing'"
+
+      - name: Commit updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sonyLiv_data.json
+          if git diff --cached --quiet; then
+            echo "SonyLiv JSON is already up to date"
+          else
+            git commit -m "chore: update SonyLiv event data [skip ci]"
+            git push
+          fi
