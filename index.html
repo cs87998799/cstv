@@ -5857,8 +5857,7 @@ html.tv-mode :focus { outline-color:#fff; }
         if (!b) return;
         const idx = Number(b.dataset.itisPitisCh);
         if (!Number.isInteger(idx) || !CHANNELS[idx] || !isItisPitisChannel(CHANNELS[idx])) return;
-        state.currentChannelIndex = idx;
-        loadCurrentChannelInPlayer();
+        openPlayerByChannelId(CHANNELS[idx].id);
       });
     }
     let appMeasuredFps = 0;
