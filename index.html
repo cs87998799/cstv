@@ -2536,6 +2536,16 @@ html.tv-mode :focus { outline-color:#fff; }
         forceCategory: true,
         heroLive: true
       },
+      // ✨ Star — auto-updated SM-IPTV Bangladesh playlist
+      {
+        url: 'https://raw.githubusercontent.com/sm-monirulislam/SM-IPTV/refs/heads/main/toffee_bd_sm.m3u',
+        prefix: 'sm-star-auto',
+        sourceName: 'Star ✨',
+        defaultCategory: 'Star ✨',
+        forceCategory: true,
+        noMerge: true,
+        corsFallback: true,
+      },
       // 📡 SM Star Channels — explicitly load this repo playlist
       {
         url: './sm_star_channels.m3u',
@@ -2545,7 +2555,7 @@ html.tv-mode :focus { outline-color:#fff; }
       },
     ];
     const FETCH_TIMEOUT_MS = 14000; // ekta source atke gele baki gulo jeno na atke
-    const M3U_REFRESH_MS = 15 * 60 * 1000; // Toffee signed links rotate frequently; refresh playlists every 15 minutes
+    const M3U_REFRESH_MS = 10 * 60 * 1000; // Dynamic playlists refresh every 10 minutes
 
     // Stream proxy (Cloudflare Worker). Fancode er Referer/User-Agent lage, browser eta pathate pare na.
     // Worker URL ekhane boshan ba site er link e ?proxy=https://your-worker.workers.dev joure din (browser e save thake).
