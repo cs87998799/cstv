@@ -4053,15 +4053,16 @@ html.tv-mode :focus { outline-color:#fff; }
       if (channelToggle) channelToggle.classList.toggle('hidden', dramaMode);
       if (dramaMode) return;
       const track = document.getElementById('playerPopupTrack');
-      const n = CHANNELS.length;
-      if (!track || !n) return;
-      const cur = Math.min(Math.max(state.currentChannelIndex, 0), n - 1);
-      const activeCh = CHANNELS[cur];
+      const activeCh = CHANNELS[state.currentChannelIndex];
+      const inItisPitis = isItisPitisChannel(activeCh);
+      const visibleChannels = CHANNELS.map((ch, idx) => ({ ch, idx })).filter(x => isItisPitisChannel(x.ch) === inItisPitis);
+      if (!track || !visibleChannels.length) return;
+      const cur = Math.max(0, visibleChannels.findIndex(x => x.idx === state.currentChannelIndex));
 
-      const sig = n + '|' + CHANNELS.map(c => c.id).join(',');
+      const sig = (inItisPitis ? 'itis|' : 'normal|') + visibleChannels.map(x => x.ch.id).join(',');
       if (sig !== __stripSig) {
         __stripSig = sig;
-        track.innerHTML = CHANNELS.map((ch, idx) => `
+        track.innerHTML = visibleChannels.map(({ch,idx}) => `
           <button data-popup-channel-index="${idx}" data-ch-id="${appEsc(String(ch.id))}" class="pl-chip">
             <div class="lg ${ch.badgeColor || ''}">
               ${ch.logo
@@ -4073,7 +4074,7 @@ html.tv-mode :focus { outline-color:#fff; }
           </button>`).join('');
       }
 
-      // sudhu "cur" class bodlano (re-render nai)
+      // Keep the strip within the active channel collection.
       const old = track.querySelector('[data-current="1"]');
       const nowEl = track.children[cur];
       if (old && old !== nowEl) { old.removeAttribute('data-current'); old.classList.remove('cur'); }
@@ -7698,7 +7699,9 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
     return { live: live, dur: dur, pos: pos };
   }
   window.__sarahOnPlay = function (ch, custom) {
-    if (custom || !ch || ch.id == null) { cur = null; return; }
+    if (custom || !ch || ch.id == null || String(ch.category || '').trim().toLowerCase() === 'itis pitis') {
+      cur = null; clearTimeout(curTimer); return;
+    }
     cur = { id: String(ch.id), name: ch.name || '', logo: ch.logo || '', cat: ch.category || '' };
     var me = cur; clearTimeout(curTimer);
     curTimer = setTimeout(function () { if (cur === me) cwSave(me); }, 4000);   // ৪ সেকেন্ড চললে তবেই সেভ
@@ -7719,7 +7722,16 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
     var box = $('#cwSection'); if (!box) return;
     var chs = window.__sarahCH || [], map = {};
     chs.forEach(function (c) { map[String(c.id)] = c; });
-    var list = cwList().filter(function (x) { return map[x.id]; });
+    var list = cwList().filter(function (x) {
+      var ch = map[x.id];
+      return ch && String(ch.category || x.cat || '').trim().toLowerCase() !== 'itis pitis';
+    });
+    // Remove any previously saved Itis Pitis entries from the homepage recents store.
+    var cleanList = cwList().filter(function (x) {
+      var ch = map[x.id];
+      return !(ch && String(ch.category || x.cat || '').trim().toLowerCase() === 'itis pitis');
+    });
+    if (cleanList.length !== cwList().length) lsSet(CW_KEY, cleanList);
     if (!list.length) { box.style.display = 'none'; return; }
     box.style.display = '';
     $('#cwTrack').innerHTML = list.map(function (x) {
