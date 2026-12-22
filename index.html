@@ -1523,7 +1523,11 @@ html.tv-mode :focus { outline-color:#fff; }
     <!-- SETTINGS VIEW -->
     <section id="viewSettings" class="hidden px-4 py-4 space-y-5">
       <h2 class="text-xl font-bold">Sarah TV Account & App Settings</h2>
-
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="settingsGeneralTab" class="seg-btn on">⚙ General</button>
+        <button type="button" id="settingsItisTab" class="seg-btn">🔒 Itis Pitis</button>
+      </div>
+      <div id="settingsGeneralPanel" class="space-y-5">
       <div id="layoutCard" class="p-4 rounded-2xl bg-white/5 border border-white/10">
         <p class="font-semibold text-sm">Layout</p>
         <p class="text-xs text-slate-400 mb-3">Phone বা TV, যেটা বেছে নেবেন অ্যাপ সেই layout-এই চলবে</p>
@@ -1629,6 +1633,14 @@ html.tv-mode :focus { outline-color:#fff; }
           </div>
           <button id="clearCacheBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-xs font-semibold">Clear Data</button>
         </div>
+      </div>
+      </div>
+      <div id="settingsItisPanel" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <h3 class="font-bold">🔒 Itis Pitis</h3>
+          <p id="itisPitisSettingsCount" class="text-xs text-slate-400 mt-1">Password-protected channel collection</p>
+        </div>
+        <div id="itisPitisSettingsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
@@ -3432,6 +3444,7 @@ html.tv-mode :focus { outline-color:#fff; }
       try { if (window.__sarahCW) window.__sarahCW.render(); } catch (e) {}
       notifyLiveOnce();
       renderCategoryNavTabs();
+      initItisPitisSettingsTabs();
       renderHeroFromChannels();
       renderLiveTvCircles();
       renderContentRowsFromChannels();
@@ -3442,6 +3455,16 @@ html.tv-mode :focus { outline-color:#fff; }
     }
 
     // Compact category navigation: Live Action is reserved for Tapmad + SonyLIV only.
+    function isItisPitisChannel(ch) { return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis'; }
+    function renderItisPitisSettingsGrid() {
+      const grid = document.getElementById('itisPitisSettingsGrid');
+      const count = document.getElementById('itisPitisSettingsCount');
+      if (!grid) return;
+      const items = CHANNELS.map((ch, idx) => ({ ch, idx })).filter(x => isItisPitisChannel(x.ch));
+      if (count) count.textContent = `${items.length} channels • Only available in this Settings tab`;
+      grid.innerHTML = items.map(({ch,idx}) => `<button type="button" data-itis-pitis-ch="${idx}" class="p-3 rounded-xl bg-white/5 border border-white/10 text-left"><div class="w-full aspect-video rounded-lg bg-black/30 flex items-center justify-center overflow-hidden mb-2">${ch.logo ? `<img src="${heroEsc(ch.logo)}" alt="" class="max-w-full max-h-full object-contain" onerror="this.style.display='none'">` : '📺'}</div><div class="text-sm font-semibold">${heroEsc(ch.name)}</div></button>`).join('') || '<p class="col-span-2 text-sm text-slate-400 p-4">কোনো Itis Pitis চ্যানেল পাওয়া যায়নি।</p>';
+    }
+
     function isLiveActionSource(ch) {
       const sourceText = [ch && ch.sourceName, ch && ch.id]
         .concat((ch && ch.servers || []).map(sv => sv && sv.sourceName))
@@ -3461,14 +3484,12 @@ html.tv-mode :focus { outline-color:#fff; }
       const c = (cat || 'all').toLowerCase();
       if (c === 'all') return 'Live TV Channels';
       if (c === 'live action') return 'Live Action';
-      if (c === 'itis pitis') return 'Itis Pitis';
       const g = CAT_GROUPS.find(x => 'grp:' + x[0] === c);
       return g ? g[1] + ' চ্যানেল' : 'Live TV Channels';
     }
     function matchesCategory(ch, selectedCat) {
-      if (!selectedCat || selectedCat.toLowerCase() === 'all') return true;
+      if (!selectedCat || selectedCat.toLowerCase() === 'all') return !isItisPitisChannel(ch);
       if (selectedCat.trim().toLowerCase() === 'live action') return isLiveActionSource(ch);
-      if (selectedCat.trim().toLowerCase() === 'itis pitis') return (ch.category || '').trim().toLowerCase() === 'itis pitis';
       const m = /^grp:(.+)$/i.exec(selectedCat.trim());
       if (m) { const g = CAT_GROUPS.find(x => x[0] === m[1].toLowerCase()); return !!g && g[2].test(chCatText(ch)); }
       return false;
@@ -3478,12 +3499,11 @@ html.tv-mode :focus { outline-color:#fff; }
       const nav = document.getElementById('topCategoryNav');
       if (!nav) return;
       const liveActionCount = CHANNELS.filter(isLiveActionSource).length;
-      const itisPitisCount = CHANNELS.filter(c => (c.category || '').trim().toLowerCase() === 'itis pitis').length;
       const cur = (state.currentCategory || 'all').toLowerCase();
-      if (!(cur === 'all' || cur === 'live action' || cur === 'itis pitis' || CAT_GROUPS.some(g => cur === 'grp:' + g[0]))) state.currentCategory = 'all';
+      if (!(cur === 'all' || cur === 'live action' || CAT_GROUPS.some(g => cur === 'grp:' + g[0]))) state.currentCategory = 'all';
       const c2 = (state.currentCategory || 'all').toLowerCase();
       const tab = (cat, label, active) => `<button data-cat="${cat}" class="cat-tab ${active ? 'active-cat text-pink-400 font-bold' : 'text-slate-300 hover:text-white'} transition">${label}</button>`;
-      nav.innerHTML = [tab('all', `Live TV (${CHANNELS.length})`, c2 === 'all'), tab('Live Action', `Live Action (${liveActionCount})`, c2 === 'live action'), ...(itisPitisCount ? [tab('Itis Pitis', `🔒 Itis Pitis (${itisPitisCount})`, c2 === 'itis pitis')] : [])]
+      nav.innerHTML = [tab('all', `Live TV (${CHANNELS.length})`, c2 === 'all'), tab('Live Action', `Live Action (${liveActionCount})`, c2 === 'live action')]
         .concat(CAT_GROUPS.map(g => { const n = CHANNELS.filter(c => g[2].test(chCatText(c))).length; return n ? tab('grp:' + g[0], `${g[1]} (${n})`, c2 === 'grp:' + g[0]) : ''; })).join('');
     }
 
@@ -5048,7 +5068,7 @@ html.tv-mode :focus { outline-color:#fff; }
     function loadCurrentChannelInPlayer(customUrl = null, isSrvRetry = false) {
       const ch = CHANNELS[state.currentChannelIndex] || CHANNELS[0];
       if (!ch) return;
-      if (!customUrl && (ch.category || '').trim().toLowerCase() === 'itis pitis' && !unlockItisPitis()) return;
+      if (!customUrl && isItisPitisChannel(ch) && !itisPitisUnlocked && !unlockItisPitis()) return;
       try { if (window.__sarahOnPlay) window.__sarahOnPlay(ch, !!customUrl); } catch (e) {}
       if (!isSrvRetry) srvFail = 0;
 
@@ -5814,6 +5834,33 @@ html.tv-mode :focus { outline-color:#fff; }
       if (entered !== null) window.alert('ভুল Password!');
       return false;
     }
+    function initItisPitisSettingsTabs() {
+      const general = document.getElementById('settingsGeneralTab');
+      const secret = document.getElementById('settingsItisTab');
+      const generalPanel = document.getElementById('settingsGeneralPanel');
+      const secretPanel = document.getElementById('settingsItisPanel');
+      if (!general || !secret || general.dataset.bound) return;
+      general.dataset.bound = secret.dataset.bound = '1';
+      general.addEventListener('click', () => {
+        generalPanel.classList.remove('hidden'); secretPanel.classList.add('hidden');
+        general.classList.add('on'); secret.classList.remove('on');
+      });
+      secret.addEventListener('click', () => {
+        if (!unlockItisPitis()) return;
+        generalPanel.classList.add('hidden'); secretPanel.classList.remove('hidden');
+        general.classList.remove('on'); secret.classList.add('on');
+        renderItisPitisSettingsGrid();
+      });
+      const grid = document.getElementById('itisPitisSettingsGrid');
+      if (grid) grid.addEventListener('click', e => {
+        const b = e.target.closest('[data-itis-pitis-ch]');
+        if (!b) return;
+        const idx = Number(b.dataset.itisPitisCh);
+        if (!Number.isInteger(idx) || !CHANNELS[idx] || !isItisPitisChannel(CHANNELS[idx])) return;
+        state.currentChannelIndex = idx;
+        loadCurrentChannelInPlayer();
+      });
+    }
     let appMeasuredFps = 0;
 
     function appNum(idx) { return String(idx + 1).padStart(2, '0'); }
@@ -5829,6 +5876,7 @@ html.tv-mode :focus { outline-color:#fff; }
     function renderAppCats() {
       const cats = [];
       CHANNELS.forEach(ch => {
+        if (isItisPitisChannel(ch)) return;
         const c = (ch.category || 'Live TV').trim();
         if (c && !cats.some(x => x.toLowerCase() === c.toLowerCase())) cats.push(c);
       });
@@ -5843,6 +5891,7 @@ html.tv-mode :focus { outline-color:#fff; }
       const activeId = (CHANNELS[state.currentChannelIndex] || {}).id;
       const list = [];
       CHANNELS.forEach((ch, idx) => {
+        if (isItisPitisChannel(ch)) return;
         if (!channelMatchesQuery(ch, appQuery)) return;
         if (appCat === 'all') list.push({ ch, idx });
         else if (appCat === 'fav') { if (state.favorites.includes(ch.id)) list.push({ ch, idx }); }
@@ -6028,7 +6077,6 @@ html.tv-mode :focus { outline-color:#fff; }
         const b = e.target.closest('[data-app-cat]');
         if (!b) return;
         const nextAppCat = b.dataset.appCat;
-        if (nextAppCat.toLowerCase() === 'itis pitis' && !unlockItisPitis()) return;
         appCat = nextAppCat;
         renderAppCats();
         renderAppGrid();
@@ -6832,7 +6880,6 @@ html.tv-mode :focus { outline-color:#fff; }
         const tab = e.target.closest('.cat-tab');
         if (!tab) return;
         const nextCategory = tab.dataset.cat || 'all';
-        if (nextCategory.toLowerCase() === 'itis pitis' && !unlockItisPitis()) return;
         state.currentCategory = nextCategory;
         renderCategoryNavTabs();
         
