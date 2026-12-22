@@ -1719,6 +1719,21 @@ html.tv-mode :focus { outline-color:#fff; }
     #playerModal.pl-locked #playerUnlockBtn{display:flex}
     #playerModal.pl-locked #playerTopBar,#playerModal.pl-locked #playerControlBar,#playerModal.pl-locked #playerHorizontalPopup,#playerModal.pl-locked #playerServerBar,#playerModal.pl-locked #playerCenterControls{display:none!important}
     #playerModal #playerServerBar{top:calc(58px + env(safe-area-inset-top))}
+    /* Dedicated Itis Pitis player skin */
+    #playerModal.pl-itis-pitis-mode{background:radial-gradient(ellipse at top,#21132d 0%,#08080d 58%,#000 100%)}
+    #playerModal.pl-itis-pitis-mode #playerTopBar{background:linear-gradient(180deg,rgba(20,8,28,.96),rgba(20,8,28,.28),transparent);border-bottom:1px solid rgba(255,255,255,.1)}
+    #playerModal.pl-itis-pitis-mode #playerTopBar h3{color:#f5d0fe;letter-spacing:.02em}
+    #playerModal.pl-itis-pitis-mode #playerControlBar{background:linear-gradient(0deg,rgba(10,5,16,.98),rgba(32,12,42,.72),transparent);padding-top:46px}
+    #playerModal.pl-itis-pitis-mode #playerHorizontalPopup{max-width:96%;background:rgba(28,12,36,.82);border:1px solid rgba(232,121,249,.28);box-shadow:0 12px 36px rgba(0,0,0,.45)}
+    #playerModal.pl-itis-pitis-mode #playerPopupTrack{gap:8px;padding:7px}
+    #playerModal.pl-itis-pitis-mode .pl-chip{width:76px;min-height:72px;background:rgba(255,255,255,.07)}
+    #playerModal.pl-itis-pitis-mode .pl-chip.cur{background:rgba(217,70,239,.22);border-color:#e879f9}
+    #playerModal.pl-itis-pitis-mode .pl-chip .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#ec4899,#7c3aed);color:#fff;font-size:13px}
+    #playerModal.pl-itis-pitis-mode .pl-chip .nm{font-size:9px;max-width:72px}
+    #playerModal.pl-itis-pitis-mode #playerServerBar{background:rgba(25,10,32,.9);border-color:rgba(232,121,249,.25)}
+    #playerModal.pl-itis-pitis-mode #playerViewport{background:#000}
+    #playerModal.pl-itis-pitis-mode #playerFavBtn{display:none!important}
+
   </style>
   <!-- LIVE TV PLAYER MODAL (v4 • simple controls) -->
   <div id="playerModal" class="fixed inset-0 z-50 bg-black hidden flex-col select-none overflow-hidden">
@@ -3462,7 +3477,7 @@ html.tv-mode :focus { outline-color:#fff; }
       if (!grid) return;
       const items = CHANNELS.map((ch, idx) => ({ ch, idx })).filter(x => isItisPitisChannel(x.ch));
       if (count) count.textContent = `${items.length} channels • Only available in this Settings tab`;
-      grid.innerHTML = items.map(({ch,idx}) => `<button type="button" data-itis-pitis-ch="${idx}" class="p-3 rounded-xl bg-white/5 border border-white/10 text-left"><div class="w-full aspect-video rounded-lg bg-black/30 flex items-center justify-center overflow-hidden mb-2">${ch.logo ? `<img src="${heroEsc(ch.logo)}" alt="" class="max-w-full max-h-full object-contain" onerror="this.style.display='none'">` : '📺'}</div><div class="text-sm font-semibold">${heroEsc(ch.name)}</div></button>`).join('') || '<p class="col-span-2 text-sm text-slate-400 p-4">কোনো Itis Pitis চ্যানেল পাওয়া যায়নি।</p>';
+      grid.innerHTML = items.map(({ch,idx}) => `<button type="button" data-itis-pitis-ch="${idx}" class="p-3 rounded-xl bg-white/5 border border-white/10 text-left"><div class="w-full aspect-video rounded-lg bg-gradient-to-br from-fuchsia-600 via-purple-600 to-indigo-800 flex items-center justify-center overflow-hidden mb-2"><span class="text-white text-2xl font-black tracking-widest">IP</span></div><div class="text-sm font-semibold">${heroEsc(ch.name)}</div></button>`).join('') || '<p class="col-span-2 text-sm text-slate-400 p-4">কোনো Itis Pitis চ্যানেল পাওয়া যায়নি।</p>';
     }
 
     function isLiveActionSource(ch) {
@@ -4065,9 +4080,11 @@ html.tv-mode :focus { outline-color:#fff; }
         track.innerHTML = visibleChannels.map(({ch,idx}) => `
           <button data-popup-channel-index="${idx}" data-ch-id="${appEsc(String(ch.id))}" class="pl-chip">
             <div class="lg ${ch.badgeColor || ''}">
-              ${ch.logo
-                ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${appEsc(ch.logo)}" alt="" draggable="false" class="w-full h-full object-contain" onerror="logoFail(this,'block')" /><span style="display:none">${appEsc(ch.shortLabel)}</span>`
-                : `<span>${appEsc(ch.shortLabel)}</span>`
+              ${inItisPitis
+                ? '<span style="font-size:12px;font-weight:900;color:#fff;letter-spacing:1px">IP</span>'
+                : (ch.logo
+                  ? `<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${appEsc(ch.logo)}" alt="" draggable="false" class="w-full h-full object-contain" onerror="logoFail(this,'block')" /><span style="display:none">${appEsc(ch.shortLabel)}</span>`
+                  : `<span>${appEsc(ch.shortLabel)}</span>`)
               }
             </div>
             <span class="nm">${appEsc(ch.name)}</span>
@@ -5086,6 +5103,7 @@ html.tv-mode :focus { outline-color:#fff; }
       if (qualityBtn) qualityBtn.classList.toggle('hidden', !isToffeeChannel(ch));
       const dramaMode = String(ch.id) === '__sarah_drama_player__';
       $p('playerModal').classList.toggle('pl-drama-mode', dramaMode);
+      $p('playerModal').classList.toggle('pl-itis-pitis-mode', isItisPitisChannel(ch));
       $p('playerChannelTitle').textContent = customUrl ? (dramaMode ? ch.name : 'Custom Stream') : ch.name;
       const srvTag = (!customUrl && ch.servers && ch.servers.length > 1) ? ` • Server ${(ch.srv || 0) + 1}/${ch.servers.length}` : '';
       $p('playerChannelSub').textContent = `${ch.category} • ${qSel} Stream${srvTag}`;
