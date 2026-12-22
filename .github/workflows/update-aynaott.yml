@@ -1,0 +1,38 @@
+name: Auto Update Ayna OTT JSON
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-aynaott-json
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download latest Ayna OTT data
+        run: |
+          curl -fLsS --retry 3 --retry-delay 5 \
+            "https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott_data.json" \
+            -o aynaott_data.json
+          python -m json.tool aynaott_data.json > /dev/null
+
+      - name: Commit updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aynaott_data.json
+          if git diff --cached --quiet; then
+            echo "Ayna OTT JSON is already up to date"
+          else
+            git commit -m "chore: update Ayna OTT data [skip ci]"
+            git push
+          fi
