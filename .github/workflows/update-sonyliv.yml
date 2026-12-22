@@ -67,7 +67,7 @@ jobs:
               lines.append(stream)
 
           with open("sonyLiv.m3u", "w", encoding="utf-8") as f:
-              f.write("\\n".join(lines) + "\\n")
+              f.write("\n".join(lines) + "\n")
           print(f"Generated sonyLiv.m3u with {len(channels)} playable streams.")
           PY
 
