@@ -1,4 +1,4 @@
-name: Auto Update SonyLiv JSON
+name: Auto Update SonyLiv JSON and M3U
 
 on:
   schedule:
@@ -26,14 +26,59 @@ jobs:
           python -m json.tool sonyLiv_data.json > /dev/null
           python -c "import json; d=json.load(open('sonyLiv_data.json')); assert isinstance(d.get('matches'), list), 'matches list missing'"
 
-      - name: Commit updated JSON
+      - name: Generate SonyLiv M3U from JSON
+        run: |
+          python <<'PY'
+          import json
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          with open("sonyLiv_data.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          matches = data.get("matches", [])
+          lines = ["#EXTM3U"]
+          bd_time = datetime.now(ZoneInfo("Asia/Dhaka")).strftime("%Y-%m-%d %H:%M:%S")
+          lines.extend([
+              "#=================================",
+              "#  Developed by: Monirul Islam",
+              "#  Telegram: https://t.me/monirul_Islam_SM",
+              f"#  Last Updated: {bd_time} (BD Time)",
+          ])
+
+          channels = []
+          seen = set()
+          for item in matches:
+              if not isinstance(item, dict):
+                  continue
+              stream = str(item.get("stream_link") or "").strip()
+              if not stream.startswith(("http://", "https://", "rtmp://", "rtsp://")) or stream in seen:
+                  continue
+              seen.add(stream)
+              name = str(item.get("event_name") or "SonyLiv Event").replace("\\", " ").replace('"', "%22").replace("\n", " ").replace("\r", " ").strip()
+              logo = str(item.get("src") or "").replace('"', "%22").strip()
+              category = str(item.get("event_category") or "Sports").replace('"', "%22").replace("\n", " ").strip()
+              channels.append((name, logo, category, stream))
+
+          lines.append(f"#  Channels Count: {len(channels)}")
+          lines.append("#=================================")
+          for name, logo, category, stream in channels:
+              lines.append(f'#EXTINF:-1 tvg-name="{name}" tvg-logo="{logo}" group-title="{category}",{name}')
+              lines.append(stream)
+
+          with open("sonyLiv.m3u", "w", encoding="utf-8") as f:
+              f.write("\\n".join(lines) + "\\n")
+          print(f"Generated sonyLiv.m3u with {len(channels)} playable streams.")
+          PY
+
+      - name: Commit updated JSON and M3U
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sonyLiv_data.json
+          git add sonyLiv_data.json sonyLiv.m3u
           if git diff --cached --quiet; then
-            echo "SonyLiv JSON is already up to date"
+            echo "SonyLiv JSON and M3U are already up to date"
           else
-            git commit -m "chore: update SonyLiv event data [skip ci]"
+            git commit -m "chore: update SonyLiv event data and M3U [skip ci]"
             git push
           fi
