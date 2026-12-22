@@ -2564,9 +2564,15 @@ html.tv-mode :focus { outline-color:#fff; }
     function workerProxyUrl(url, headers) {
       if (!STREAM_PROXY || !url || String(url).indexOf(STREAM_PROXY) === 0) return url;
       let u = STREAM_PROXY + '?url=' + encodeURIComponent(String(url));
-      if (headers && headers.referer) u += '&referer=' + encodeURIComponent(headers.referer);
-      if (headers && headers.ua) u += '&ua=' + encodeURIComponent(headers.ua);
-      if (headers && headers.origin) u += '&origin=' + encodeURIComponent(headers.origin);
+      let hostIsToffee = false;
+      try { hostIsToffee = /toffeelive\.com$/i.test(new URL(String(url)).hostname); } catch (e) {}
+      const h = headers || {};
+      const referer = h.referer || (hostIsToffee ? 'https://toffeelive.com/' : '');
+      const ua = h.ua || (hostIsToffee ? 'Toffee (Linux;Android 14)' : '');
+      const origin = h.origin || (hostIsToffee ? 'https://toffeelive.com' : '');
+      if (referer) u += '&referer=' + encodeURIComponent(referer);
+      if (ua) u += '&ua=' + encodeURIComponent(ua);
+      if (origin) u += '&origin=' + encodeURIComponent(origin);
       return u;
     }
     function proxify(url, headers) {
@@ -4514,8 +4520,9 @@ html.tv-mode :focus { outline-color:#fff; }
         channel && channel.id, channel && channel.name
       ].filter(Boolean).join(' '));
       if (toffeeSource) {
-        if (shakaOk) return ['shaka', ...(hlsOk ? ['hls'] : []), 'native'];
-        return hlsOk ? ['hls', 'native'] : ['native'];
+        // Plain Toffee HLS should try Hls.js through the Worker first; headers/token propagate to child requests.
+        if (hlsOk) return ['hls', ...(shakaOk ? ['shaka'] : []), 'native'];
+        return shakaOk ? ['shaka', 'native'] : ['native'];
       }
       switch (type) {
         case 'drm': return shakaOk ? ['shaka', 'dash', 'hls', 'native'] : ['dash', 'hls', 'native'];
