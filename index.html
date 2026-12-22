@@ -2545,7 +2545,7 @@ html.tv-mode :focus { outline-color:#fff; }
       },
     ];
     const FETCH_TIMEOUT_MS = 14000; // ekta source atke gele baki gulo jeno na atke
-    const M3U_REFRESH_MS = 2 * 60 * 60 * 1000; // token expire hoy tai 5 min por por refresh
+    const M3U_REFRESH_MS = 15 * 60 * 1000; // Toffee signed links rotate frequently; refresh playlists every 15 minutes
 
     // Stream proxy (Cloudflare Worker). Fancode er Referer/User-Agent lage, browser eta pathate pare na.
     // Worker URL ekhane boshan ba site er link e ?proxy=https://your-worker.workers.dev joure din (browser e save thake).
@@ -4611,6 +4611,37 @@ html.tv-mode :focus { outline-color:#fff; }
       const isToffeeFailure = !!(ch && isToffeeServer(ch, failedServer));
       const failedProvider = failedServer && failedServer.sourceName ? failedServer.sourceName : (ch && ch.sourceName);
       const isSonyFailure = /sony/i.test([failedProvider, failedServer && failedServer.url].join(' '));
+      // Toffee uses short-lived signed CDN URLs. Refresh its M3U immediately on
+      // playback failure, rebuild the channel list, and retry the same channel once.
+      if (ch && isToffeeFailure && Date.now() - (window.__lastToffeeLinkRefresh || 0) > 60000) {
+        window.__lastToffeeLinkRefresh = Date.now();
+        const cid = ch.id;
+        const channelName = ch.name;
+        setPlayerStatus('Toffee link expired • নতুন লিংক আনা হচ্ছে…', 4000);
+        fetchM3UChannels().then((freshM3u) => {
+          if (Array.isArray(freshM3u) && freshM3u.length) {
+            M3U_CHANNELS = freshM3u;
+            const changed = rebuildChannels();
+            if (changed) renderAllFromChannelsJson();
+            let i = CHANNELS.findIndex(c => c.id === cid);
+            if (i < 0) i = CHANNELS.findIndex(c => c.name === channelName && isToffeeChannel(c));
+            if (i >= 0 && playerIsOpen()) {
+              state.currentChannelIndex = i;
+              srvFail = 0;
+              failStreak = 0;
+              loadCurrentChannelInPlayer();
+              return;
+            }
+          }
+          if (playerIsOpen()) showSorry();
+        }).catch(() => {
+          if (playerIsOpen()) {
+            setPlayerStatus('Toffee playlist refresh failed • পরে আবার চেষ্টা করুন', 4000);
+            showSorry();
+          }
+        });
+        return;
+      }
       if (ch && isSonyFailure && Date.now() - (window.__lastLinkRefresh || 0) > 45000) {
         window.__lastLinkRefresh = Date.now();
         const cid = ch.id;
