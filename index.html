@@ -2535,6 +2535,13 @@ html.tv-mode :focus { outline-color:#fff; }
         sourceName: 'Tapmad',
         defaultCategory: 'Sports',
         isEvent: true
+      },
+      // CS — generated JSON playlist; refreshed by GitHub Actions every 6 hours
+      {
+        url: 'https://raw.githubusercontent.com/cs87998799/cstv/main/cs_data.json',
+        prefix: 'sarah-cs-json',
+        sourceName: 'CS',
+        defaultCategory: 'CS'
       }
     ];
     let REMOTE_JSON_CHANNELS = [];
@@ -2596,17 +2603,6 @@ html.tv-mode :focus { outline-color:#fff; }
         forceCategory: true,
         noMerge: true,
         corsFallback: true,
-      },
-      // ⭐ Star — SM-IPTV web_test playlist (refresh cache every 6 hours)
-      {
-        url: 'https://raw.githubusercontent.com/sm-monirulislam/SM-IPTV/refs/heads/main/web_test.m3u',
-        prefix: 'sm-star-web-test',
-        sourceName: 'Star',
-        defaultCategory: 'Star',
-        forceCategory: true,
-        noMerge: true,
-        corsFallback: true,
-        refreshEveryMs: 6 * 60 * 60 * 1000,
       },
       // IPTV Network — auto update every hour
       {
@@ -3656,8 +3652,8 @@ html.tv-mode :focus { outline-color:#fff; }
       ['sports', '⚽ খেলা', /sport|খেলা|cricket|football|t[\s-]?sports|sony\s?ten|ptv\s?sports|bpl|ipl/i],
       ['movies', '🎬 মুভি', /movie|film|সিনেমা|cinema|hbo|cineplex|star\s?gold|sony\s?max/i],
       ['kids', '🧸 কিডস', /\bkids?\b|cartoon|শিশু|disney|nick|pogo|baby/i],
-      ['islamic', '🕌 ইসলামিক', /islam|ইসলাম|quran|কুরআন|makkah|madina|peace\s?tv|huda|\bdeen\b/i]
-      ,['star', 'Star', /\bstar\b/i]
+      ['islamic', '🕌 ইসলামিক', /islam|ইসলাম|quran|কুরআন|makkah|madina|peace\s?tv|huda|\bdeen\b/i],
+      ['cs', 'CS', /\bcs\b/i]
     ];
     function chCatText(ch) { return [ch.category, ch.name, ch.sourceName].filter(Boolean).join(' '); }
     function catTitle(cat) {
