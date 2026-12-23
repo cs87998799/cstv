@@ -3657,6 +3657,7 @@ html.tv-mode :focus { outline-color:#fff; }
       ['movies', '🎬 মুভি', /movie|film|সিনেমা|cinema|hbo|cineplex|star\s?gold|sony\s?max/i],
       ['kids', '🧸 কিডস', /\bkids?\b|cartoon|শিশু|disney|nick|pogo|baby/i],
       ['islamic', '🕌 ইসলামিক', /islam|ইসলাম|quran|কুরআন|makkah|madina|peace\s?tv|huda|\bdeen\b/i]
+      ,['star', 'Star', /\bstar\b/i]
     ];
     function chCatText(ch) { return [ch.category, ch.name, ch.sourceName].filter(Boolean).join(' '); }
     function catTitle(cat) {
