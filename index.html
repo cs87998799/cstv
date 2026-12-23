@@ -3557,7 +3557,8 @@ html.tv-mode :focus { outline-color:#fff; }
       if (count) count.textContent = items.length + " channels • Private collection";
       if (heroName) heroName.textContent = items.length ? items[0].ch.name : 'No channels available';
       if (heroPlay) { heroPlay.dataset.itisPitisCh = items.length ? String(items[0].idx) : '-1'; heroPlay.disabled = !items.length; }
-      const heroPreview = document.getElementById('itisPitisHeroPreview');\n      if (heroPreview) heroPreview.dataset.itisPitisCh = items.length ? String(items[0].idx) : '-1';
+      const heroPreview = document.getElementById('itisPitisHeroPreview');
+      if (heroPreview) heroPreview.dataset.itisPitisCh = items.length ? String(items[0].idx) : '-1';
       startItisPitisBannerPreview(items.length ? items[0].ch : null);
       grid.innerHTML = items.map(({ch,idx}) => "<button type=\"button\" data-itis-pitis-ch=\"" + idx + "\" class=\"itis-pitis-channel-card\"><div class=\"itis-pitis-card-art\"><img src=\"" + ITIS_PITIS_LOGO + "\" alt=\"Itis Pitis logo\" loading=\"lazy\" decoding=\"async\" /><span class=\"itis-pitis-live-pill\"><i></i> LIVE</span></div><div class=\"itis-pitis-card-title\">" + heroEsc(ch.name) + "</div><div class=\"itis-pitis-card-action\">▶ Watch channel</div></button>").join("") || '<p class="col-span-2 text-sm text-slate-400 p-4">কোনো Itis Pitis চ্যানেল পাওয়া যায়নি।</p>';
     }
