@@ -2597,6 +2597,17 @@ html.tv-mode :focus { outline-color:#fff; }
         noMerge: true,
         corsFallback: true,
       },
+      // ⭐ Star — SM-IPTV web_test playlist (refresh cache every 6 hours)
+      {
+        url: 'https://raw.githubusercontent.com/sm-monirulislam/SM-IPTV/refs/heads/main/web_test.m3u',
+        prefix: 'sm-star-web-test',
+        sourceName: 'Star',
+        defaultCategory: 'Star',
+        forceCategory: true,
+        noMerge: true,
+        corsFallback: true,
+        refreshEveryMs: 6 * 60 * 60 * 1000,
+      },
       // IPTV Network — auto update every hour
       {
         url: 'https://liljnnprtqwoimmsjuhy.supabase.co/storage/v1/object/public/IPTV-Network/Auto%20Update/auto_update.m3u',
