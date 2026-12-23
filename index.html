@@ -3514,6 +3514,7 @@ html.tv-mode :focus { outline-color:#fff; }
     let itisPitisPreviewHls = null;
     let itisPitisPreviewChannel = null;
     function stopItisPitisBannerPreview() {
+      if (window.__itisPitisRandomTimer) { clearInterval(window.__itisPitisRandomTimer); window.__itisPitisRandomTimer = null; }
       const video = document.getElementById('itisPitisHeroVideo');
       try { if (itisPitisPreviewHls) itisPitisPreviewHls.destroy(); } catch (e) {}
       itisPitisPreviewHls = null; itisPitisPreviewChannel = null;
@@ -3549,18 +3550,52 @@ html.tv-mode :focus { outline-color:#fff; }
     function isItisPitisChannel(ch) { return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis'; }
     function renderItisPitisSettingsGrid() {
       const grid = document.getElementById('itisPitisSettingsGrid');
-      const count = document.getElementById('itisPitisSettingsCount');
-      const heroName = document.getElementById('itisPitisHeroName');
-      const heroPlay = document.getElementById('itisPitisHeroPlay');
-      if (!grid) return;
-      const items = CHANNELS.map((ch, idx) => ({ ch, idx })).filter(x => isItisPitisChannel(x.ch));
-      if (count) count.textContent = items.length + " channels • Private collection";
-      if (heroName) heroName.textContent = items.length ? items[0].ch.name : 'No channels available';
-      if (heroPlay) { heroPlay.dataset.itisPitisCh = items.length ? String(items[0].idx) : '-1'; heroPlay.disabled = !items.length; }
       const heroPreview = document.getElementById('itisPitisHeroPreview');
-      if (heroPreview) heroPreview.dataset.itisPitisCh = items.length ? String(items[0].idx) : '-1';
-      startItisPitisBannerPreview(items.length ? items[0].ch : null);
-      grid.innerHTML = items.map(({ch,idx}) => "<button type=\"button\" data-itis-pitis-ch=\"" + idx + "\" class=\"itis-pitis-channel-card\"><div class=\"itis-pitis-card-art\"><img src=\"" + ITIS_PITIS_LOGO + "\" alt=\"Itis Pitis logo\" loading=\"lazy\" decoding=\"async\" /><span class=\"itis-pitis-live-pill\"><i></i> LIVE</span></div><div class=\"itis-pitis-card-title\">" + heroEsc(ch.name) + "</div><div class=\"itis-pitis-card-action\">▶ Watch channel</div></button>").join("") || '<p class="col-span-2 text-sm text-slate-400 p-4">কোনো Itis Pitis চ্যানেল পাওয়া যায়নি।</p>';
+      if (!grid || !heroPreview) return;
+      const items = CHANNELS.map((ch, idx) => ({ ch, idx })).filter(x => isItisPitisChannel(x.ch));
+      // Minimal video-only presentation: remove banner copy, labels and gallery.
+      let cleanStyle = document.getElementById('itisPitisVideoOnlyStyle');
+      if (!cleanStyle) {
+        cleanStyle = document.createElement('style');
+        cleanStyle.id = 'itisPitisVideoOnlyStyle';
+        cleanStyle.textContent = '#settingsItisPanel .itis-pitis-settings-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important}#settingsItisPanel .itis-pitis-hero-glow,#settingsItisPanel .itis-pitis-video-shade,#settingsItisPanel .itis-pitis-video-live,#settingsItisPanel .itis-pitis-settings-hero>.relative.z-10,#settingsItisPanel #itisPitisSettingsGrid,#settingsItisPanel .flex.items-center.justify-between.px-1{display:none!important}#settingsItisPanel #itisPitisHeroPreview{display:block!important;width:100%;height:min(68vh,440px);min-height:220px;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000;touch-action:pan-y;cursor:pointer}#settingsItisPanel #itisPitisHeroVideo{display:block!important;width:100%;height:100%;object-fit:contain;background:#000}#settingsItisPanel #itisPitisHeroPoster{display:none!important}';
+        document.head.appendChild(cleanStyle);
+      }
+      if (!items.length) { stopItisPitisBannerPreview(); heroPreview.dataset.itisPitisCh = '-1'; return; }
+      let current = items[Math.floor(Math.random() * items.length)];
+      const setRandomChannel = () => {
+        if (items.length > 1) {
+          let next = current;
+          while (next.idx === current.idx) next = items[Math.floor(Math.random() * items.length)];
+          current = next;
+        }
+        heroPreview.dataset.itisPitisCh = String(current.idx);
+        startItisPitisBannerPreview(current.ch);
+      };
+      setRandomChannel();
+      if (window.__itisPitisRandomTimer) clearInterval(window.__itisPitisRandomTimer);
+      window.__itisPitisRandomTimer = setInterval(setRandomChannel, 10000);
+      if (!heroPreview.dataset.swipeReady) {
+        heroPreview.dataset.swipeReady = '1';
+        let touchStartX = 0, touchStartY = 0, didSwipe = false;
+        heroPreview.addEventListener('touchstart', e => {
+          const t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+          touchStartX = t.clientX; touchStartY = t.clientY; didSwipe = false;
+        }, { passive:true });
+        heroPreview.addEventListener('touchend', e => {
+          const t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+          const dx = t.clientX - touchStartX, dy = t.clientY - touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            didSwipe = true; setRandomChannel(); e.preventDefault();
+          }
+        }, { passive:false });
+        heroPreview.addEventListener('click', e => {
+          if (didSwipe) { e.preventDefault(); e.stopPropagation(); didSwipe = false; }
+        }, true);
+        heroPreview.addEventListener('keydown', e => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setRandomChannel(); }
+        });
+      }
     }
 
     function isLiveActionSource(ch) {
