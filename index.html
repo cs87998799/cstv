@@ -1643,7 +1643,6 @@ html.tv-mode :focus { outline-color:#fff; }
             <img id="itisPitisHeroPoster" src="${ITIS_PITIS_LOGO}" alt="Itis Pitis channel logo" />
             <div class="itis-pitis-video-shade"></div>
             <div class="itis-pitis-video-live"><i></i> LIVE PREVIEW</div>
-            <button id="itisPitisHeroMute" type="button" class="itis-pitis-video-mute" aria-label="Toggle sound">🔇</button>
           </div>
           <div class="relative z-10 p-4 sm:p-6">
             <div class="text-xs uppercase tracking-[.25em] font-bold text-fuchsia-200">Private • Live Collection</div>
@@ -1747,7 +1746,6 @@ html.tv-mode :focus { outline-color:#fff; }
     #settingsItisPanel .itis-pitis-video-shade{position:absolute;z-index:3;inset:0;background:linear-gradient(180deg,rgba(5,3,11,.24),transparent 40%,rgba(5,3,11,.48));pointer-events:none}
     #settingsItisPanel .itis-pitis-video-live{position:absolute;z-index:4;top:12px;left:12px;background:rgba(10,8,18,.75);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 9px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.12em}
     #settingsItisPanel .itis-pitis-video-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fb7185;margin-right:5px;box-shadow:0 0 8px #fb7185}
-    #settingsItisPanel .itis-pitis-video-mute{position:absolute;z-index:5;right:12px;bottom:12px;border:1px solid rgba(255,255,255,.18);border-radius:50%;width:36px;height:36px;background:rgba(10,8,18,.72);color:white}
 
     #settingsItisPanel .itis-pitis-watch-btn{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:11px 18px;background:linear-gradient(90deg,#c026d3,#7c3aed);color:#fff;font-weight:800;font-size:13px;box-shadow:0 6px 22px rgba(168,85,247,.24)}
     #settingsItisPanel .itis-pitis-watch-btn:disabled{opacity:.45}
@@ -5955,8 +5953,6 @@ html.tv-mode :focus { outline-color:#fff; }
         renderItisPitisSettingsGrid();
       });
       const panel = document.getElementById('settingsItisPanel');
-      const mute = document.getElementById('itisPitisHeroMute');
-      if (mute) mute.addEventListener('click', e => { e.stopPropagation(); const v = document.getElementById('itisPitisHeroVideo'); if (v) { v.muted = !v.muted; mute.textContent = v.muted ? '🔇' : '🔊'; } });
       if (panel) panel.addEventListener('click', e => {
         const b = e.target.closest('[data-itis-pitis-ch]');
         if (!b) return;
