@@ -1636,17 +1636,21 @@ html.tv-mode :focus { outline-color:#fff; }
       </div>
       </div>
       <div id="settingsItisPanel" class="hidden space-y-4">
-        <div class="itis-pitis-settings-hero relative overflow-hidden rounded-3xl p-5 sm:p-7">
+        <div class="itis-pitis-settings-hero relative overflow-hidden rounded-3xl">
           <div class="itis-pitis-hero-glow"></div>
-          <div class="relative z-10 flex flex-col sm:flex-row items-center gap-5">
-            <div class="itis-pitis-hero-logo-wrap"><img id="itisPitisHeroLogo" src="${ITIS_PITIS_LOGO}" alt="Itis Pitis channel logo" /></div>
-            <div class="flex-1 text-center sm:text-left">
-              <div class="text-xs uppercase tracking-[.25em] font-bold text-fuchsia-200">Private • Live Collection</div>
-              <h2 class="text-2xl sm:text-3xl font-black mt-2 text-white">Itis Pitis</h2>
-              <p id="itisPitisHeroName" class="text-sm text-purple-100/80 mt-2">Choose a channel to start watching</p>
-              <p id="itisPitisSettingsCount" class="text-xs text-purple-200/70 mt-2">Password-protected channel collection</p>
-              <button id="itisPitisHeroPlay" type="button" data-itis-pitis-ch="0" class="itis-pitis-watch-btn mt-4">▶ Watch Featured Channel</button>
-            </div>
+          <div class="itis-pitis-live-preview relative">
+            <video id="itisPitisHeroVideo" muted autoplay playsinline webkit-playsinline preload="metadata"></video>
+            <img id="itisPitisHeroPoster" src="${ITIS_PITIS_LOGO}" alt="Itis Pitis channel logo" />
+            <div class="itis-pitis-video-shade"></div>
+            <div class="itis-pitis-video-live"><i></i> LIVE PREVIEW</div>
+            <button id="itisPitisHeroMute" type="button" class="itis-pitis-video-mute" aria-label="Toggle sound">🔇</button>
+          </div>
+          <div class="relative z-10 p-4 sm:p-6">
+            <div class="text-xs uppercase tracking-[.25em] font-bold text-fuchsia-200">Private • Live Collection</div>
+            <h2 class="text-2xl sm:text-3xl font-black mt-2 text-white">Itis Pitis</h2>
+            <p id="itisPitisHeroName" class="text-sm text-purple-100/80 mt-2">Choose a channel to start watching</p>
+            <p id="itisPitisSettingsCount" class="text-xs text-purple-200/70 mt-2">Password-protected channel collection</p>
+            <button id="itisPitisHeroPlay" type="button" data-itis-pitis-ch="0" class="itis-pitis-watch-btn mt-4">▶ Open Full Player</button>
           </div>
         </div>
         <div class="flex items-center justify-between px-1">
@@ -1735,8 +1739,16 @@ html.tv-mode :focus { outline-color:#fff; }
     /* Settings-only Itis Pitis premium gallery skin */
     #settingsItisPanel .itis-pitis-settings-hero{background:linear-gradient(125deg,#160d28 0%,#30124c 48%,#17102e 100%);border:1px solid rgba(216,180,254,.22);box-shadow:0 18px 45px rgba(88,28,135,.22)}
     #settingsItisPanel .itis-pitis-hero-glow{position:absolute;width:260px;height:260px;border-radius:50%;right:-70px;top:-110px;background:rgba(217,70,239,.2);filter:blur(55px);pointer-events:none}
-    #settingsItisPanel .itis-pitis-hero-logo-wrap{width:112px;height:112px;flex-shrink:0;border-radius:26px;padding:3px;background:linear-gradient(140deg,#f0abfc,#8b5cf6,#312e81);box-shadow:0 8px 28px rgba(192,132,252,.28)}
-    #settingsItisPanel .itis-pitis-hero-logo-wrap img{width:100%;height:100%;object-fit:cover;border-radius:23px}
+    #settingsItisPanel .itis-pitis-live-preview{height:clamp(190px,52vw,340px);background:#05030b;overflow:hidden}
+    #settingsItisPanel .itis-pitis-live-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05030b}
+    #settingsItisPanel .itis-pitis-live-preview video.has-video{z-index:2}
+    #settingsItisPanel .itis-pitis-live-preview img{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:contain;background:radial-gradient(ellipse,#32124d,#05030b);padding:22%;transition:opacity .3s}
+    #settingsItisPanel .itis-pitis-live-preview img.hidden-poster{opacity:0}
+    #settingsItisPanel .itis-pitis-video-shade{position:absolute;z-index:3;inset:0;background:linear-gradient(180deg,rgba(5,3,11,.24),transparent 40%,rgba(5,3,11,.48));pointer-events:none}
+    #settingsItisPanel .itis-pitis-video-live{position:absolute;z-index:4;top:12px;left:12px;background:rgba(10,8,18,.75);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 9px;color:#fff;font-size:9px;font-weight:900;letter-spacing:.12em}
+    #settingsItisPanel .itis-pitis-video-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fb7185;margin-right:5px;box-shadow:0 0 8px #fb7185}
+    #settingsItisPanel .itis-pitis-video-mute{position:absolute;z-index:5;right:12px;bottom:12px;border:1px solid rgba(255,255,255,.18);border-radius:50%;width:36px;height:36px;background:rgba(10,8,18,.72);color:white}
+
     #settingsItisPanel .itis-pitis-watch-btn{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:11px 18px;background:linear-gradient(90deg,#c026d3,#7c3aed);color:#fff;font-weight:800;font-size:13px;box-shadow:0 6px 22px rgba(168,85,247,.24)}
     #settingsItisPanel .itis-pitis-watch-btn:disabled{opacity:.45}
     #settingsItisPanel .itis-pitis-gallery-tag{font-size:9px;letter-spacing:.16em;font-weight:900;color:#e9d5ff;border:1px solid rgba(192,132,252,.25);background:rgba(126,34,206,.15);padding:6px 9px;border-radius:999px}
@@ -3501,6 +3513,41 @@ html.tv-mode :focus { outline-color:#fff; }
 
     // Compact category navigation: Live Action is reserved for Tapmad + SonyLIV only.
     const ITIS_PITIS_LOGO = 'data:image/jpeg;base64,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';
+    let itisPitisPreviewHls = null;
+    let itisPitisPreviewChannel = null;
+    function stopItisPitisBannerPreview() {
+      const video = document.getElementById('itisPitisHeroVideo');
+      try { if (itisPitisPreviewHls) itisPitisPreviewHls.destroy(); } catch (e) {}
+      itisPitisPreviewHls = null; itisPitisPreviewChannel = null;
+      if (video) { try { video.pause(); video.removeAttribute("src"); video.load(); } catch (e) {} video.classList.remove("has-video"); }
+      const poster = document.getElementById('itisPitisHeroPoster'); if (poster) poster.classList.remove('hidden-poster');
+    }
+    function startItisPitisBannerPreview(ch) {
+      const video = document.getElementById('itisPitisHeroVideo');
+      const poster = document.getElementById('itisPitisHeroPoster');
+      if (!video) return;
+      if (!ch) { stopItisPitisBannerPreview(); return; }
+      if (itisPitisPreviewChannel === ch.id) return;
+      stopItisPitisBannerPreview(); itisPitisPreviewChannel = ch.id;
+      const srv = (ch.servers || []).find(sv => sv && sv.url) || null;
+      const src = srv ? srv.url : ch.streamUrl;
+      if (!src) return;
+      video.muted = true; video.defaultMuted = true; video.playsInline = true;
+      const type = detectStreamType(src, srv || {});
+      if (type === "hls" && window.Hls && Hls.isSupported()) {
+        try {
+          const h = new Hls({ enableWorker:true, lowLatencyMode:false, maxBufferLength:8, maxMaxBufferLength:12, capLevelToPlayerSize:true, startLevel:0,
+            xhrSetup:(xhr,url)=>{ let target=url; const tok=extractQueryToken(src); if(tok) target=appendTokenToSubUrl(target,tok); target=workerProxyUrl(target,(srv&&(srv.hdr||srv.headers))||(ch&&(ch.hdr||ch.headers))||null); if(target!==url){try{xhr.open("GET",target,true);}catch(e){}} } });
+          itisPitisPreviewHls = h;
+          h.on(Hls.Events.ERROR,(_,d)=>{ if(d&&d.fatal&&itisPitisPreviewHls===h){ try{h.destroy();}catch(e){} itisPitisPreviewHls=null; video.classList.remove("has-video"); } });
+          h.loadSource(src); h.attachMedia(video);
+          h.on(Hls.Events.MANIFEST_PARSED,()=>video.play().then(()=>{video.classList.add("has-video"); if(poster)poster.classList.add("hidden-poster");}).catch(()=>{}));
+        } catch(e) {}
+      } else {
+        video.src = src; video.load(); video.play().then(()=>{video.classList.add("has-video"); if(poster)poster.classList.add("hidden-poster");}).catch(()=>{});
+        video.onerror=()=>{video.classList.remove("has-video"); if(poster)poster.classList.remove("hidden-poster");};
+      }
+    }
     function isItisPitisChannel(ch) { return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis'; }
     function renderItisPitisSettingsGrid() {
       const grid = document.getElementById('itisPitisSettingsGrid');
@@ -3512,6 +3559,7 @@ html.tv-mode :focus { outline-color:#fff; }
       if (count) count.textContent = items.length + " channels • Private collection";
       if (heroName) heroName.textContent = items.length ? items[0].ch.name : 'No channels available';
       if (heroPlay) { heroPlay.dataset.itisPitisCh = items.length ? String(items[0].idx) : '-1'; heroPlay.disabled = !items.length; }
+      startItisPitisBannerPreview(items.length ? items[0].ch : null);
       grid.innerHTML = items.map(({ch,idx}) => "<button type=\"button\" data-itis-pitis-ch=\"" + idx + "\" class=\"itis-pitis-channel-card\"><div class=\"itis-pitis-card-art\"><img src=\"" + ITIS_PITIS_LOGO + "\" alt=\"Itis Pitis logo\" loading=\"lazy\" decoding=\"async\" /><span class=\"itis-pitis-live-pill\"><i></i> LIVE</span></div><div class=\"itis-pitis-card-title\">" + heroEsc(ch.name) + "</div><div class=\"itis-pitis-card-action\">▶ Watch channel</div></button>").join("") || '<p class="col-span-2 text-sm text-slate-400 p-4">কোনো Itis Pitis চ্যানেল পাওয়া যায়নি।</p>';
     }
 
@@ -5899,6 +5947,7 @@ html.tv-mode :focus { outline-color:#fff; }
         generalPanel.classList.remove('hidden'); secretPanel.classList.add('hidden');
         general.classList.add('on'); secret.classList.remove('on');
       });
+      general.addEventListener('click', () => stopItisPitisBannerPreview());
       secret.addEventListener('click', () => {
         if (!unlockItisPitis()) return;
         generalPanel.classList.add('hidden'); secretPanel.classList.remove('hidden');
@@ -5906,6 +5955,8 @@ html.tv-mode :focus { outline-color:#fff; }
         renderItisPitisSettingsGrid();
       });
       const panel = document.getElementById('settingsItisPanel');
+      const mute = document.getElementById('itisPitisHeroMute');
+      if (mute) mute.addEventListener('click', e => { e.stopPropagation(); const v = document.getElementById('itisPitisHeroVideo'); if (v) { v.muted = !v.muted; mute.textContent = v.muted ? '🔇' : '🔊'; } });
       if (panel) panel.addEventListener('click', e => {
         const b = e.target.closest('[data-itis-pitis-ch]');
         if (!b) return;
