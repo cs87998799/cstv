@@ -3558,7 +3558,7 @@ html.tv-mode :focus { outline-color:#fff; }
       if (!cleanStyle) {
         cleanStyle = document.createElement('style');
         cleanStyle.id = 'itisPitisVideoOnlyStyle';
-        cleanStyle.textContent = '#settingsItisPanel .itis-pitis-settings-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important}#settingsItisPanel .itis-pitis-hero-glow,#settingsItisPanel .itis-pitis-video-shade,#settingsItisPanel .itis-pitis-video-live,#settingsItisPanel .itis-pitis-settings-hero>.relative.z-10,#settingsItisPanel #itisPitisSettingsGrid,#settingsItisPanel .flex.items-center.justify-between.px-1{display:none!important}#settingsItisPanel #itisPitisHeroPreview{display:block!important;width:100%;height:min(68vh,440px);min-height:220px;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000;touch-action:pan-y;cursor:pointer}#settingsItisPanel #itisPitisHeroVideo{display:block!important;width:100%;height:100%;object-fit:contain;background:#000}#settingsItisPanel #itisPitisHeroPoster{display:none!important}';
+        cleanStyle.textContent = '#settingsItisPanel .itis-pitis-settings-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important}#settingsItisPanel .itis-pitis-hero-glow,#settingsItisPanel .itis-pitis-video-shade,#settingsItisPanel .itis-pitis-video-live,#settingsItisPanel .itis-pitis-settings-hero>.relative.z-10,#settingsItisPanel .flex.items-center.justify-between.px-1{display:none!important}#settingsItisPanel #itisPitisSettingsGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}#settingsItisPanel .itis-pitis-channel-card{display:block;min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.055);text-align:left;transition:transform .22s ease,border-color .22s ease,background .22s ease;content-visibility:auto;contain-intrinsic-size:180px}#settingsItisPanel .itis-pitis-channel-card:active{transform:scale(.975)}#settingsItisPanel .itis-pitis-card-art{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#050505}#settingsItisPanel .itis-pitis-card-art img{display:none!important}#settingsItisPanel .itis-pitis-card-art video{display:block;width:100%;height:100%;object-fit:cover;background:#050505}#settingsItisPanel .itis-pitis-card-title{padding:9px 10px 11px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#settingsItisPanel .itis-pitis-card-action{display:none!important}@media(min-width:700px){#settingsItisPanel #itisPitisSettingsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}#settingsItisPanel #itisPitisHeroPreview{display:block!important;width:100%;height:min(68vh,440px);min-height:220px;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000;touch-action:pan-y;cursor:pointer}#settingsItisPanel #itisPitisHeroVideo{display:block!important;width:100%;height:100%;object-fit:contain;background:#000}#settingsItisPanel #itisPitisHeroPoster{display:none!important}';
         document.head.appendChild(cleanStyle);
       }
       if (!items.length) { stopItisPitisBannerPreview(); heroPreview.dataset.itisPitisCh = '-1'; return; }
@@ -3596,6 +3596,41 @@ html.tv-mode :focus { outline-color:#fff; }
           if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setRandomChannel(); }
         });
       }
+      grid.innerHTML = items.map(({ch,idx}) => {
+        const srv = (ch.servers || []).find(s => s && s.url) || null;
+        const src = srv ? srv.url : (ch.streamUrl || '');
+        return '<button type="button" data-itis-pitis-ch="' + idx + '" class="itis-pitis-channel-card"><div class="itis-pitis-card-art"><video class="itis-pitis-card-video" muted autoplay playsinline webkit-playsinline preload="none" data-preview-src="' + heroEsc(src) + '" data-preview-idx="' + idx + '"></video></div><div class="itis-pitis-card-title">' + heroEsc(ch.name) + '</div></button>';
+      }).join('') || '<p class="col-span-2 text-sm text-slate-400 p-4">কোনো Itis Pitis চ্যানেল পাওয়া যায়নি।</p>';
+      setupItisPitisCardPreviews();
+    }
+
+    function setupItisPitisCardPreviews() {
+      const videos = Array.from(document.querySelectorAll('#itisPitisSettingsGrid .itis-pitis-card-video'));
+      if (!videos.length) return;
+      if (window.__itisPitisCardObserver) window.__itisPitisCardObserver.disconnect();
+      videos.forEach(v => { if (v._itisHls) { try { v._itisHls.destroy(); } catch(e) {} v._itisHls=null; } try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e) {} v.dataset.started='0'; });
+      const startCard = video => {
+        if (video.dataset.started === '1') return;
+        const src=video.dataset.previewSrc; if(!src) return;
+        video.dataset.started='1';
+        const ch=CHANNELS[Number(video.dataset.previewIdx)];
+        const srv=(ch && ch.servers || []).find(s=>s && s.url) || null;
+        const type=detectStreamType(src,srv || {});
+        if(type==='hls' && window.Hls && Hls.isSupported()){
+          try {
+            const h=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:4,maxMaxBufferLength:6,capLevelToPlayerSize:true,startLevel:0,
+              xhrSetup:(xhr,url)=>{let target=url;const tok=extractQueryToken(src);if(tok)target=appendTokenToSubUrl(target,tok);target=workerProxyUrl(target,(srv&&(srv.hdr||srv.headers))||(ch&&(ch.hdr||ch.headers))||null);if(target!==url){try{xhr.open('GET',target,true);}catch(e){}}}});
+            video._itisHls=h;h.loadSource(src);h.attachMedia(video);
+            h.on(Hls.Events.MANIFEST_PARSED,()=>{if(video.isConnected)video.play().catch(()=>{});});
+            h.on(Hls.Events.ERROR,(_,d)=>{if(d&&d.fatal&&video._itisHls===h){try{h.destroy();}catch(e){}video._itisHls=null;video.dataset.started='0';}});
+          } catch(e){video.dataset.started='0';}
+        } else {video.src=src;video.load();video.play().catch(()=>{});}
+      };
+      const stopCard = video => {if(video._itisHls){try{video._itisHls.destroy();}catch(e){}video._itisHls=null;}try{video.pause();video.removeAttribute('src');video.load();}catch(e){}video.dataset.started='0';};
+      if('IntersectionObserver' in window){
+        window.__itisPitisCardObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)startCard(entry.target);else stopCard(entry.target);}),{root:null,rootMargin:'80px',threshold:0.01});
+        videos.forEach(v=>window.__itisPitisCardObserver.observe(v));
+      } else videos.slice(0,4).forEach(startCard);
     }
 
     function isLiveActionSource(ch) {
