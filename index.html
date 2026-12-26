@@ -6021,7 +6021,7 @@ html.tv-mode :focus { outline-color:#fff; }
       function paint(){ display.textContent = entered ? '●'.repeat(entered.length) : '••••'; }
       function finish(ok){
         modal.remove();
-        if(ok){ itisPitisUnlocked=true; const sp=document.getElementById('settingsItisPanel'); if(sp && !sp.classList.contains('hidden')) renderItisPitisSettingsGrid(); else loadCurrentChannelInPlayer(); }
+        if(ok){ itisPitisUnlocked=true; const sp=document.getElementById('settingsItisPanel'); if(sp){ const gp=document.getElementById('settingsGeneralPanel'); const gt=document.getElementById('settingsGeneralTab'); const st=document.getElementById('settingsItisTab'); if(gp) gp.classList.add('hidden'); sp.classList.remove('hidden'); if(gt) gt.classList.remove('on'); if(st) st.classList.add('on'); renderItisPitisSettingsGrid(); } else loadCurrentChannelInPlayer(); }
         else if(entered.length) window.alert('ভুল Password!');
       }
       ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{
