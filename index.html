@@ -6009,9 +6009,28 @@ html.tv-mode :focus { outline-color:#fff; }
     const ITIS_PITIS_PASSWORD = '6969';
     function unlockItisPitis() {
       if (itisPitisUnlocked) return true;
-      const entered = window.prompt('Itis Pitis খুলতে Password দিন:');
-      if (entered === ITIS_PITIS_PASSWORD) { itisPitisUnlocked = true; return true; }
-      if (entered !== null) window.alert('ভুল Password!');
+      if (document.getElementById('itisPitisPinModal')) return false;
+      let entered = '';
+      const modal = document.createElement('div');
+      modal.id = 'itisPitisPinModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(3,5,15,.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+      modal.innerHTML = '<div style="width:min(340px,100%);background:#17152b;border:1px solid #a855f7;border-radius:24px;padding:22px;color:white;text-align:center;box-shadow:0 20px 70px #0008"><div style="font-size:24px;font-weight:900;margin-bottom:8px">🔒 Itis Pitis</div><div style="font-size:13px;color:#c4b5fd;margin-bottom:16px">Password দিন</div><div id="itisPitisPinDisplay" style="height:48px;border-radius:12px;background:#0b0a18;border:1px solid #514477;display:flex;align-items:center;justify-content:center;font-size:26px;letter-spacing:12px;margin-bottom:16px">••••</div><div id="itisPitisPinKeys" style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px"></div><button id="itisPitisPinCancel" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;background:#343047;color:white;font-weight:700">Cancel</button></div>';
+      document.body.appendChild(modal);
+      const display = modal.querySelector('#itisPitisPinDisplay');
+      const keys = modal.querySelector('#itisPitisPinKeys');
+      function paint(){ display.textContent = entered ? '●'.repeat(entered.length) : '••••'; }
+      function finish(ok){
+        modal.remove();
+        if(ok){ itisPitisUnlocked=true; const sp=document.getElementById('settingsItisPanel'); if(sp && !sp.classList.contains('hidden')) renderItisPitisSettingsGrid(); else loadCurrentChannelInPlayer(); }
+        else if(entered.length) window.alert('ভুল Password!');
+      }
+      ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{
+        const b=document.createElement('button'); b.type='button'; b.textContent=k;
+        b.style.cssText='height:52px;border-radius:13px;background:linear-gradient(135deg,#6d28d9,#9333ea);color:white;font-size:22px;font-weight:800;border:1px solid #c084fc;cursor:pointer';
+        b.addEventListener('click',()=>{ if(k==='⌫') entered=entered.slice(0,-1); else if(k==='✓'){finish(entered===ITIS_PITIS_PASSWORD);return;} else if(entered.length<8) entered+=k; paint(); if(entered===ITIS_PITIS_PASSWORD) finish(true); }); keys.appendChild(b);
+      });
+      modal.querySelector('#itisPitisPinCancel').addEventListener('click',()=>modal.remove());
+      paint();
       return false;
     }
     function initItisPitisSettingsTabs() {
