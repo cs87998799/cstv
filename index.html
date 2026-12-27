@@ -3668,7 +3668,7 @@ html.tv-mode :focus { outline-color:#fff; }
         wallHead = document.createElement('div');
         wallHead.id = 'itisPitisWallHeading';
         wallHead.className = 'itis-pitis-section-heading';
-        wallHead.innerHTML = '<div><span class="itis-pitis-eyebrow">SARAH TV • PRIVATE COLLECTION</span><h3>Live Preview Wall</h3><p>এক নজরে একাধিক লাইভ চ্যানেল</p></div><span class="itis-pitis-wall-count">' + items.length + ' LIVE</span>';
+        wallHead.innerHTML = '<div><span class="itis-pitis-eyebrow">✦ ITIS PITIS</span><h3>LIVE</h3></div><span class="itis-pitis-wall-count">' + items.length + ' LIVE</span>';
         grid.parentNode.insertBefore(wallHead, grid);
       } else {
         const count = wallHead.querySelector('.itis-pitis-wall-count'); if (count) count.textContent = items.length + ' LIVE';
@@ -3678,7 +3678,7 @@ html.tv-mode :focus { outline-color:#fff; }
         recentSection = document.createElement('section');
         recentSection.id = 'itisPitisRecentSection';
         recentSection.className = 'itis-pitis-recent-section';
-        recentSection.innerHTML = '<div class="itis-pitis-section-heading compact"><div><span class="itis-pitis-eyebrow">PICK UP WHERE YOU LEFT OFF</span><h3>Recently Watched</h3></div><span class="itis-pitis-recent-dot">●</span></div><div id="itisPitisRecentGrid" class="itis-pitis-recent-grid"></div>';
+        recentSection.innerHTML = '<div class="itis-pitis-section-heading compact"><div><span class="itis-pitis-eyebrow">◷ RECENT</span></div><span class="itis-pitis-recent-dot">●</span></div><div id="itisPitisRecentGrid" class="itis-pitis-recent-grid"></div>';
         grid.parentNode.insertBefore(recentSection, grid);
       }
       renderItisPitisRecentlyWatched();
@@ -3711,6 +3711,29 @@ html.tv-mode :focus { outline-color:#fff; }
           #settingsItisPanel .itis-pitis-recent-live{position:absolute!important;right:6px!important;top:5px!important;font-size:6px!important;letter-spacing:.1em!important;color:#f9a8d4!important}
           @media(hover:hover){#settingsItisPanel .itis-pitis-channel-card:hover{transform:translateY(-3px)!important;border-color:rgba(196,181,253,.45)!important;box-shadow:0 16px 34px rgba(124,58,237,.16)!important}}
           @media(prefers-reduced-motion:reduce){#settingsItisPanel .itis-pitis-channel-card,#settingsItisPanel .itis-pitis-recent-card{transition:none!important}}
+        `;
+        cinemaStyle.textContent += `
+          /* Compact, cleaner cinematic refinement */
+          #settingsItisPanel{padding-top:4px!important}
+          #settingsItisPanel .itis-pitis-section-heading{margin:10px 2px 8px!important;align-items:center!important}
+          #settingsItisPanel .itis-pitis-section-heading h3{font-size:13px!important;letter-spacing:.12em!important;margin:2px 0 0!important}
+          #settingsItisPanel .itis-pitis-section-heading p{display:none!important}
+          #settingsItisPanel .itis-pitis-eyebrow{font-size:8px!important;letter-spacing:.16em!important}
+          #settingsItisPanel .itis-pitis-wall-count{padding:5px 8px!important;font-size:8px!important}
+          #settingsItisPanel #itisPitisSettingsGrid{gap:8px!important;margin-top:8px!important}
+          #settingsItisPanel .itis-pitis-channel-card{border-radius:13px!important;position:relative!important;isolation:isolate!important;box-shadow:0 8px 20px rgba(0,0,0,.28)!important}
+          #settingsItisPanel .itis-pitis-card-art{aspect-ratio:16/9!important}
+          #settingsItisPanel .itis-pitis-card-art video{transform:scale(1.015)!important;transition:transform .45s ease,filter .35s ease!important;filter:saturate(1.08) contrast(1.04)!important}
+          #settingsItisPanel .itis-pitis-card-title{font-size:11px!important;padding:8px 9px!important;letter-spacing:.01em!important;background:linear-gradient(180deg,rgba(12,10,20,.45),rgba(12,10,20,.92))!important}
+          #settingsItisPanel .itis-pitis-recent-section{margin:12px 0 4px!important;padding:10px!important;border-radius:15px!important}
+          #settingsItisPanel .itis-pitis-recent-section .itis-pitis-section-heading{margin:0 0 7px!important}
+          #settingsItisPanel .itis-pitis-recent-grid{gap:7px!important}
+          #settingsItisPanel .itis-pitis-recent-card{min-width:112px!important;min-height:48px!important;padding:8px!important;border-radius:11px!important}
+          #settingsItisPanel .itis-pitis-recent-play{width:24px!important;height:24px!important;font-size:9px!important}
+          #settingsItisPanel .itis-pitis-recent-name{font-size:9px!important;max-width:88px!important}
+          #settingsItisPanel .itis-pitis-recent-live{font-size:5px!important}
+          @media(hover:hover){#settingsItisPanel .itis-pitis-channel-card:hover video{transform:scale(1.06)!important;filter:saturate(1.2) contrast(1.08)!important}}
+          @media(prefers-reduced-motion:reduce){#settingsItisPanel .itis-pitis-card-art video{transition:none!important}}
         `;
         document.head.appendChild(cinemaStyle);
       }
