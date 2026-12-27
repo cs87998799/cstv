@@ -2806,7 +2806,7 @@ html.tv-mode :focus { outline-color:#fff; }
           if (source && source.clean) name = name.replace(/\s*\((?:1080p|720p|576p|480p|360p|Not 24\/7|Geo-blocked)\)/gi, ' ').replace(/\s*\[(?:Not 24\/7|Geo-blocked)\]/gi, ' ').replace(/\s+/g, ' ').trim() || name;
           let category = (meta && meta.group) || defaultCat;
           if (/^(undefined|uncategori[sz]ed|general)$/i.test(category)) category = defaultCat;
-          if (source && source.forceCategory) category = (source.prefix === 'iptv-network-auto' && (/^(adult|adults|adult name|itis pitis)$/i.test(String(meta && meta.group || '').trim()) || /(?:^|[^a-z])(danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)(?:$|[^a-z])/i.test(String(name || '')))) ? 'Itis Pitis' : defaultCat;
+          if (source && source.forceCategory) category = (source.prefix === 'iptv-network-auto' && (/^(adult|adults|adult name|itis pitis)$/i.test(String(meta && meta.group || '').trim()) || /^(?:mycamtv|m3u\.com)/i.test(String(name || '').trim()) || /(?:^|[^a-z])(danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)(?:$|[^a-z])/i.test(String(name || '')))) ? 'Itis Pitis' : defaultCat;
           const short = name.split('|')[0].trim();
           const vs = short.match(/^(.+?)\s+vs\s+(.+?)(?:\s+-|$)/i);
           const activeDrm = (meta && meta.drm && (Object.keys(meta.drm.clearKeys).length || meta.drm.licenseUrl)) ? meta.drm : null;
@@ -3617,7 +3617,7 @@ html.tv-mode :focus { outline-color:#fff; }
         video.onerror=()=>{video.classList.remove("has-video"); if(poster)poster.classList.remove("hidden-poster");};
       }
     }
-    function isItisPitisChannel(ch) { const name = cleanTxt(ch && ch.name).toLowerCase(); return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis' || /(?:^|[^a-z])(?:danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)(?:$|[^a-z])/.test(name); }
+    function isItisPitisChannel(ch) { const name = cleanTxt(ch && ch.name).toLowerCase(); return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis' || /^(?:mycamtv|m3u\.com)/i.test(name.trim()) || /(?:^|[^a-z])(?:danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)(?:$|[^a-z])/.test(name); }
     function renderItisPitisSettingsGrid() {
       const grid = document.getElementById('itisPitisSettingsGrid');
       const heroPreview = document.getElementById('itisPitisHeroPreview');
