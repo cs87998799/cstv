@@ -3580,7 +3580,7 @@ html.tv-mode :focus { outline-color:#fff; }
       if (!src) return;
       video.muted = true; video.defaultMuted = true; video.playsInline = true;
       const type = detectStreamType(src, srv || {});
-      const proxySrc = workerProxyUrl(src, (srv && (srv.hdr || srv.headers)) || (ch && (ch.hdr || ch.headers)) || null);
+      const proxySrc = /itis-pitis-stream-proxy\\.cs87998799\\.workers\\.dev/i.test(src) ? src : workerProxyUrl(src, (srv && (srv.hdr || srv.headers)) || (ch && (ch.hdr || ch.headers)) || null);
       const showPlaying = () => { video.classList.add("has-video"); if (poster) poster.classList.add("hidden-poster"); };
       if (type === "ts" || type === "flv") {
         loadScriptOnce('mpegts').then(() => {
