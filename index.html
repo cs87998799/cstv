@@ -3559,7 +3559,9 @@ html.tv-mode :focus { outline-color:#fff; }
     let itisPitisPreviewHls = null;
     let itisPitisPreviewTs = null;
     let itisPitisPreviewChannel = null;
+    let itisPitisPreviewToken = 0;
     function stopItisPitisBannerPreview() {
+      itisPitisPreviewToken++;
       if (window.__itisPitisRandomTimer) { clearInterval(window.__itisPitisRandomTimer); window.__itisPitisRandomTimer = null; }
       const video = document.getElementById('itisPitisHeroVideo');
       try { if (itisPitisPreviewHls) itisPitisPreviewHls.destroy(); } catch (e) {}
@@ -3574,40 +3576,55 @@ html.tv-mode :focus { outline-color:#fff; }
       if (!video) return;
       if (!ch) { stopItisPitisBannerPreview(); return; }
       if (itisPitisPreviewChannel === ch.id) return;
-      stopItisPitisBannerPreview(); itisPitisPreviewChannel = ch.id;
+      stopItisPitisBannerPreview();
+      const token = itisPitisPreviewToken;
+      itisPitisPreviewChannel = ch.id;
       const srv = (ch.servers || []).find(sv => sv && sv.url) || null;
       const src = srv ? srv.url : ch.streamUrl;
       if (!src) return;
-      video.muted = true; video.defaultMuted = true; video.playsInline = true;
+      video.muted = true; video.defaultMuted = true; video.autoplay = true; video.playsInline = true;
+      video.setAttribute('playsinline',''); video.setAttribute('webkit-playsinline','');
+      const headers = (srv && (srv.hdr || srv.headers)) || ch.hdr || ch.headers || null;
       const type = detectStreamType(src, srv || {});
-      const proxySrc = /itis-pitis-stream-proxy\\.cs87998799\\.workers\\.dev/i.test(src) ? src : workerProxyUrl(src, (srv && (srv.hdr || srv.headers)) || (ch && (ch.hdr || ch.headers)) || null);
-      const showPlaying = () => { video.classList.add("has-video"); if (poster) poster.classList.add("hidden-poster"); };
+      const proxySrc = /itis-pitis-stream-proxy\.cs87998799\.workers\.dev/i.test(src) ? src : workerProxyUrl(src, headers);
+      const isCurrent = () => token === itisPitisPreviewToken && itisPitisPreviewChannel === ch.id;
+      const showPlaying = () => { if (!isCurrent()) return; video.classList.add("has-video"); if (poster) poster.classList.add("hidden-poster"); };
+      const showFallback = () => { if (!isCurrent()) return; video.classList.remove("has-video"); if (poster) poster.classList.remove("hidden-poster"); };
+      video.onplaying = showPlaying;
+      video.onerror = showFallback;
       if (type === "ts" || type === "flv") {
         loadScriptOnce('mpegts').then(() => {
-          if (itisPitisPreviewChannel !== ch.id || !window.mpegts || !mpegts.isSupported()) return;
+          if (!isCurrent() || !window.mpegts || !mpegts.isSupported()) return;
           try {
             const p = mpegts.createPlayer({ type: type === "flv" ? "flv" : "mpegts", isLive: true, url: proxySrc },
-              { enableWorker: true, liveBufferLatencyChasing: true, lazyLoad: false, liveBufferMaxLatency: 8, liveBufferMinLatency: 1.5 });
-            itisPitisPreviewTs = p;
-            p.attachMediaElement(video);
-            p.on(mpegts.Events.ERROR, () => { if (itisPitisPreviewTs === p) { video.classList.remove("has-video"); if (poster) poster.classList.remove("hidden-poster"); } });
-            p.on(mpegts.Events.LOADING_COMPLETE, showPlaying);
-            p.load();
-            const playPromise = p.play(); if (playPromise && playPromise.then) playPromise.then(showPlaying).catch(() => {});
-          } catch (e) { video.classList.remove("has-video"); }
-        }).catch(() => {});
-      } else if (type === "hls" && window.Hls && Hls.isSupported()) {
-        try {
-          const h = new Hls({ enableWorker:true, lowLatencyMode:true, maxBufferLength:5, maxMaxBufferLength:8, capLevelToPlayerSize:true, startLevel:0,
-            xhrSetup:(xhr,url)=>{ let target=workerProxyUrl(url,(srv&&(srv.hdr||srv.headers))||(ch&&(ch.hdr||ch.headers))||null); if(target!==url){try{xhr.open("GET",target,true);}catch(e){}} } });
-          itisPitisPreviewHls = h;
-          h.on(Hls.Events.ERROR,(_,d)=>{ if(d&&d.fatal&&itisPitisPreviewHls===h){ try{h.destroy();}catch(e){} itisPitisPreviewHls=null; video.classList.remove("has-video"); } });
-          h.loadSource(src); h.attachMedia(video);
-          h.on(Hls.Events.MANIFEST_PARSED,()=>video.play().then(showPlaying).catch(()=>{}));
-        } catch(e) {}
+              { enableWorker: true, liveBufferLatencyChasing: true, lazyLoad: true, liveBufferMaxLatency: 6, liveBufferMinLatency: 1 });
+            itisPitisPreviewTs = p; p.attachMediaElement(video);
+            p.on(mpegts.Events.ERROR, showFallback);
+            p.on(mpegts.Events.MEDIA_INFO, () => { if (isCurrent()) p.play().catch(()=>{}); });
+            p.load(); Promise.resolve(p.play()).then(showPlaying).catch(()=>{});
+          } catch (e) { showFallback(); }
+        }).catch(showFallback);
+      } else if (type === "hls") {
+        const nativeHls = video.canPlayType('application/vnd.apple.mpegurl');
+        if (nativeHls) {
+          video.src = proxySrc; video.load(); video.play().then(showPlaying).catch(()=>{});
+        } else {
+          loadScriptOnce('hls').then(() => {
+            if (!isCurrent() || !window.Hls || !Hls.isSupported()) { showFallback(); return; }
+            try {
+              const h = new Hls({ enableWorker:true, lowLatencyMode:true, maxBufferLength:8, maxMaxBufferLength:12,
+                backBufferLength:10, capLevelToPlayerSize:true, startLevel:-1, liveSyncDurationCount:3,
+                xhrSetup:(xhr,url)=>{ const target=workerProxyUrl(url,headers); if(target!==url){try{xhr.open("GET",target,true);}catch(e){}} }
+              });
+              itisPitisPreviewHls = h;
+              h.on(Hls.Events.ERROR,(_,d)=>{ if(d && d.fatal && isCurrent()){ try{h.destroy();}catch(e){} if(itisPitisPreviewHls===h) itisPitisPreviewHls=null; showFallback(); }});
+              h.on(Hls.Events.MANIFEST_PARSED,()=>{ if(isCurrent()) video.play().then(showPlaying).catch(()=>{}); });
+              h.loadSource(src); h.attachMedia(video);
+            } catch(e) { showFallback(); }
+          }).catch(showFallback);
+        }
       } else {
         video.src = proxySrc; video.load(); video.play().then(showPlaying).catch(()=>{});
-        video.onerror=()=>{video.classList.remove("has-video"); if(poster)poster.classList.remove("hidden-poster");};
       }
     }
     function isItisPitisChannel(ch) { return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis'; }
@@ -4610,7 +4627,8 @@ html.tv-mode :focus { outline-color:#fff; }
     let engineTimer = null;
     const SCRIPT_URLS = {
       dash: 'https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js',
-      mpegts: 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js'
+      mpegts: 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js',
+      hls: 'https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js'
     };
     const _scriptCache = {};
     function loadScriptOnce(key) {
@@ -11665,5 +11683,18 @@ add('bot',esc('আসসালামু আলাইকুম! আমি সা�
 }
 </style>
 
+
+<style id="itis-pitis-live-fix-v3">
+/* Stable live preview + refined compact cinema UI */
+#settingsItisPanel #itisPitisHeroPreview{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#24133b,#05060c 72%)!important;border:1px solid rgba(196,181,253,.18)!important;border-radius:20px!important;overflow:hidden!important;box-shadow:0 18px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.08)!important}
+#settingsItisPanel #itisPitisHeroVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain!important;background:#05060c!important}
+#settingsItisPanel #itisPitisHeroVideo.has-video{z-index:2}
+#settingsItisPanel .itis-pitis-video-live{z-index:4!important;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16)!important}
+#settingsItisPanel #itisPitisSettingsGrid{gap:12px!important}
+#settingsItisPanel .itis-pitis-channel-card{border-radius:17px!important;background:linear-gradient(150deg,#191627,#0c0e17)!important;border:1px solid rgba(196,181,253,.16)!important;box-shadow:0 9px 24px rgba(0,0,0,.22)!important}
+#settingsItisPanel .itis-pitis-card-art{aspect-ratio:16/9!important;background:radial-gradient(ellipse at center,#28203a,#080910 78%)!important}
+#settingsItisPanel .itis-pitis-card-title{font-size:12px!important;letter-spacing:.01em}
+@media(min-width:700px){#settingsItisPanel #itisPitisSettingsGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}}
+</style>
 </body>
 </html>
