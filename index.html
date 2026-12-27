@@ -4371,7 +4371,7 @@ html.tv-mode :focus { outline-color:#fff; }
       if(document.getElementById('homeChannelPreviewStyles')) return;
       const st=document.createElement('style'); st.id='homeChannelPreviewStyles';
       st.textContent=`
-        .home-live-card{width:112px!important;min-width:112px!important;align-items:stretch!important}\n        .home-hero-preview-card{width:100%;min-width:100%;padding:0;position:relative;overflow:hidden;border-radius:26px;background:#05060b;border:1px solid rgba(255,255,255,.13);box-shadow:0 16px 38px rgba(0,0,0,.34)}\n        #homeHeroPreviewTrack .home-preview-frame{aspect-ratio:16/9;border-radius:25px;border:0;box-shadow:none}
+        .home-live-card{width:112px!important;min-width:112px!important;align-items:stretch!important}\n        #homeHeroPreviewTrack .home-live-card{width:100%!important;min-width:100%!important;flex:0 0 100%!important;max-width:100%!important;align-items:stretch!important}\n        .home-hero-preview-card{width:100%;min-width:100%;padding:0;position:relative;overflow:hidden;border-radius:26px;background:#05060b;border:1px solid rgba(255,255,255,.13);box-shadow:0 16px 38px rgba(0,0,0,.34)}\n        #homeHeroPreviewTrack .home-preview-frame{aspect-ratio:16/9;border-radius:25px;border:0;box-shadow:none}
         #homeHeroPreviewTrack .home-preview-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,4,12,.62),rgba(2,4,12,.08) 72%),linear-gradient(0deg,rgba(2,4,12,.7),transparent 55%);pointer-events:none}
         #homeHeroPreviewTrack .home-hero-preview-card{scroll-snap-align:center}
         #homeHeroPreviewTrack .home-hero-preview-card>span:not(.home-preview-frame){position:absolute;z-index:4;left:18px;bottom:16px;text-shadow:0 2px 12px #000}
