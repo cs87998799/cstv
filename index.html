@@ -4300,6 +4300,23 @@ html.tv-mode :focus { outline-color:#fff; }
       videos.forEach(v => { if (!v.dataset.homeObserved) { v.dataset.homeObserved='1'; HOME_PREVIEW.observer.observe(v); } });
     }
 
+    if (!window.__homePreviewLifecycle) {
+      window.__homePreviewLifecycle = true;
+      setInterval(() => {
+        const home = document.getElementById('viewHome');
+        const blocked = document.hidden || !home || home.classList.contains('hidden') || (typeof playerIsOpen === 'function' && playerIsOpen());
+        if (blocked) {
+          Array.from(HOME_PREVIEW.active.keys()).forEach(stopHomePreview);
+          return;
+        }
+        document.querySelectorAll('#liveTvCirclesTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]').forEach(v => {
+          if (HOME_PREVIEW.active.size >= HOME_PREVIEW.max) return;
+          const r = v.getBoundingClientRect();
+          if (r.width && r.height && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth) startHomePreview(v);
+        });
+      }, 2500);
+    }
+
     function buildChannelCardHtml(ch, idx) {
       return `
         <button data-play-channel="${ch.id}" class="home-live-card channel-ring relative flex-shrink-0 flex flex-col items-center group snap-start-item focus:outline-none">
@@ -4317,7 +4334,7 @@ html.tv-mode :focus { outline-color:#fff; }
         .home-preview-frame{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#080a12;border:1px solid rgba(255,255,255,.12);box-shadow:0 5px 16px rgba(0,0,0,.24)}
         .home-preview-frame img,.home-preview-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .home-preview-frame img{z-index:1;object-fit:contain;padding:22%;background:linear-gradient(135deg,#211638,#080a12);opacity:1;transition:opacity .25s}
-        .home-preview-frame video{z-index:2;background:#050505}
+        .home-preview-frame video{z-index:2;background:#050505;opacity:0;transition:opacity .25s}.home-preview-frame video.is-playing{opacity:1}
         .home-preview-frame video.is-playing+ .home-preview-live{opacity:1}
         .home-preview-live{position:absolute;z-index:3;left:6px;top:6px;padding:3px 6px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff;font-size:7px;font-weight:900;letter-spacing:.08em}
         .home-preview-frame:has(video.is-playing) img{opacity:0}
