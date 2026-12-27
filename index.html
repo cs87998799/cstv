@@ -3110,7 +3110,7 @@ html.tv-mode :focus { outline-color:#fff; }
         base.isEvent = ordered.some(m => m.isEvent);
         base.heroLive = ordered.some(m => m.heroLive);
         base.name = cleanTxt(base.name).replace(/\s[-–—]\s*\d+\s*$/, '') || 'Channel';
-        base.category = (ordered.some(m => /^(?:itis\s*pitis|adult|adults|private)$/i.test(cleanTxt(m.category)) || /itis\s*pitis/i.test(String(m.sourceName || ''))) || /^(?:mycam(?:tv)?|m3u)/i.test(cleanTxt(base.name))) ? 'Itis Pitis' : (ordered.some(m => /ayna/i.test(String(m.sourceName || '') + ' ' + String(m.id || ''))) ? 'Ayna OTT' : (ordered.some(m => /^akash$/i.test(String(m.sourceName || ''))) ? 'Akash' : (base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Toffee' : canonCategory(cleanTxt(base.category), base.name)))));
+        base.category = (ordered.some(m => /^(?:itis\s*pitis|adult|adults|private)$/i.test(cleanTxt(m.category)) || /itis\s*pitis/i.test(String(m.sourceName || ''))) || /^(?:mycam(?:tv)?|m3u)/i.test(cleanTxt(base.name)) || /^(?:danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)$/i.test(cleanTxt(base.name))) ? 'Itis Pitis' : (ordered.some(m => /ayna/i.test(String(m.sourceName || '') + ' ' + String(m.id || ''))) ? 'Ayna OTT' : (ordered.some(m => /^akash$/i.test(String(m.sourceName || ''))) ? 'Akash' : (base.separateSource === 'ticktack' ? 'Ticktack' : (servers.some(sv => isToffeeServer(base, sv)) || isToffeeChannel(base) ? 'Toffee' : canonCategory(cleanTxt(base.category), base.name)))));
         base.shortLabel = cleanTxt(base.shortLabel) || base.name.slice(0, 8);
         base.subLabel = cleanTxt(base.subLabel);
         base.ticker = cleanTxt(base.ticker);
@@ -3617,7 +3617,7 @@ html.tv-mode :focus { outline-color:#fff; }
         video.onerror=()=>{video.classList.remove("has-video"); if(poster)poster.classList.remove("hidden-poster");};
       }
     }
-    function isItisPitisChannel(ch) { return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis'; }
+    function isItisPitisChannel(ch) { const name = cleanTxt(ch && ch.name).toLowerCase(); return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis' || /^(?:danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)$/.test(name); }
     function renderItisPitisSettingsGrid() {
       const grid = document.getElementById('itisPitisSettingsGrid');
       const heroPreview = document.getElementById('itisPitisHeroPreview');
