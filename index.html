@@ -1411,7 +1411,7 @@ html.tv-mode :focus { outline-color:#fff; }
       <!-- LIVE CHANNEL HERO PREVIEWS -->
       <section id="homeHeroPreviewSection" class="px-4 space-y-3">
         <div class="flex items-center justify-between">
-          <div><h3 class="text-base sm:text-lg font-bold tracking-tight text-white">Live Channel Previews</h3><p class="text-[10px] text-slate-400 mt-0.5">বাংলাদেশি • Hindi • Indian Bangla • Sports</p></div>
+          <div><h3 class="text-base sm:text-lg font-bold tracking-tight text-white">Live Channel Preview</h3><p class="text-[10px] text-slate-400 mt-0.5">বাংলাদেশি • Hindi • Indian Bangla • Sports</p></div>
           <span id="homeHeroPreviewCount" class="text-[10px] font-semibold text-slate-300 rounded-full bg-white/10 px-2.5 py-1">0 LIVE</span>
         </div>
         <div id="homeHeroPreviewTrack" class="flex gap-3 overflow-x-auto no-scrollbar snap-x-mandatory pb-2" style="scrollbar-width:none"></div>
@@ -4279,7 +4279,7 @@ html.tv-mode :focus { outline-color:#fff; }
       }
       const esc = heroEsc;
       track.innerHTML = selected.map((ch,i) => `
-        <button data-play-channel="${esc(ch.id)}" class="home-hero-preview-card snap-start-item flex-shrink-0 text-left focus:outline-none">
+        <button data-play-channel="${esc(ch.id)}" class="home-hero-preview-card home-live-card snap-start-item flex-shrink-0 text-left focus:outline-none">
           ${homeChannelPreviewHtml(ch,i)}
           <span class="block text-xs font-bold text-white mt-2 truncate">${esc(ch.name)}</span>
           <span class="block text-[9px] text-slate-400 mt-0.5">${esc(homeHeroPreviewGroup(ch))}</span>
@@ -4305,7 +4305,7 @@ html.tv-mode :focus { outline-color:#fff; }
         if (!first || first === video) break;
         stopHomePreview(first);
       }
-      const card = video.closest('.home-live-card');
+      const card = video.closest('[data-play-channel]');
       const chId = card && card.dataset.playChannel;
       const ch = (CHANNELS || []).find(x => String(x.id) === String(chId));
       const srv = ch && (ch.servers || []).find(x => x && x.url);
@@ -4329,7 +4329,7 @@ html.tv-mode :focus { outline-color:#fff; }
       }
     }
     function initHomeChannelPreviews() {
-      const videos = document.querySelectorAll('#homeHeroPreviewTrack video[data-home-preview-src],#liveTvCirclesTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]');
+      const videos = document.querySelectorAll('#homeHeroPreviewTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]');
       if (!('IntersectionObserver' in window)) return;
       if (!HOME_PREVIEW.observer) HOME_PREVIEW.observer = new IntersectionObserver(entries => {
         entries.forEach(en => {
@@ -4361,7 +4361,7 @@ html.tv-mode :focus { outline-color:#fff; }
     function buildChannelCardHtml(ch, idx) {
       return `
         <button data-play-channel="${ch.id}" class="home-live-card channel-ring relative flex-shrink-0 flex flex-col items-center group snap-start-item focus:outline-none">
-          ${homeChannelPreviewHtml(ch, idx)}
+          ${getChannelCircleAvatarHtml(ch,'w-14 h-14')}
           <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[112px] truncate">${heroEsc(ch.name)}</span>
         </button>
       `;
@@ -4371,7 +4371,12 @@ html.tv-mode :focus { outline-color:#fff; }
       if(document.getElementById('homeChannelPreviewStyles')) return;
       const st=document.createElement('style'); st.id='homeChannelPreviewStyles';
       st.textContent=`
-        .home-live-card{width:112px!important;min-width:112px!important;align-items:stretch!important}\n        .home-hero-preview-card{width:clamp(210px,62vw,270px);min-width:clamp(210px,62vw,270px);padding:10px;border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.10);box-shadow:0 8px 22px rgba(0,0,0,.22)}\n        #homeHeroPreviewTrack .home-preview-frame{aspect-ratio:16/9;border-radius:12px}\n        #homeHeroPreviewTrack .home-preview-live{background:#d11d35;color:#fff;letter-spacing:.06em}
+        .home-live-card{width:112px!important;min-width:112px!important;align-items:stretch!important}\n        .home-hero-preview-card{width:100%;min-width:100%;padding:0;position:relative;overflow:hidden;border-radius:26px;background:#05060b;border:1px solid rgba(255,255,255,.13);box-shadow:0 16px 38px rgba(0,0,0,.34)}\n        #homeHeroPreviewTrack .home-preview-frame{aspect-ratio:16/9;border-radius:25px;border:0;box-shadow:none}
+        #homeHeroPreviewTrack .home-preview-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,4,12,.62),rgba(2,4,12,.08) 72%),linear-gradient(0deg,rgba(2,4,12,.7),transparent 55%);pointer-events:none}
+        #homeHeroPreviewTrack .home-hero-preview-card{scroll-snap-align:center}
+        #homeHeroPreviewTrack .home-hero-preview-card>span:not(.home-preview-frame){position:absolute;z-index:4;left:18px;bottom:16px;text-shadow:0 2px 12px #000}
+        #homeHeroPreviewTrack .home-hero-preview-card>span:nth-child(2){font-size:clamp(17px,4vw,24px);font-weight:900}
+        #homeHeroPreviewTrack .home-hero-preview-card>span:nth-child(3){left:auto;right:16px;bottom:18px;background:rgba(255,255,255,.13);padding:5px 9px;border-radius:999px;font-size:10px}\n        #homeHeroPreviewTrack .home-preview-live{background:#d11d35;color:#fff;letter-spacing:.06em}
         .home-preview-frame{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#080a12;border:1px solid rgba(255,255,255,.12);box-shadow:0 5px 16px rgba(0,0,0,.24)}
         .home-preview-frame img,.home-preview-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .home-preview-frame img{z-index:1;object-fit:contain;padding:22%;background:linear-gradient(135deg,#211638,#080a12);opacity:1;transition:opacity .25s}
@@ -9347,6 +9352,7 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
   }
   function newRow() {
     var ids = Object.keys(newSet), box = $('#newSection');
+    if (box) { box.style.display = 'none'; return; }
     if (!ids.length) { if (box) box.style.display = 'none'; return; }
     if (!box) {
       var cw = $('#cwSection'); if (!cw) return; box = document.createElement('div'); box.id = 'newSection'; box.className = 'sx-sec'; cw.parentNode.insertBefore(box, cw);
