@@ -4228,26 +4228,104 @@ html.tv-mode :focus { outline-color:#fff; }
       }
 
       track.innerHTML = filtered.map((ch, index) => `
-        <button data-play-channel="${ch.id}" class="channel-ring relative flex-shrink-0 flex flex-col items-center group snap-start-item focus:outline-none">
+        <button data-play-channel="${ch.id}" class="home-live-card channel-ring relative flex-shrink-0 flex flex-col items-center group snap-start-item focus:outline-none">
           ${ch.premium ? `
             <span class="absolute -top-1 z-10 w-5 h-5 rounded-full toffee-gradient flex items-center justify-center shadow-md border border-white/40">
               <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/></svg>
             </span>
           ` : ''}
-          ${getChannelCircleAvatarHtml(ch, 'w-14 h-14 sm:w-16 sm:h-16', index < 10)}
-          <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[62px] truncate">${ch.name}</span>
+          ${homeChannelPreviewHtml(ch, index)}
+          <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[112px] truncate">${heroEsc(ch.name)}</span>
         </button>
       `).join('');
+      initHomeChannelPreviews();
+    }
+
+    function homeChannelPreviewHtml(ch, idx) {
+      const srv = (ch.servers || []).find(sv => sv && sv.url) || null;
+      const src = srv ? srv.url : (ch.streamUrl || '');
+      const poster = ch.logo || ch.poster || ch.thumbnail || '';
+      return `<span class="home-preview-frame"><img src="${heroEsc(poster)}" alt="" loading="lazy" onerror="this.style.display='none'"><video muted autoplay playsinline webkit-playsinline preload="none" data-home-preview-src="${heroEsc(src)}" data-home-preview-index="${idx}"></video><span class="home-preview-live">LIVE</span></span>`;
+    }
+
+    const HOME_PREVIEW = { observer:null, active:new Map(), max:2 };
+    function stopHomePreview(video) {
+      const entry = HOME_PREVIEW.active.get(video);
+      if (entry) { try { if (entry.hls) entry.hls.destroy(); } catch(e) {} HOME_PREVIEW.active.delete(video); }
+      try { video.pause(); video.removeAttribute('src'); video.load(); } catch(e) {}
+      video.classList.remove('is-playing');
+    }
+    function startHomePreview(video) {
+      if (!video || HOME_PREVIEW.active.has(video)) return;
+      const src = video.dataset.homePreviewSrc || '';
+      if (!src || /^(?:null|undefined)$/i.test(src)) return;
+      while (HOME_PREVIEW.active.size >= HOME_PREVIEW.max) {
+        const first = HOME_PREVIEW.active.keys().next().value;
+        if (!first || first === video) break;
+        stopHomePreview(first);
+      }
+      const card = video.closest('.home-live-card');
+      const chId = card && card.dataset.playChannel;
+      const ch = (CHANNELS || []).find(x => String(x.id) === String(chId));
+      const srv = ch && (ch.servers || []).find(x => x && x.url);
+      const entry = { hls:null }; HOME_PREVIEW.active.set(video, entry);
+      video.muted = true; video.defaultMuted = true; video.playsInline = true;
+      const type = detectStreamType(src, srv || {});
+      const done = () => { if (HOME_PREVIEW.active.get(video) === entry) video.classList.add('is-playing'); };
+      if (type === 'hls' && window.Hls && Hls.isSupported()) {
+        try {
+          const h = new Hls({ enableWorker:true, lowLatencyMode:false, maxBufferLength:5, maxMaxBufferLength:8, capLevelToPlayerSize:true, startLevel:0,
+            xhrSetup:(xhr,url)=>{ let target=url; const token=extractQueryToken(src); if(token) target=appendTokenToSubUrl(target,token); target=workerProxyUrl(target,(srv&&(srv.hdr||srv.headers))||(ch&&(ch.hdr||ch.headers))||null); if(target!==url){try{xhr.open('GET',target,true)}catch(e){}} } });
+          entry.hls = h;
+          h.on(Hls.Events.ERROR,(_,d)=>{ if(d&&d.fatal&&HOME_PREVIEW.active.get(video)===entry) stopHomePreview(video); });
+          h.loadSource(src); h.attachMedia(video);
+          h.on(Hls.Events.MANIFEST_PARSED,()=>video.play().then(done).catch(()=>{}));
+        } catch(e) { stopHomePreview(video); }
+      } else {
+        video.src = src; video.load();
+        video.play().then(done).catch(()=>{});
+        video.onerror = () => { if(HOME_PREVIEW.active.get(video)===entry) stopHomePreview(video); };
+      }
+    }
+    function initHomeChannelPreviews() {
+      const videos = document.querySelectorAll('#liveTvCirclesTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]');
+      if (!('IntersectionObserver' in window)) return;
+      if (!HOME_PREVIEW.observer) HOME_PREVIEW.observer = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          const v = en.target;
+          if (en.isIntersecting && document.getElementById('viewHome') && !document.getElementById('viewHome').classList.contains('hidden') && !(typeof playerIsOpen === 'function' && playerIsOpen())) startHomePreview(v);
+          else stopHomePreview(v);
+        });
+      }, { rootMargin:'100px', threshold:0.12 });
+      videos.forEach(v => { if (!v.dataset.homeObserved) { v.dataset.homeObserved='1'; HOME_PREVIEW.observer.observe(v); } });
     }
 
     function buildChannelCardHtml(ch, idx) {
       return `
-        <button data-play-channel="${ch.id}" class="channel-ring relative flex-shrink-0 flex flex-col items-center group snap-start-item focus:outline-none">
-          ${getChannelCircleAvatarHtml(ch, 'w-14 h-14 sm:w-16 sm:h-16', idx < 8)}
-          <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[62px] truncate">${ch.name}</span>
+        <button data-play-channel="${ch.id}" class="home-live-card channel-ring relative flex-shrink-0 flex flex-col items-center group snap-start-item focus:outline-none">
+          ${homeChannelPreviewHtml(ch, idx)}
+          <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[112px] truncate">${heroEsc(ch.name)}</span>
         </button>
       `;
     }
+
+    (function installHomePreviewStyles(){
+      if(document.getElementById('homeChannelPreviewStyles')) return;
+      const st=document.createElement('style'); st.id='homeChannelPreviewStyles';
+      st.textContent=`
+        .home-live-card{width:112px!important;min-width:112px!important;align-items:stretch!important}
+        .home-preview-frame{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#080a12;border:1px solid rgba(255,255,255,.12);box-shadow:0 5px 16px rgba(0,0,0,.24)}
+        .home-preview-frame img,.home-preview-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .home-preview-frame img{z-index:1;object-fit:contain;padding:22%;background:linear-gradient(135deg,#211638,#080a12);opacity:1;transition:opacity .25s}
+        .home-preview-frame video{z-index:2;background:#050505}
+        .home-preview-frame video.is-playing+ .home-preview-live{opacity:1}
+        .home-preview-live{position:absolute;z-index:3;left:6px;top:6px;padding:3px 6px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff;font-size:7px;font-weight:900;letter-spacing:.08em}
+        .home-preview-frame:has(video.is-playing) img{opacity:0}
+        #eplRowTrack .home-live-card,#saffRowTrack .home-live-card,#dramaRowTrack .home-live-card,#dynamicCategorySections .home-live-card{width:148px!important;min-width:148px!important}
+        #eplRowTrack .home-preview-frame,#saffRowTrack .home-preview-frame,#dramaRowTrack .home-preview-frame,#dynamicCategorySections .home-preview-frame{aspect-ratio:16/9}
+      `;
+      document.head.appendChild(st);
+    })();
 
     function renderContentRowsFromChannels() {
       const groups = {};
@@ -4297,6 +4375,7 @@ html.tv-mode :focus { outline-color:#fff; }
       } else {
         extraContainer.innerHTML = '';
       }
+      initHomeChannelPreviews();
     }
 
     function channelMatchesQuery(c, q) {
