@@ -1408,6 +1408,15 @@ html.tv-mode :focus { outline-color:#fff; }
         </div>
       </div>
 
+      <!-- LIVE CHANNEL HERO PREVIEWS -->
+      <section id="homeHeroPreviewSection" class="px-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div><h3 class="text-base sm:text-lg font-bold tracking-tight text-white">Live Channel Previews</h3><p class="text-[10px] text-slate-400 mt-0.5">বাংলাদেশি • Hindi • Indian Bangla • Sports</p></div>
+          <span id="homeHeroPreviewCount" class="text-[10px] font-semibold text-slate-300 rounded-full bg-white/10 px-2.5 py-1">0 LIVE</span>
+        </div>
+        <div id="homeHeroPreviewTrack" class="flex gap-3 overflow-x-auto no-scrollbar snap-x-mandatory pb-2" style="scrollbar-width:none"></div>
+      </section>
+
       <!-- QUICK STATS -->
       <div class="px-4 -mt-2">
         <div class="home-stats">
@@ -4245,7 +4254,39 @@ html.tv-mode :focus { outline-color:#fff; }
       const srv = (ch.servers || []).find(sv => sv && sv.url) || null;
       const src = srv ? srv.url : (ch.streamUrl || '');
       const poster = ch.logo || ch.poster || ch.thumbnail || '';
-      return `<span class="home-preview-frame"><img src="${heroEsc(poster)}" alt="" loading="lazy" onerror="this.style.display='none'"><video muted autoplay playsinline webkit-playsinline preload="none" data-home-preview-src="${heroEsc(src)}" data-home-preview-index="${idx}"></video><span class="home-preview-live">LIVE</span></span>`;
+      return `<span class="home-preview-frame"><img src="${heroEsc(poster)}" alt="" loading="lazy" onerror="this.style.display='none'"><video muted autoplay playsinline webkit-playsinline preload="none" data-home-preview-src="${heroEsc(src)}" data-home-preview-index="${idx}"></video><span class="home-preview-live">LIVE PREVIEW</span></span>`;
+    }
+
+    function homeHeroPreviewGroup(ch) {
+      const t = [ch.name,ch.category,ch.sourceName,ch.shortLabel,ch.subLabel].filter(Boolean).join(' ').toLowerCase();
+      if (/sport|cricket|football|soccer|epl|ipl|bpl|t20|tennis|wwe|ufc|star sports|sony sports|t.?sports|ptv sports|willow|fancode|tapmad|bein/.test(t)) return 'Sports';
+      if (/indian bangla|india.*bangla|bangla.*india|star jalsha|zee bangla|sun bangla|colors bangla|jalsha movies|akash aath|ruposhi bangla/.test(t)) return 'Indian Bangla';
+      if (/hindi|star plus|colors tv|sony sab|sony pal|zee tv|&tv|and tv|dangal|star bharat|sab tv|sony entertainment|b4u|zoom tv/.test(t)) return 'Hindi';
+      if (/bangladesh|bangladeshi|\bbd\b|বাংলাদেশ|somoy tv|jamuna tv|channel i|ntv|rtv|atn bangla|atn news|maasranga|ekattor|independent tv|dbc news|nagorik|deepto tv|boishakhi|banglavision|btv|gazi tv/.test(t)) return 'Bangladeshi';
+      return '';
+    }
+
+    function renderHomeHeroPreviews() {
+      const track = document.getElementById('homeHeroPreviewTrack');
+      if (!track) return;
+      const wanted = ['Bangladeshi','Hindi','Indian Bangla','Sports'];
+      const pools = Object.fromEntries(wanted.map(k => [k, CHANNELS.filter(ch => !isItisPitisChannel(ch) && homeHeroPreviewGroup(ch) === k && ((ch.servers || []).some(sv => sv && (sv.url || sv.iframe)) || ch.streamUrl))]));
+      const selected = [];
+      let cursor = 0;
+      while (selected.length < 24 && wanted.some(k => pools[k].length)) {
+        const k = wanted[cursor++ % wanted.length];
+        if (pools[k].length) selected.push(pools[k].shift());
+      }
+      const esc = heroEsc;
+      track.innerHTML = selected.map((ch,i) => `
+        <button data-play-channel="${esc(ch.id)}" class="home-hero-preview-card snap-start-item flex-shrink-0 text-left focus:outline-none">
+          ${homeChannelPreviewHtml(ch,i)}
+          <span class="block text-xs font-bold text-white mt-2 truncate">${esc(ch.name)}</span>
+          <span class="block text-[9px] text-slate-400 mt-0.5">${esc(homeHeroPreviewGroup(ch))}</span>
+        </button>`).join('');
+      const count = document.getElementById('homeHeroPreviewCount');
+      if (count) count.textContent = selected.length + ' PREVIEWS';
+      initHomeChannelPreviews();
     }
 
     const HOME_PREVIEW = { observer:null, active:new Map(), max:2 };
@@ -4288,7 +4329,7 @@ html.tv-mode :focus { outline-color:#fff; }
       }
     }
     function initHomeChannelPreviews() {
-      const videos = document.querySelectorAll('#liveTvCirclesTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]');
+      const videos = document.querySelectorAll('#homeHeroPreviewTrack video[data-home-preview-src],#liveTvCirclesTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]');
       if (!('IntersectionObserver' in window)) return;
       if (!HOME_PREVIEW.observer) HOME_PREVIEW.observer = new IntersectionObserver(entries => {
         entries.forEach(en => {
@@ -4296,7 +4337,7 @@ html.tv-mode :focus { outline-color:#fff; }
           if (en.isIntersecting && document.getElementById('viewHome') && !document.getElementById('viewHome').classList.contains('hidden') && !(typeof playerIsOpen === 'function' && playerIsOpen())) startHomePreview(v);
           else stopHomePreview(v);
         });
-      }, { rootMargin:'100px', threshold:0.12 });
+      }, { rootMargin:'220px', threshold:0.08 });
       videos.forEach(v => { if (!v.dataset.homeObserved) { v.dataset.homeObserved='1'; HOME_PREVIEW.observer.observe(v); } });
     }
 
@@ -4309,7 +4350,7 @@ html.tv-mode :focus { outline-color:#fff; }
           Array.from(HOME_PREVIEW.active.keys()).forEach(stopHomePreview);
           return;
         }
-        document.querySelectorAll('#liveTvCirclesTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]').forEach(v => {
+        document.querySelectorAll('#homeHeroPreviewTrack video[data-home-preview-src],#liveTvCirclesTrack video[data-home-preview-src],#eplRowTrack video[data-home-preview-src],#saffRowTrack video[data-home-preview-src],#dramaRowTrack video[data-home-preview-src],#dynamicCategorySections video[data-home-preview-src]').forEach(v => {
           if (HOME_PREVIEW.active.size >= HOME_PREVIEW.max) return;
           const r = v.getBoundingClientRect();
           if (r.width && r.height && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth) startHomePreview(v);
@@ -4330,7 +4371,7 @@ html.tv-mode :focus { outline-color:#fff; }
       if(document.getElementById('homeChannelPreviewStyles')) return;
       const st=document.createElement('style'); st.id='homeChannelPreviewStyles';
       st.textContent=`
-        .home-live-card{width:112px!important;min-width:112px!important;align-items:stretch!important}
+        .home-live-card{width:112px!important;min-width:112px!important;align-items:stretch!important}\n        .home-hero-preview-card{width:clamp(210px,62vw,270px);min-width:clamp(210px,62vw,270px);padding:10px;border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.10);box-shadow:0 8px 22px rgba(0,0,0,.22)}\n        #homeHeroPreviewTrack .home-preview-frame{aspect-ratio:16/9;border-radius:12px}\n        #homeHeroPreviewTrack .home-preview-live{background:#d11d35;color:#fff;letter-spacing:.06em}
         .home-preview-frame{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#080a12;border:1px solid rgba(255,255,255,.12);box-shadow:0 5px 16px rgba(0,0,0,.24)}
         .home-preview-frame img,.home-preview-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .home-preview-frame img{z-index:1;object-fit:contain;padding:22%;background:linear-gradient(135deg,#211638,#080a12);opacity:1;transition:opacity .25s}
@@ -4345,6 +4386,7 @@ html.tv-mode :focus { outline-color:#fff; }
     })();
 
     function renderContentRowsFromChannels() {
+      renderHomeHeroPreviews();
       const groups = {};
       const SRC = CHANNELS.filter(c => matchesCategory(c, state.currentCategory));
       SRC.forEach(ch => {
