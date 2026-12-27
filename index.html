@@ -9351,8 +9351,10 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
     [].forEach.call(document.querySelectorAll('[data-play-channel]'), function (el) { el.classList.toggle('sx-new', !!newSet[el.getAttribute('data-play-channel')]); });
   }
   function newRow() {
-    var ids = Object.keys(newSet), box = $('#newSection');
-    if (box) { box.style.display = 'none'; return; }
+    var box = $('#newSection');
+    if (box) box.style.display = 'none';
+    return;
+    var ids = Object.keys(newSet);
     if (!ids.length) { if (box) box.style.display = 'none'; return; }
     if (!box) {
       var cw = $('#cwSection'); if (!cw) return; box = document.createElement('div'); box.id = 'newSection'; box.className = 'sx-sec'; cw.parentNode.insertBefore(box, cw);
