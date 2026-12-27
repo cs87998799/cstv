@@ -3537,14 +3537,14 @@ html.tv-mode :focus { outline-color:#fff; }
           if (!targets.length) return;
           const counts = new Map();
           targets.forEach(ch => { const u = String(ch.logo || '').trim(); if (u) counts.set(u, (counts.get(u) || 0) + 1); });
-          const pending = targets.filter(ch => { const u = String(ch.logo || '').trim(); return !u || /iptv[\\s_-]*network|placeholder|no[\\s_-]*logo|default[\\s_-]*logo/i.test(u) || (counts.get(u) || 0) > 1; });
+          const pending = targets.filter(ch => { const u = String(ch.logo || '').trim(); return !u || /iptv[ \t_-]*network|placeholder|no[ \t_-]*logo|default[ \t_-]*logo/i.test(u) || (counts.get(u) || 0) > 1; });
           if (!pending.length) return;
           const [cr, lr] = await Promise.all([fetch('https://iptv-org.github.io/api/channels.json', { cache: 'force-cache' }), fetch('https://iptv-org.github.io/api/logos.json', { cache: 'force-cache' })]);
           if (!cr.ok || !lr.ok) return;
           const [channels, logos] = await Promise.all([cr.json(), lr.json()]);
-          const norm = v => String(v || '').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'').replace(/(hd|fhd|uhd|4k|sd|bangladesh|india)$/g,'');
+          const norm = v => String(v || '').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'').replace(/(fhd|uhd|4k|hd|sd|bangladesh|india)$/g,'');
           const logoById = new Map();
-          (logos || []).forEach(l => { if (!l || !l.channel || !l.url || !/^https:\\/\\//i.test(l.url)) return; const old = logoById.get(l.channel); const rank = (l.in_use ? 100000 : 0) + Math.min(2000, Number(l.width || 0) + Number(l.height || 0)); if (!old || rank > old.rank) logoById.set(l.channel, { url: l.url, rank }); });
+          (logos || []).forEach(l => { if (!l || !l.channel || !l.url || !String(l.url).startsWith('https://')) return; const old = logoById.get(l.channel); const rank = (l.in_use ? 100000 : 0) + Math.min(2000, Number(l.width || 0) + Number(l.height || 0)); if (!old || rank > old.rank) logoById.set(l.channel, { url: l.url, rank }); });
           let changed = 0;
           pending.forEach(ch => {
             const wanted = norm(ch.name); if (!wanted) return;
@@ -4284,7 +4284,6 @@ html.tv-mode :focus { outline-color:#fff; }
           <span class="text-[10px] text-slate-300 font-medium mt-1 max-w-[112px] truncate">${heroEsc(ch.name)}</span>
         </button>
       `).join('');
-      initHomeChannelPreviews();
     }
 
     function homeChannelPreviewHtml(ch, idx) {
