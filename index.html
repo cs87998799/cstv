@@ -4648,7 +4648,7 @@ html.tv-mode :focus { outline-color:#fff; }
     let streamCheckTimer = null;
     let stallTimer = null;
     let startWatchTimer = null;
-    const START_TIMEOUT_MS = 5000; // normal sources: quick startup check; Toffee gets a longer grace period
+    const START_TIMEOUT_MS = 10000; // normal sources: wait up to 10 seconds before auto-skipping; Toffee gets a longer grace period
     const MAX_AUTO_SKIP = 3; // porpor koyta channel fail hole 'sorry' pic ashbe
     let playerLocked = false;
     const PL_VOL_ON = '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
