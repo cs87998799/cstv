@@ -3683,7 +3683,7 @@ html.tv-mode :focus { outline-color:#fff; }
       };
       setRandomChannel();
       if (window.__itisPitisRandomTimer) clearInterval(window.__itisPitisRandomTimer);
-      window.__itisPitisRandomTimer = setInterval(setRandomChannel, 10000);
+      window.__itisPitisRandomTimer = setInterval(setRandomChannel, 5000);
       if (!heroPreview.dataset.swipeReady) {
         heroPreview.dataset.swipeReady = '1';
         let touchStartX = 0, touchStartY = 0, didSwipe = false;
@@ -4325,6 +4325,17 @@ html.tv-mode :focus { outline-color:#fff; }
       const count = document.getElementById('homeHeroPreviewCount');
       if (count) count.textContent = selected.length + ' PREVIEWS';
       initHomeChannelPreviews();
+      // Auto-advance the Live Channel Preview carousel every 5 seconds.
+      if (window.__homeLivePreviewRotateTimer) clearInterval(window.__homeLivePreviewRotateTimer);
+      window.__homeLivePreviewRotateTimer = setInterval(() => {
+        const home = document.getElementById('viewHome');
+        if (document.hidden || !home || home.classList.contains('hidden') || (typeof playerIsOpen === 'function' && playerIsOpen())) return;
+        const cards = Array.from(track.children);
+        if (cards.length < 2) return;
+        const current = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        const next = (current + 1) % cards.length;
+        track.scrollTo({ left: cards[next].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      }, 5000);
     }
 
     const HOME_PREVIEW = { observer:null, active:new Map(), max:2 };
