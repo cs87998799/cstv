@@ -5587,6 +5587,7 @@ html.tv-mode :focus { outline-color:#fff; }
       try { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); } catch (e) {}
       try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
       try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      if (typeof renderHomeHeroPreviews === 'function') renderHomeHeroPreviews();
     }
 
     let srvFail = 0;
