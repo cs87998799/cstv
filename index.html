@@ -3721,15 +3721,8 @@ html.tv-mode :focus { outline-color:#fff; }
       } else {
         const count = wallHead.querySelector('.itis-pitis-wall-count'); if (count) count.textContent = items.length + ' LIVE';
       }
-      let recentSection = document.getElementById('itisPitisRecentSection');
-      if (!recentSection) {
-        recentSection = document.createElement('section');
-        recentSection.id = 'itisPitisRecentSection';
-        recentSection.className = 'itis-pitis-recent-section';
-        recentSection.innerHTML = '<div class="itis-pitis-section-heading compact"><div><span class="itis-pitis-eyebrow">◷ RECENT</span></div><span class="itis-pitis-recent-dot">●</span></div><div id="itisPitisRecentGrid" class="itis-pitis-recent-grid"></div>';
-        grid.parentNode.insertBefore(recentSection, grid);
-      }
-      renderItisPitisRecentlyWatched();
+      const oldRecentSection = document.getElementById('itisPitisRecentSection');
+      if (oldRecentSection) oldRecentSection.remove();
       let cinemaStyle = document.getElementById('itisPitisCinemaStyle');
       if (!cinemaStyle) {
         cinemaStyle = document.createElement('style');
@@ -4310,6 +4303,14 @@ html.tv-mode :focus { outline-color:#fff; }
       const wanted = ['Bangladeshi','Hindi','Indian Bangla','Sports'];
       const pools = Object.fromEntries(wanted.map(k => [k, CHANNELS.filter(ch => !isItisPitisChannel(ch) && homeHeroPreviewGroup(ch) === k && ((ch.servers || []).some(sv => sv && (sv.url || sv.iframe)) || ch.streamUrl))]));
       const selected = [];
+      // Show the user's most recently watched channels first in this same preview shelf.
+      let recentIds = [];
+      try { recentIds = JSON.parse(localStorage.getItem('sarah_recent_channels_v1') || '[]'); } catch(e) {}
+      recentIds.forEach(id => {
+        const ch = CHANNELS.find(x => String(x.id) === String(id) && !isItisPitisChannel(x) && ((x.servers || []).some(sv => sv && (sv.url || sv.iframe)) || x.streamUrl));
+        if (ch && !selected.some(x => String(x.id) === String(ch.id))) selected.push(ch);
+        wanted.forEach(k => { pools[k] = pools[k].filter(x => String(x.id) !== String(id)); });
+      });
       let cursor = 0;
       while (selected.length < 24 && wanted.some(k => pools[k].length)) {
         const k = wanted[cursor++ % wanted.length];
@@ -5623,7 +5624,14 @@ html.tv-mode :focus { outline-color:#fff; }
       const ch = CHANNELS[state.currentChannelIndex] || CHANNELS[0];
       if (!ch) return;
       if (!customUrl && isItisPitisChannel(ch) && !itisPitisUnlocked && !unlockItisPitis()) return;
-      if (!customUrl && isItisPitisChannel(ch)) rememberItisPitisChannel(ch);
+      if (!customUrl) {
+        try {
+          const recentKey = 'sarah_recent_channels_v1';
+          const recent = JSON.parse(localStorage.getItem(recentKey) || '[]');
+          localStorage.setItem(recentKey, JSON.stringify([String(ch.id)].concat(recent.filter(id => String(id) !== String(ch.id))).slice(0, 24)));
+        } catch(e) {}
+        if (isItisPitisChannel(ch)) rememberItisPitisChannel(ch);
+      }
       try { if (window.__sarahOnPlay) window.__sarahOnPlay(ch, !!customUrl); } catch (e) {}
       if (!isSrvRetry) srvFail = 0;
 
