@@ -8646,7 +8646,6 @@ html.is-admin #sxWm { pointer-events:auto; outline:1px dashed rgba(255,255,255,.
   function buildSections() {
     var stats = $('.home-stats'); var anchor = stats && stats.parentElement; if (!anchor || $('#cwSection')) return;
     var html =
-      '<div id="cwSection" class="sx-sec" style="display:none"><div class="sx-h"><b>▶ দেখা চালিয়ে যান</b><small>আপনার সর্বশেষ দেখা</small></div><div id="cwTrack"></div></div>' +
       '<div id="nzSection" class="sx-sec" style="display:none"><div class="nz-card"><div class="nz-top"><div class="nz-next" id="nzNext"></div><button type="button" id="nzToggle" class="nz-tg">🔕 বন্ধ</button></div>' +
       '<div class="nz-chips" id="nzChips"></div><button type="button" class="nz-link" id="nzMore">⚙ রিমাইন্ডার সেটিংস</button><div class="nz-set" id="nzSet">' + nzSettingsHtml() + '</div></div></div>' +
       '<div id="nwHome" class="sx-sec sx-news"><div class="sx-nw-head"><b>📰 সংবাদ শিরোনাম</b><button type="button" class="sx-nw-refresh" data-nw-refresh aria-label="রিফ্রেশ">↻</button></div>' +
