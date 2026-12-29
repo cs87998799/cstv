@@ -2562,6 +2562,14 @@ html.tv-mode :focus { outline-color:#fff; }
         defaultCategory: 'Sports',
         isEvent: true
       },
+      // 📡 FanCode live + upcoming match feed — auto-updated upstream playlist JSON
+      {
+        url: 'https://raw.githubusercontent.com/sm-monirulislam/Fancode_Auto_Update_Playlist/main/fancode_data.json',
+        prefix: 'sm-fancode-json',
+        sourceName: 'FanCode',
+        defaultCategory: 'Sports',
+        isEvent: true
+      },
       // CS — generated JSON playlist; refreshed by GitHub Actions every 6 hours
       {
         url: 'https://raw.githubusercontent.com/cs87998799/cstv/main/cs_data.json',
@@ -3156,6 +3164,21 @@ html.tv-mode :focus { outline-color:#fff; }
         if (typeof onProgress === 'function') onProgress([].concat(...lists.map(x => x || [])));
       }));
       return [].concat(...lists.map(x => x || []));
+    }
+
+    // Refresh remote JSON feeds hourly while Sarah TV stays open.
+    if (!window.__sarahRemoteJsonHourlyRefresh) {
+      window.__sarahRemoteJsonHourlyRefresh = setInterval(async function () {
+        if (document.hidden || !navigator.onLine) return;
+        try {
+          const latest = await fetchRemoteJsonPlaylists();
+          if (Array.isArray(latest) && latest.length) {
+            REMOTE_JSON_CHANNELS = latest;
+            rebuildChannels();
+            renderAllFromChannelsJson();
+          }
+        } catch (e) {}
+      }, 60 * 60 * 1000);
     }
 
     // Remote JSON (SonyLIV + Live Sports) + M3U + Local JSON merge -> CHANNELS
@@ -4016,7 +4039,7 @@ html.tv-mode :focus { outline-color:#fff; }
 
       const hasStream = (c) => (c.servers || []).some(sv => sv && (sv.url || sv.iframe)) || c.streamUrl;
       const isFuture = (c) => c.startTs && c.startTs > Date.now() + 60e3;
-      const picks = pool.filter(c => hasStream(c) && !isFuture(c) && /sony\s?liv|tapmad/i.test(heroSrcText(c)) && !/ayna/i.test((c.sourceName || '') + ' ' + (c.id || ''))
+      const picks = pool.filter(c => hasStream(c) && !isFuture(c) && /sony\s?liv|tapmad|fancode/i.test(heroSrcText(c)) && !/ayna/i.test((c.sourceName || '') + ' ' + (c.id || ''))
       ).sort((a, b) => (b.isEvent ? 1 : 0) - (a.isEvent ? 1 : 0)).slice(0, 12);
       window.__heroPicks = picks;
       track.innerHTML = '';
@@ -4065,7 +4088,7 @@ html.tv-mode :focus { outline-color:#fff; }
       const fromChannels = (CHANNELS || []).filter(c => c.startTs && c.startTs > now + 60e3);
       const seen = new Set();
       const picks = UPCOMING_POOL.concat(fromChannels)
-        .filter(c => /sony|tapmad/i.test(heroSrcText(c)) && !/ayna/i.test((c.sourceName || '') + ' ' + (c.id || '')))
+        .filter(c => /sony|tapmad|fancode/i.test(heroSrcText(c)) && !/ayna/i.test((c.sourceName || '') + ' ' + (c.id || '')))
         .filter(c => !c.startTs || c.startTs > now - 3 * 3600e3)
         .filter(c => { const k = nameKey(c.name); if (liveKeys.has(k) || seen.has(k)) return false; seen.add(k); return true; })
         .sort((a, b) => (a.startTs || 9e15) - (b.startTs || 9e15))
