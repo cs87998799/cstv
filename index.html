@@ -4326,7 +4326,11 @@ html.tv-mode :focus { outline-color:#fff; }
       const track = document.getElementById('homeHeroPreviewTrack');
       if (!track) return;
       const wanted = ['Bangladeshi','Hindi','Indian Bangla','Sports'];
-      const pools = Object.fromEntries(wanted.map(k => [k, CHANNELS.filter(ch => !isItisPitisChannel(ch) && homeHeroPreviewGroup(ch) === k && ((ch.servers || []).some(sv => sv && (sv.url || sv.iframe)) || ch.streamUrl))]));
+      // Keep channels recently played inside Itis Pitis out of the homepage Live Preview shelf.
+      let itisRecentIds = [];
+      try { itisRecentIds = JSON.parse(localStorage.getItem('sarah_itis_pitis_recent_v1') || '[]').map(String); } catch(e) {}
+      const itisRecentSet = new Set(itisRecentIds);
+      const pools = Object.fromEntries(wanted.map(k => [k, CHANNELS.filter(ch => !isItisPitisChannel(ch) && !itisRecentSet.has(String(ch.id)) && homeHeroPreviewGroup(ch) === k && ((ch.servers || []).some(sv => sv && (sv.url || sv.iframe)) || ch.streamUrl))]));
       const selected = [];
       // Show the user's most recently watched channels first in this same preview shelf.
       let recentIds = [];
