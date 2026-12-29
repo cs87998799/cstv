@@ -124,8 +124,8 @@
     if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
   })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/shaka-player@4.11.15/dist/shaka-player.compiled.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/shaka-player@4.11.15/dist/shaka-player.compiled.min.js"></script>
   <style>
     * {
       -webkit-tap-highlight-color: transparent;
@@ -3384,6 +3384,23 @@ html.tv-mode :focus { outline-color:#fff; }
       registerLocalM3U(found.m3u);
       const sources = found.json;
 
+      // Coalesce rapid playlist progress callbacks into one UI render.
+      let partialRenderTimer = null;
+      const schedulePartialRender = (kind, partial) => {
+        if (kind === 'json') REMOTE_JSON_CHANNELS = partial;
+        else M3U_CHANNELS = partial;
+        if (partialRenderTimer) clearTimeout(partialRenderTimer);
+        partialRenderTimer = setTimeout(() => {
+          partialRenderTimer = null;
+          if (!REMOTE_JSON_CHANNELS.length && !M3U_CHANNELS.length) return;
+          rebuildChannels();
+          statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লোড হচ্ছে…`;
+          statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
+          if (sourceText) sourceText.textContent = `Loading… ${CHANNELS.length} channels available`;
+          renderAllFromChannelsJson();
+        }, 220);
+      };
+
       const [localResults, remoteJsonLists, m3uList] = await Promise.all([
         Promise.all(sources.map(async (src) => {
           try {
@@ -3394,26 +3411,8 @@ html.tv-mode :focus { outline-color:#fff; }
             return { src, data };
           } catch (err) { return null; }
         })),
-        fetchRemoteJsonPlaylists(partial => {
-          REMOTE_JSON_CHANNELS = partial;
-          if (partial.length || M3U_CHANNELS.length) {
-            rebuildChannels();
-            statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লোড হচ্ছে…`;
-            statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
-            if (sourceText) sourceText.textContent = `Loading… ${CHANNELS.length} channels available`;
-            renderAllFromChannelsJson();
-          }
-        }),
-        fetchM3UChannels(partial => {
-          M3U_CHANNELS = partial;
-          if (partial.length || REMOTE_JSON_CHANNELS.length) {
-            rebuildChannels();
-            statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লোড হচ্ছে…`;
-            statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
-            if (sourceText) sourceText.textContent = `Loading… ${CHANNELS.length} channels available`;
-            renderAllFromChannelsJson();
-          }
-        })
+        fetchRemoteJsonPlaylists(partial => schedulePartialRender('json', partial)),
+        fetchM3UChannels(partial => schedulePartialRender('m3u', partial))
       ]);
 
       const merged = [];
