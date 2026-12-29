@@ -4307,7 +4307,7 @@ html.tv-mode :focus { outline-color:#fff; }
       let recentIds = [];
       try { recentIds = JSON.parse(localStorage.getItem('sarah_recent_channels_v1') || '[]'); } catch(e) {}
       recentIds.forEach(id => {
-        const ch = CHANNELS.find(x => String(x.id) === String(id) && !isItisPitisChannel(x) && ((x.servers || []).some(sv => sv && (sv.url || sv.iframe)) || x.streamUrl));
+        const ch = CHANNELS.find(x => String(x.id) === String(id) && ((x.servers || []).some(sv => sv && (sv.url || sv.iframe)) || x.streamUrl));
         if (ch && !selected.some(x => String(x.id) === String(ch.id))) selected.push(ch);
         wanted.forEach(k => { pools[k] = pools[k].filter(x => String(x.id) !== String(id)); });
       });
