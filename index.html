@@ -4306,7 +4306,6 @@ html.tv-mode :focus { outline-color:#fff; }
       // Show the user's most recently watched channels first in this same preview shelf.
       let recentIds = [];
       try { recentIds = JSON.parse(localStorage.getItem('sarah_recent_channels_v1') || '[]'); } catch(e) {}
-      const recentIdSet = new Set(recentIds.map(id => String(id)));
       recentIds.forEach(id => {
         const ch = CHANNELS.find(x => String(x.id) === String(id) && ((x.servers || []).some(sv => sv && (sv.url || sv.iframe)) || x.streamUrl));
         if (ch && !selected.some(x => String(x.id) === String(ch.id))) selected.push(ch);
@@ -4321,7 +4320,6 @@ html.tv-mode :focus { outline-color:#fff; }
       track.innerHTML = selected.map((ch,i) => `
         <button data-play-channel="${esc(ch.id)}" class="home-hero-preview-card home-live-card snap-start-item flex-shrink-0 text-left focus:outline-none relative">
           ${homeChannelPreviewHtml(ch,i)}
-          ${recentIdSet.has(String(ch.id)) ? '<span class="absolute left-2 top-2 z-10 rounded-full px-2 py-1 text-[9px] font-extrabold text-white bg-fuchsia-600/90 shadow-lg">সর্বশেষ দেখা</span>' : ''}
           <span class="block text-xs font-bold text-white mt-2 truncate">${esc(ch.name)}</span>
           <span class="block text-[9px] text-slate-400 mt-0.5">${esc(homeHeroPreviewGroup(ch))}</span>
         </button>`).join('');
