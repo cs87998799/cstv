@@ -1,9 +1,9 @@
 {
   "source": "https://teleghor.online/",
-  "updated": "2026-12-31T09:30:10+00:00",
+  "updated": "2027-01-01T09:50:05+00:00",
   "pages_scanned": 4,
   "candidates": 1121,
-  "count": 1042,
+  "count": 1043,
   "channels": [
     {
       "name": "Teleghor",
@@ -34,6 +34,14 @@
       "logo": "",
       "group": "IPTVIDN",
       "url": "https://teleghor.online/api/ch/1kb035ekmx528o4m838kxm.m3u8",
+      "http_status": 200,
+      "content_type": "application/vnd.apple.mpegurl; charset=utf-8"
+    },
+    {
+      "name": "Teleghor",
+      "logo": "",
+      "group": "IPTVIDN",
+      "url": "https://teleghor.online/api/ch/2bdktgqz93dqd78gyj1oy.m3u8",
       "http_status": 200,
       "content_type": "application/vnd.apple.mpegurl; charset=utf-8"
     },
