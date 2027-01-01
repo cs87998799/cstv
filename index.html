@@ -5196,15 +5196,28 @@ html.tv-mode :focus { outline-color:#fff; }
       }
       let path = '';
       const raw = String(src || '').toLowerCase();
-      try { path = new URL(src, location.href).pathname.toLowerCase(); } catch (e) { path = raw.split('?')[0]; }
-      if (/\.mpd$/.test(path) || /\.mpd/i.test(raw) || /dash/i.test(path)) return 'dash';
-      if (/\.m3u8?$/.test(path) || /m3u8|hls|sonydaime|akamaized|sonyliv/i.test(raw)) return 'hls';
+      let inspect = raw;
+      // Sarah TV proxy URLs hide the real stream extension inside ?url=...
+      // Decode it so Xtream TS/HLS streams select the correct playback engine.
+      try {
+        const parsed = new URL(String(src || ''), location.href);
+        path = parsed.pathname.toLowerCase();
+        const target = parsed.searchParams.get('url');
+        if (target) {
+          try {
+            const real = new URL(target);
+            inspect = (real.pathname + real.search).toLowerCase();
+            path = real.pathname.toLowerCase();
+          } catch (e) { inspect = String(target).toLowerCase(); }
+        }
+      } catch (e) { path = raw.split('?')[0]; }
+      if (/\.mpd$/.test(path) || /\.mpd/i.test(inspect) || /dash/i.test(path)) return 'dash';
+      if (/\.m3u8?$/.test(path) || /m3u8|hls|sonydaime|akamaized|sonyliv/i.test(inspect)) return 'hls';
       if (/\.flv$/.test(path)) return 'flv';
       if (/\.(ts|m2ts|mts)$/.test(path)) return 'ts';
       if (/\.(mp4|m4v|webm|mkv|mov|ogv|ogg|oga|mp3|aac|m4a|wav|opus|3gp|weba)$/.test(path)) return 'native';
       return 'auto';
     }
-
     function buildEngineChain(type, channel, srcUrl) {
       // Toffee: DRM/ClearKey na thakle normal HLS er moto (native -> hls.js -> shaka), DRM thakle Shaka age
       let hasDrm = false, isToffee = false;
