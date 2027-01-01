@@ -2679,75 +2679,7 @@ html.tv-mode :focus { outline-color:#fff; }
       return needs ? workerProxyUrl(url, headers) : url;
     }
     let M3U_CHANNELS = [];
-    // ===== DVLtv Xtream Codes: Live TV only =====
-    const DVL_XTREAM = {
-      name: 'DVLtv',
-      server: 'http://dvltv.cc',
-      username: 'Bellal22',
-      password: 'Bellal222'
-    };
-    let DVL_CHANNELS = [];
-    async function fetchDvlChannels() {
-      const base = DVL_XTREAM.server.replace(/\/+$/, '') + '/player_api.php';
-      const params = '?username=' + encodeURIComponent(DVL_XTREAM.username) +
-        '&password=' + encodeURIComponent(DVL_XTREAM.password);
-      const requestJson = async (action) => {
-        const target = base + params + '&action=' + action;
-        const urls = [target, workerProxyUrl(target)];
-        let lastError = '';
-        for (const url of urls) {
-          try {
-            const response = await fetchTimeout(url, { cache: 'no-store' });
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-            const data = await response.json();
-            if (!Array.isArray(data)) throw new Error('Invalid Xtream response');
-            return data;
-          } catch (e) { lastError = String(e && e.message || e); }
-        }
-        throw new Error(lastError || 'Xtream request failed');
-      };
-      try {
-        const [categories, streams] = await Promise.all([
-          requestJson('get_live_categories'),
-          requestJson('get_live_streams')
-        ]);
-        const catMap = new Map((categories || []).map(c => [String(c.category_id), String(c.category_name || 'Live TV')]));
-        const list = (streams || []).filter(x => x && x.stream_id != null && String(x.stream_type || 'live').toLowerCase() === 'live');
-        const out = list.map((x, i) => {
-          const id = String(x.stream_id);
-          const liveBase = DVL_XTREAM.server.replace(/\/+$/, '') + '/live/' +
-            encodeURIComponent(DVL_XTREAM.username) + '/' + encodeURIComponent(DVL_XTREAM.password) + '/' + encodeURIComponent(id);
-          const rawUrl = liveBase + '.' + String(x.container_extension || 'ts').replace(/^\./, '');
-          // Use the exact container format advertised by Xtream as the primary URL.
-          // Many Xtream panels expose a TS stream reliably while the synthetic .m3u8
-          // endpoint is not enabled; keep HLS as a selectable secondary server.
-          const hlsRawUrl = liveBase + '.m3u8';
-          const category = catMap.get(String(x.category_id)) || 'DVLtv';
-          const name = String(x.name || ('DVLtv Channel ' + (i + 1))).trim();
-          const hlsUrl = proxify(hlsRawUrl);
-          const streamUrl = proxify(rawUrl);
-          const servers = [
-            { name: 'DVLtv ' + String(x.container_extension || 'TS').toUpperCase(), url: streamUrl, rawUrl, iframe: '', sourceName: 'DVLtv' }
-          ];
-          if (rawUrl !== hlsRawUrl) servers.push({ name: 'DVLtv HLS', url: hlsUrl, rawUrl: hlsRawUrl, iframe: '', sourceName: 'DVLtv' });
-          return {
-            id: 'dvltv-' + id, name, shortLabel: name.slice(0, 10), subLabel: category.toUpperCase().slice(0, 10),
-            category, logo: normalizeLogoUrl(x.stream_icon || ''), streamUrl,
-            servers, srv: 0,
-            iframeUrl: '', premium: false, fromM3U: true, noMerge: false, isEvent: false,
-            sourceName: 'DVLtv', badgeColor: BADGE_COLORS[i % BADGE_COLORS.length],
-            cardGradient: CARD_GRADIENTS[i % CARD_GRADIENTS.length], themeColor: '#1c1c1e',
-            ticker: '🔴 LIVE: ' + name + ' • DVLtv • Sarah TV'
-          };
-        });
-        DVL_CHANNELS = out;
-        return out;
-      } catch (e) {
-        console.warn('DVLtv Xtream load failed:', e);
-        return DVL_CHANNELS;
-      }
-    }
-
+    let M3U_CHANNELS = [];
 
     function parseM3U(text, prefix = 'm3u', offset = 0) {
       const lines = String(text || '').split(/\r?\n/);
@@ -3251,7 +3183,7 @@ const finalList = [].concat(...lists.map(x => x || []));
       // Hide source-prefix labels from the channel list (e.g. "BD ..." and "IN| ...").
       const hasHiddenSourcePrefix = (c) => /^(?:BD|IN\s*[:|])/i.test(String(c && c.name || '').trim());
       let all = REMOTE_JSON_CHANNELS.concat(DVL_CHANNELS || [], M3U_CHANNELS, base)
-        .filter(c => (!isBlockedTitle(c) || isToffeeChannel(c)) && !hasHiddenSourcePrefix(c) && (!!String(c && c.logo || '').trim() || c.separateSource === 'ticktack' || c.sourceName === 'DVLtv'));
+        .filter(c => (!isBlockedTitle(c) || isToffeeChannel(c)) && !hasHiddenSourcePrefix(c) && (!!String(c && c.logo || '').trim() || c.separateSource === 'ticktack'));
       const isAyna = (c) => !!c.localAyna || /ayna/i.test((c.sourceName || '') + ' ' + (c.id || '') + ' ' + (c.category || ''));
       if (AYNA_MODE === 'off') all = all.filter(c => !isAyna(c));
       else if (AYNA_MODE === 'unique') {
@@ -5190,8 +5122,6 @@ const finalList = [].concat(...lists.map(x => x || []));
       const plainToffee = isToffee && !hasDrm && type !== 'dash';
       const baseType = plainToffee ? 'hls' : type;
       const c = buildEngineChainBase(baseType, channel); // Toffee source identify kore DRM/HLS engine priority thik rakhe
-      // Xtream DVLtv primary stream is a raw TS/FLV-style live endpoint: native HTML5 cannot decode it. Keep mpegts.js as the only engine for TS and expose its real error rather than timing out in native fallback.
-      const isDvl = /dvltv/i.test(String((channel && (channel.sourceName || channel.id)) || ''));
       if (isDvl && (type === 'ts' || type === 'flv')) return ['mpegts'];
       // Akamai/SonyLIV/Toffee: hls.js XHR CORS e atke, tai browser er nijer HLS player (CORS lage na) age try
       try {
@@ -5261,9 +5191,7 @@ const finalList = [].concat(...lists.map(x => x || []));
       const isHttpOnHttps = (location.protocol === 'https:' && /^http:\/\//i.test(rawU));
       const hintEl = $p('playerSorryHint');
       if (hintEl) {
-        const dvlDiag = window.__sarahLastDvlFailure;
         if (/dvltv/i.test(String((CHANNELS[state.currentChannelIndex] || {}).sourceName || (CHANNELS[state.currentChannelIndex] || {}).id || '')) && dvlDiag) {
-          hintEl.textContent = 'DVLtv diagnostic: ' + dvlDiag.reason + ' • Engine: ' + dvlDiag.engine + ' • ' + (dvlDiag.channel || 'Channel');
           hintEl.style.display = 'block';
         } else if (isHttpOnHttps && !STREAM_PROXY) {
           hintEl.textContent = 'এই লিংকটি HTTP (:8080/BDIX) হওয়ায় HTTPS ব্রাউজার সিকিউরিটির কারণে সরাসরি ব্লক করে। নিচে VLC / MX / NS Player এ ট্যাপ করুন অথবা Settings → HTTP Stream Proxy বসান।';
@@ -5322,14 +5250,10 @@ const finalList = [].concat(...lists.map(x => x || []));
       destroyHls();
       setSpinner(false);
       const ch = CHANNELS[state.currentChannelIndex];
-      try { if (ch && /dvltv/i.test(String(ch.sourceName || ch.id || ''))) window.__sarahLastDvlFailure = { channel: ch.name || '', reason: String(reason || 'unknown'), engine: String(engineChain[engineIdx] || 'unknown'), time: Date.now() }; } catch (e) {}
       try { if (window.__sarahOnFail) window.__sarahOnFail(ch, reason); } catch (e) {}
 
-      // Keep failed DVLtv channel selected and expose the actual engine failure instead of silently skipping.
       if (ch && /dvltv/i.test(String(ch.sourceName || ch.id || ''))) {
         showSorry();
-        const d = window.__sarahLastDvlFailure || {};
-        setPlayerStatus('DVLtv playback failed: ' + String(d.reason || reason || 'unknown') + ' (' + String(d.engine || engineChain[engineIdx] || 'unknown') + ')', 12000);
         return;
       }
 
@@ -5897,7 +5821,7 @@ const finalList = [].concat(...lists.map(x => x || []));
 
       clearTimeout(engineTimer);
       engineTimer = null;
-      if (!isLast || /dvltv/i.test(String(ch.sourceName || ch.id || ''))) engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), /^hlsproxy/.test(engine) ? 6500 : (/dvltv/i.test(String(ch.sourceName || ch.id || '')) ? 45000 : 7500));
+      if (!isLast) engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), /^hlsproxy/.test(engine) ? 6500 : 7500);
 
       try {
         if (engine === 'shaka') {
