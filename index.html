@@ -2624,15 +2624,14 @@ html.tv-mode :focus { outline-color:#fff; }
         noMerge: true,
         corsFallback: true,
       },
-      // 🔞 Adult IPTV playlist — route all channels into Itis Pitis
+      // 🔞 Itis Pitis — locally hosted playlist for fast, reliable loading
       {
-        url: 'https://adultiptv.net/chs.m3u',
-        prefix: 'adultiptv-chs',
-        sourceName: 'Adult IPTV',
+        url: './itis_pitis.m3u',
+        prefix: 'itis-pitis-list',
+        sourceName: 'Itis Pitis',
         defaultCategory: 'Itis Pitis',
         forceCategory: true,
         noMerge: true,
-        corsFallback: true,
       },
       // 📡 SM Star Channels — explicitly load this repo playlist
       {
