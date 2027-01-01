@@ -2570,13 +2570,6 @@ html.tv-mode :focus { outline-color:#fff; }
         defaultCategory: 'Sports',
         isEvent: true
       },
-      // CS — generated JSON playlist; refreshed by GitHub Actions every 6 hours
-      {
-        url: 'https://raw.githubusercontent.com/cs87998799/cstv/main/cs_data.json',
-        prefix: 'sarah-cs-json',
-        sourceName: 'CS',
-        defaultCategory: 'CS'
-      }
     ];
     let REMOTE_JSON_CHANNELS = [];
 
@@ -3373,7 +3366,7 @@ html.tv-mode :focus { outline-color:#fff; }
       const files = [];
       const add = (n) => {
         n = String(n || '').replace(/^\.?\//, '').replace(/\.dat$/i, '');
-        if (!n || /khusbu|momo|^toffee_data\.json$|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
+        if (!n || /khusbu|momo|web_test\.m3u|^cs_data\.json$|^toffee_data\.json$|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
         if (!files.includes(n)) files.push(n);
       };
       // 1) Server directory listing (Apache / nginx autoindex / python http.server)
