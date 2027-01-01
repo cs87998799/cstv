@@ -5167,6 +5167,13 @@ const finalList = [].concat(...lists.map(x => x || []));
         isToffee = /toffee/i.test(String((channel && (channel.sourceName || channel.id)) || ''));
       } catch (e) {}
       const u = String(srcUrl || (channel && channel.streamUrl) || '');
+      const isDvlTv = /dvltv/i.test([
+        channel && channel.sourceName, channel && channel.category,
+        channel && channel.id, channel && channel.name
+      ].filter(Boolean).join(' '));
+      // Xtream providers may return either HLS (.m3u8) or MPEG-TS (.ts /
+      // extensionless live endpoint). Try HLS first, then native, then MPEG-TS.
+      if (isDvlTv) return ['hls', 'native', 'mpegts'];
       const isHttpOnHttps = (location.protocol === 'https:' && /^http:\/\//i.test(u));
       const plainToffee = isToffee && !hasDrm && type !== 'dash';
       const baseType = plainToffee ? 'hls' : type;
