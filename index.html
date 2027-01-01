@@ -5241,6 +5241,9 @@ html.tv-mode :focus { outline-color:#fff; }
       const plainToffee = isToffee && !hasDrm && type !== 'dash';
       const baseType = plainToffee ? 'hls' : type;
       const c = buildEngineChainBase(baseType, channel); // Toffee source identify kore DRM/HLS engine priority thik rakhe
+      // Xtream DVLtv primary stream is a raw TS/FLV-style live endpoint: native HTML5 cannot decode it. Keep mpegts.js as the only engine for TS and expose its real error rather than timing out in native fallback.
+      const isDvl = /dvltv/i.test(String((channel && (channel.sourceName || channel.id)) || ''));
+      if (isDvl && (type === 'ts' || type === 'flv')) return ['mpegts'];
       // Akamai/SonyLIV/Toffee: hls.js XHR CORS e atke, tai browser er nijer HLS player (CORS lage na) age try
       try {
         const v = document.createElement('video');
@@ -5945,7 +5948,7 @@ html.tv-mode :focus { outline-color:#fff; }
 
       clearTimeout(engineTimer);
       engineTimer = null;
-      if (!isLast) engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), /^hlsproxy/.test(engine) ? 6500 : (/dvltv/i.test(String(ch.sourceName || ch.id || '')) ? 20000 : 7500));
+      if (!isLast || /dvltv/i.test(String(ch.sourceName || ch.id || ''))) engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), /^hlsproxy/.test(engine) ? 6500 : (/dvltv/i.test(String(ch.sourceName || ch.id || '')) ? 45000 : 7500));
 
       try {
         if (engine === 'shaka') {
