@@ -5309,7 +5309,11 @@ html.tv-mode :focus { outline-color:#fff; }
       const isHttpOnHttps = (location.protocol === 'https:' && /^http:\/\//i.test(rawU));
       const hintEl = $p('playerSorryHint');
       if (hintEl) {
-        if (isHttpOnHttps && !STREAM_PROXY) {
+        const dvlDiag = window.__sarahLastDvlFailure;
+        if (/dvltv/i.test(String((CHANNELS[state.currentChannelIndex] || {}).sourceName || (CHANNELS[state.currentChannelIndex] || {}).id || '')) && dvlDiag) {
+          hintEl.textContent = 'DVLtv diagnostic: ' + dvlDiag.reason + ' • Engine: ' + dvlDiag.engine + ' • ' + (dvlDiag.channel || 'Channel');
+          hintEl.style.display = 'block';
+        } else if (isHttpOnHttps && !STREAM_PROXY) {
           hintEl.textContent = 'এই লিংকটি HTTP (:8080/BDIX) হওয়ায় HTTPS ব্রাউজার সিকিউরিটির কারণে সরাসরি ব্লক করে। নিচে VLC / MX / NS Player এ ট্যাপ করুন অথবা Settings → HTTP Stream Proxy বসান।';
           hintEl.style.display = 'block';
         } else {
@@ -5366,6 +5370,7 @@ html.tv-mode :focus { outline-color:#fff; }
       destroyHls();
       setSpinner(false);
       const ch = CHANNELS[state.currentChannelIndex];
+      try { if (ch && /dvltv/i.test(String(ch.sourceName || ch.id || ''))) window.__sarahLastDvlFailure = { channel: ch.name || '', reason: String(reason || 'unknown'), engine: String(engineChain[engineIdx] || 'unknown'), time: Date.now() }; } catch (e) {}
       try { if (window.__sarahOnFail) window.__sarahOnFail(ch, reason); } catch (e) {}
 
       if (currentIsCustom) {
@@ -6082,7 +6087,7 @@ html.tv-mode :focus { outline-color:#fff; }
             );
             tsInstance = player;
             player.attachMediaElement(video);
-            player.on(mpegts.Events.ERROR, () => { if (tsInstance === player) failEngine(token, 'mpegts-error'); });
+            player.on(mpegts.Events.ERROR, (type, detail, info) => { if (tsInstance === player) failEngine(token, 'mpegts-' + String(type || 'error') + '-' + String(detail || 'unknown') + (info && info.code ? '-code' + info.code : '')); });
             player.load();
             try { const pr = player.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
           }).catch(() => failEngine(token, 'mpegts-load'));
