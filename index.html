@@ -2705,6 +2705,66 @@ html.tv-mode :focus { outline-color:#fff; }
       return needs ? workerProxyUrl(url, headers) : url;
     }
     let M3U_CHANNELS = [];
+    // ===== DVLtv Xtream Codes: Live TV only =====
+    const DVL_XTREAM = {
+      name: 'DVLtv',
+      server: 'http://dvltv.cc',
+      username: 'Bellal22',
+      password: 'Bellal222'
+    };
+    let DVL_CHANNELS = [];
+    async function fetchDvlChannels() {
+      const base = DVL_XTREAM.server.replace(/\\/+$/, '') + '/player_api.php';
+      const params = '?username=' + encodeURIComponent(DVL_XTREAM.username) +
+        '&password=' + encodeURIComponent(DVL_XTREAM.password);
+      const requestJson = async (action) => {
+        const target = base + params + '&action=' + action;
+        const urls = [target, workerProxyUrl(target)];
+        let lastError = '';
+        for (const url of urls) {
+          try {
+            const response = await fetchTimeout(url, { cache: 'no-store' });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const data = await response.json();
+            if (!Array.isArray(data)) throw new Error('Invalid Xtream response');
+            return data;
+          } catch (e) { lastError = String(e && e.message || e); }
+        }
+        throw new Error(lastError || 'Xtream request failed');
+      };
+      try {
+        const [categories, streams] = await Promise.all([
+          requestJson('get_live_categories'),
+          requestJson('get_live_streams')
+        ]);
+        const catMap = new Map((categories || []).map(c => [String(c.category_id), String(c.category_name || 'Live TV')]));
+        const list = (streams || []).filter(x => x && x.stream_id != null && String(x.stream_type || 'live').toLowerCase() === 'live');
+        const out = list.map((x, i) => {
+          const id = String(x.stream_id);
+          const rawUrl = DVL_XTREAM.server.replace(/\\/+$/, '') + '/live/' +
+            encodeURIComponent(DVL_XTREAM.username) + '/' + encodeURIComponent(DVL_XTREAM.password) + '/' + encodeURIComponent(id) +
+            (String(x.container_extension || 'ts').replace(/^\\./, '') === 'm3u8' ? '.m3u8' : '.' + String(x.container_extension || 'ts').replace(/^\\./, ''));
+          const category = catMap.get(String(x.category_id)) || 'DVLtv';
+          const name = String(x.name || ('DVLtv Channel ' + (i + 1))).trim();
+          const streamUrl = proxify(rawUrl);
+          return {
+            id: 'dvltv-' + id, name, shortLabel: name.slice(0, 10), subLabel: category.toUpperCase().slice(0, 10),
+            category, logo: normalizeLogoUrl(x.stream_icon || ''), streamUrl,
+            servers: [{ name: 'DVLtv', url: streamUrl, rawUrl, iframe: '', sourceName: 'DVLtv' }],
+            iframeUrl: '', premium: false, fromM3U: true, noMerge: false, isEvent: false,
+            sourceName: 'DVLtv', badgeColor: BADGE_COLORS[i % BADGE_COLORS.length],
+            cardGradient: CARD_GRADIENTS[i % CARD_GRADIENTS.length], themeColor: '#1c1c1e',
+            ticker: '🔴 LIVE: ' + name + ' • DVLtv • Sarah TV'
+          };
+        });
+        DVL_CHANNELS = out;
+        return out;
+      } catch (e) {
+        console.warn('DVLtv Xtream load failed:', e);
+        return DVL_CHANNELS;
+      }
+    }
+
 
     function parseM3U(text, prefix = 'm3u', offset = 0) {
       const lines = String(text || '').split(/\r?\n/);
@@ -3232,7 +3292,7 @@ html.tv-mode :focus { outline-color:#fff; }
       // Order matters: SonyLiv & Live Sports events first, then M3U, then local base
       // Hide source-prefix labels from the channel list (e.g. "BD ..." and "IN| ...").
       const hasHiddenSourcePrefix = (c) => /^(?:BD|IN\s*[:|])/i.test(String(c && c.name || '').trim());
-      let all = REMOTE_JSON_CHANNELS.concat(M3U_CHANNELS, base)
+      let all = REMOTE_JSON_CHANNELS.concat(DVL_CHANNELS || [], M3U_CHANNELS, base)
         .filter(c => (!isBlockedTitle(c) || isToffeeChannel(c)) && !hasHiddenSourcePrefix(c) && (!!String(c && c.logo || '').trim() || c.separateSource === 'ticktack'));
       const isAyna = (c) => !!c.localAyna || /ayna/i.test((c.sourceName || '') + ' ' + (c.id || '') + ' ' + (c.category || ''));
       if (AYNA_MODE === 'off') all = all.filter(c => !isAyna(c));
@@ -3258,13 +3318,15 @@ html.tv-mode :focus { outline-color:#fff; }
     }
 
     async function refreshDynamicSources() {
-      const [m3uList, remoteList] = await Promise.all([
+      const [m3uList, remoteList, dvlList] = await Promise.all([
         fetchM3UChannels(),
-        fetchRemoteJsonPlaylists()
+        fetchRemoteJsonPlaylists(),
+        fetchDvlChannels()
       ]);
       let changed = false;
       if (m3uList && m3uList.length) { M3U_CHANNELS = m3uList; changed = true; }
       if (remoteList && remoteList.length) { REMOTE_JSON_CHANNELS = remoteList; changed = true; }
+      if (dvlList && dvlList.length) { DVL_CHANNELS = dvlList; changed = true; }
       if (changed && rebuildChannels()) renderAllFromChannelsJson();
       return true;
     }
@@ -3422,7 +3484,8 @@ html.tv-mode :focus { outline-color:#fff; }
           } catch (err) { return null; }
         })),
         fetchRemoteJsonPlaylists(partial => schedulePartialRender('json', partial)),
-        fetchM3UChannels(partial => schedulePartialRender('m3u', partial))
+        fetchM3UChannels(partial => schedulePartialRender('m3u', partial)),
+        fetchDvlChannels()
       ]);
 
       const merged = [];
@@ -3452,6 +3515,7 @@ html.tv-mode :focus { outline-color:#fff; }
 
       if (remoteJsonLists && remoteJsonLists.length) REMOTE_JSON_CHANNELS = remoteJsonLists;
       if (m3uList && m3uList.length) M3U_CHANNELS = m3uList;
+      if (arguments.length && DVL_CHANNELS.length) DVL_CHANNELS = DVL_CHANNELS;
       if (extraM3u) { try { const again = await fetchM3UChannels(); if (again && again.length) M3U_CHANNELS = again; } catch (e) {} }
 
       if (merged.length > 0 || REMOTE_JSON_CHANNELS.length > 0 || M3U_CHANNELS.length > 0) {
