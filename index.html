@@ -2591,6 +2591,18 @@ html.tv-mode :focus { outline-color:#fff; }
         noMerge: true,
       },
       // Root folder er sokol .m3u file auto-discover hoye ekhane add hoy (discoverRootFiles)
+      // 📡 DVLTV — live television channels only; refresh from Xtream M3U every hour
+      {
+        url: 'http://dvltv.cc/get.php?username=Bellal22&password=Bellal222&type=m3u_plus&output=m3u8',
+        prefix: 'dvltv',
+        sourceName: 'DVLTV',
+        defaultCategory: 'DVLTV',
+        forceCategory: true,
+        noMerge: true,
+        refreshEveryMs: 60 * 60 * 1000,
+        tvOnly: true,
+        corsFallback: true,
+      },
       // 📡 Ayna OTT Playlist
       {
         url: 'https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u',
@@ -2814,6 +2826,11 @@ html.tv-mode :focus { outline-color:#fff; }
           if (source && source.clean) name = name.replace(/\s*\((?:1080p|720p|576p|480p|360p|Not 24\/7|Geo-blocked)\)/gi, ' ').replace(/\s*\[(?:Not 24\/7|Geo-blocked)\]/gi, ' ').replace(/\s+/g, ' ').trim() || name;
           let category = (meta && meta.group) || defaultCat;
           if (/^(undefined|uncategori[sz]ed|general)$/i.test(category)) category = defaultCat;
+          // DVLTV is a live-TV-only source: exclude VOD, movie and series entries.
+          if (source && source.tvOnly && /(?:^|[\\s._-])(?:movie|movies|cinema|film|films|series|serials|vod|video[\\s._-]*on[\\s._-]*demand)(?:$|[\\s._-])/i.test([name, meta && meta.title, meta && meta.group].filter(Boolean).join(' '))) {
+            meta = null;
+            continue;
+          }
           const itisDetectText = [name, meta && meta.title, meta && meta.name, meta && meta.id].filter(Boolean).join(' ').trim();
           if (source && source.forceCategory) category = defaultCat;
           const short = name.split('|')[0].trim();
