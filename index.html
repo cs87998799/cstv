@@ -5923,7 +5923,7 @@ html.tv-mode :focus { outline-color:#fff; }
 
       clearTimeout(engineTimer);
       engineTimer = null;
-      if (!isLast) engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), /^hlsproxy/.test(engine) ? 6500 : 7500);
+      if (!isLast) engineTimer = setTimeout(() => failEngine(token, 'engine-timeout'), /^hlsproxy/.test(engine) ? 6500 : (/dvltv/i.test(String(ch.sourceName || ch.id || '')) ? 20000 : 7500));
 
       try {
         if (engine === 'shaka') {
