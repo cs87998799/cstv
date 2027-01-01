@@ -1,8 +1,1549 @@
 {
-  "source": "",
+  "source": "https://raw.githubusercontent.com/sm-monirulislam/SM-IPTV/refs/heads/main/web_test.m3u",
   "sourceName": "CS",
   "category": "CS",
-  "updated": "2027-01-01T05:11:13.757Z",
-  "count": 0,
-  "channels": []
+  "updated": "2027-01-01T14:23:22.595476+00:00",
+  "count": 77,
+  "channels": [
+    {
+      "name": "Unite8 SD1",
+      "title": "Unite8 SD1",
+      "tvg_id": "unite8-sd1",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=unite8-sd1&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=unite8-sd1&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=unite8-sd1&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=unite8-sd1&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "PTV-SPORTS-HD",
+      "title": "PTV-SPORTS-HD",
+      "tvg_id": "ptv-sports-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ptv-sports-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ptv-sports-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ptv-sports-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ptv-sports-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Enterr10 Bangla",
+      "title": "Enterr10 Bangla",
+      "tvg_id": "enterr10-bangla",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=enterr10-bangla&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=enterr10-bangla&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=enterr10-bangla&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=enterr10-bangla&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Bein Sport 1",
+      "title": "Bein Sport 1",
+      "tvg_id": "bein-sport-1",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-1&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-1&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-1&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-1&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Bein Sport 2",
+      "title": "Bein Sport 2",
+      "tvg_id": "bein-sport-2",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-2&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-2&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-2&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-sport-2&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sony Sports  Ten 1",
+      "title": "Sony Sports  Ten 1",
+      "tvg_id": "sony-sports-ten-1",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-ten-1&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-ten-1&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-ten-1&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-ten-1&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sony Sports 2",
+      "title": "Sony Sports 2",
+      "tvg_id": "sony-sports-2",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-2&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-2&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-2&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sports-2&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Al Jazeera",
+      "title": "Al Jazeera",
+      "tvg_id": "al-jazeera",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=al-jazeera&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=al-jazeera&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=al-jazeera&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=al-jazeera&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "CNN",
+      "title": "CNN",
+      "tvg_id": "cnn",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cnn&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cnn&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cnn&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cnn&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "HBO HD",
+      "title": "HBO HD",
+      "tvg_id": "hbo-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hbo-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hbo-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hbo-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hbo-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "SRK TV",
+      "title": "SRK TV",
+      "tvg_id": "srk-tv",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=srk-tv&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=srk-tv&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=srk-tv&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=srk-tv&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Ten Cricket",
+      "title": "Ten Cricket",
+      "tvg_id": "ten-cricket",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-cricket&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-cricket&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-cricket&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-cricket&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "WWE 24*7",
+      "title": "WWE 24*7",
+      "tvg_id": "wwe-24-7",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=wwe-24-7&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=wwe-24-7&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=wwe-24-7&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=wwe-24-7&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "BBC World",
+      "title": "BBC World",
+      "tvg_id": "bbc-world",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bbc-world&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bbc-world&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bbc-world&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bbc-world&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "ThePapare 1",
+      "title": "ThePapare 1",
+      "tvg_id": "thepapare-1",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-1&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-1&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-1&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-1&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "ThePapare 2",
+      "title": "ThePapare 2",
+      "tvg_id": "thepapare-2",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-2&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-2&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-2&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=thepapare-2&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Plus",
+      "title": "Star Plus",
+      "tvg_id": "star-plus",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Bein Xtra",
+      "title": "Bein Xtra",
+      "tvg_id": "bein-xtra",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-xtra&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-xtra&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-xtra&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bein-xtra&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Hum Sitary",
+      "title": "Hum Sitary",
+      "tvg_id": "hum-sitary",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hum-sitary&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hum-sitary&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hum-sitary&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hum-sitary&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Sports 2 DL",
+      "title": "Star Sports 2 DL",
+      "tvg_id": "star-sports-2-dl",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-2-dl&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-2-dl&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-2-dl&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-2-dl&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Jalsha",
+      "title": "Star Jalsha",
+      "tvg_id": "star-jalsha",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "History 18",
+      "title": "History 18",
+      "tvg_id": "history-18",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=history-18&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=history-18&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=history-18&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=history-18&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Cartoon Network",
+      "title": "Cartoon Network",
+      "tvg_id": "cartoon-network",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cartoon-network&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cartoon-network&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cartoon-network&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=cartoon-network&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Zee Bangla E",
+      "title": "Zee Bangla E",
+      "tvg_id": "zee-bangla-e",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-e&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-e&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-e&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-e&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Zee Cinema HD",
+      "title": "Zee Cinema HD",
+      "tvg_id": "zee-cinema-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Disney Jr",
+      "title": "Disney Jr",
+      "tvg_id": "disney-jr",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-jr&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-jr&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-jr&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-jr&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Nickelodeon",
+      "title": "Nickelodeon",
+      "tvg_id": "nickelodeon",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nickelodeon&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nickelodeon&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nickelodeon&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nickelodeon&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Disney International",
+      "title": "Disney International",
+      "tvg_id": "disney-international",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-international&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-international&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-international&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=disney-international&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Pogo",
+      "title": "Pogo",
+      "tvg_id": "pogo",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=pogo&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=pogo&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=pogo&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=pogo&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Eurosport",
+      "title": "Eurosport",
+      "tvg_id": "eurosport",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sun Bangla HD",
+      "title": "Sun Bangla HD",
+      "tvg_id": "sun-bangla-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-bangla-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-bangla-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-bangla-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-bangla-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sony Sab",
+      "title": "Sony Sab",
+      "tvg_id": "sony-sab",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sab&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sab&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sab&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-sab&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Travelxp HD",
+      "title": "Travelxp HD",
+      "tvg_id": "travelxp-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=travelxp-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=travelxp-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=travelxp-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=travelxp-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "TEN 3",
+      "title": "TEN 3",
+      "tvg_id": "ten-3",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-3&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-3&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-3&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-3&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Zee TV",
+      "title": "Zee TV",
+      "tvg_id": "zee-tv",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-tv&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-tv&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-tv&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-tv&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Gold 2 HD",
+      "title": "Star Gold 2 HD",
+      "tvg_id": "star-gold-2-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-2-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-2-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-2-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-2-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Eurosport HD",
+      "title": "Eurosport HD",
+      "tvg_id": "eurosport-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=eurosport-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "SONY MAX HD - Rs 19.00",
+      "title": "SONY MAX HD - Rs 19.00",
+      "tvg_id": "sony-max-hd-rs-19-00",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-max-hd-rs-19-00&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-max-hd-rs-19-00&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-max-hd-rs-19-00&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-max-hd-rs-19-00&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sony Pix",
+      "title": "Sony Pix",
+      "tvg_id": "sony-pix",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-pix&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-pix&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-pix&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-pix&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Zee Cinema HD",
+      "title": "Zee Cinema HD",
+      "tvg_id": "zee-cinema-hd-2",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd-2&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd-2&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd-2&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-cinema-hd-2&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "SKYNET SPORTS",
+      "title": "SKYNET SPORTS",
+      "tvg_id": "skynet-sports",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=skynet-sports&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=skynet-sports&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=skynet-sports&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=skynet-sports&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Sports Select 1 HD",
+      "title": "Star Sports Select 1 HD",
+      "tvg_id": "star-sports-select-1-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-1-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-1-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-1-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-1-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Sports Select 2 HD",
+      "title": "Star Sports Select 2 HD",
+      "tvg_id": "star-sports-select-2-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-2-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-2-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-2-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-select-2-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "TEN 5 HD",
+      "title": "TEN 5 HD",
+      "tvg_id": "ten-5-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-5-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-5-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-5-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ten-5-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "STar Spor 3",
+      "title": "STar Spor 3",
+      "tvg_id": "star-spor-3",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-spor-3&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-spor-3&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-spor-3&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-spor-3&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "sun tv tamil",
+      "title": "sun tv tamil",
+      "tvg_id": "sun-tv-tamil",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-tv-tamil&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-tv-tamil&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-tv-tamil&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sun-tv-tamil&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "star gold hd",
+      "title": "star gold hd",
+      "tvg_id": "star-gold-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Sports 1 Hindi - Rs 19.00",
+      "title": "Star Sports 1 Hindi - Rs 19.00",
+      "tvg_id": "star-sports-1-hindi-rs-19-00",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-1-hindi-rs-19-00&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-1-hindi-rs-19-00&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-1-hindi-rs-19-00&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-sports-1-hindi-rs-19-00&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "KSA Sport 1",
+      "title": "KSA Sport 1",
+      "tvg_id": "ksa-sport-1",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ksa-sport-1&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ksa-sport-1&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ksa-sport-1&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ksa-sport-1&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Animal Planet",
+      "title": "Animal Planet",
+      "tvg_id": "animal-planet",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=animal-planet&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=animal-planet&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=animal-planet&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=animal-planet&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Discovery HD",
+      "title": "Discovery HD",
+      "tvg_id": "discovery-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Gold Romance",
+      "title": "Star Gold Romance",
+      "tvg_id": "star-gold-romance",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-romance&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-romance&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-romance&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-gold-romance&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Discovery Science",
+      "title": "Discovery Science",
+      "tvg_id": "discovery-science",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-science&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-science&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-science&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=discovery-science&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "HITS MOVIES",
+      "title": "HITS MOVIES",
+      "tvg_id": "hits-movies",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits-movies&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits-movies&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits-movies&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits-movies&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "SUPER HIT",
+      "title": "SUPER HIT",
+      "tvg_id": "super-hit",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=super-hit&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=super-hit&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=super-hit&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=super-hit&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Hits",
+      "title": "Hits",
+      "tvg_id": "hits",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=hits&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Channel 1",
+      "title": "Channel 1",
+      "tvg_id": "channel-1",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=channel-1&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=channel-1&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=channel-1&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=channel-1&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Nat Geo Wild HD",
+      "title": "Nat Geo Wild HD",
+      "tvg_id": "nat-geo-wild-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nat-geo-wild-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nat-geo-wild-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nat-geo-wild-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nat-geo-wild-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Nick",
+      "title": "Nick",
+      "tvg_id": "nick",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sony SET HD",
+      "title": "Sony SET HD",
+      "tvg_id": "sony-set-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-set-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-set-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-set-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-set-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Movies HD",
+      "title": "Star Movies HD",
+      "tvg_id": "star-movies-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Movies Select HD",
+      "title": "Star Movies Select HD",
+      "tvg_id": "star-movies-select-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-select-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-select-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-select-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-movies-select-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "STAR Plus HD",
+      "title": "STAR Plus HD",
+      "tvg_id": "star-plus-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-plus-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "BANGLA CINEMA",
+      "title": "BANGLA CINEMA",
+      "tvg_id": "bangla-cinema",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bangla-cinema&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bangla-cinema&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bangla-cinema&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=bangla-cinema&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Ruposhi Bangla",
+      "title": "Ruposhi Bangla",
+      "tvg_id": "ruposhi-bangla",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ruposhi-bangla&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ruposhi-bangla&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ruposhi-bangla&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=ruposhi-bangla&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Colors Bangla HD",
+      "title": "Colors Bangla HD",
+      "tvg_id": "colors-bangla-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-bangla-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-bangla-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-bangla-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-bangla-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Zee Bangla HD",
+      "title": "Zee Bangla HD",
+      "tvg_id": "zee-bangla-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Zee Bangla HD",
+      "title": "Zee Bangla HD",
+      "tvg_id": "zee-bangla-hd-2",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd-2&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd-2&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd-2&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=zee-bangla-hd-2&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Jalsha Movies HD",
+      "title": "Jalsha Movies HD",
+      "tvg_id": "jalsha-movies-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=jalsha-movies-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=jalsha-movies-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=jalsha-movies-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=jalsha-movies-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Colors HD",
+      "title": "Colors HD",
+      "tvg_id": "colors-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Colors Infinity HD",
+      "title": "Colors Infinity HD",
+      "tvg_id": "colors-infinity-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-infinity-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-infinity-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-infinity-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=colors-infinity-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sony Aath",
+      "title": "Sony Aath",
+      "tvg_id": "sony-aath",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-aath&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-aath&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-aath&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sony-aath&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Sonic",
+      "title": "Sonic",
+      "tvg_id": "sonic",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sonic&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sonic&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sonic&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=sonic&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Movies Now HD",
+      "title": "Movies Now HD",
+      "tvg_id": "movies-now-hd",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=movies-now-hd&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=movies-now-hd&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=movies-now-hd&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=movies-now-hd&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Jalsha HD - Rs 25.00",
+      "title": "Star Jalsha HD - Rs 25.00",
+      "tvg_id": "star-jalsha-hd-rs-25-00",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha-hd-rs-25-00&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha-hd-rs-25-00&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha-hd-rs-25-00&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-jalsha-hd-rs-25-00&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Star Bangla",
+      "title": "Star Bangla",
+      "tvg_id": "star-bangla",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-bangla&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-bangla&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-bangla&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=star-bangla&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    },
+    {
+      "name": "Nick Jr.",
+      "title": "Nick Jr.",
+      "tvg_id": "nick-jr",
+      "logo": "https://cs87998799.github.io/cstv/logo.png",
+      "category": "CS",
+      "group": "CS",
+      "sourceName": "CS",
+      "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick-jr&sm=.m3u8",
+      "streamUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick-jr&sm=.m3u8",
+      "servers": [
+        {
+          "name": "CS",
+          "sourceName": "CS",
+          "url": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick-jr&sm=.m3u8",
+          "rawUrl": "http://s1.sm-monirul.top/@sm_iptv_bd/unknown.php?id=nick-jr&sm=.m3u8",
+          "iframe": ""
+        }
+      ]
+    }
+  ]
 }
