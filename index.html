@@ -5373,6 +5373,14 @@ html.tv-mode :focus { outline-color:#fff; }
       try { if (ch && /dvltv/i.test(String(ch.sourceName || ch.id || ''))) window.__sarahLastDvlFailure = { channel: ch.name || '', reason: String(reason || 'unknown'), engine: String(engineChain[engineIdx] || 'unknown'), time: Date.now() }; } catch (e) {}
       try { if (window.__sarahOnFail) window.__sarahOnFail(ch, reason); } catch (e) {}
 
+      // Keep failed DVLtv channel selected and expose the actual engine failure instead of silently skipping.
+      if (ch && /dvltv/i.test(String(ch.sourceName || ch.id || ''))) {
+        showSorry();
+        const d = window.__sarahLastDvlFailure || {};
+        setPlayerStatus('DVLtv playback failed: ' + String(d.reason || reason || 'unknown') + ' (' + String(d.engine || engineChain[engineIdx] || 'unknown') + ')', 12000);
+        return;
+      }
+
       if (currentIsCustom) {
         showSorry();
         return;
