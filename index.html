@@ -1329,6 +1329,20 @@ html.tv-mode :focus { outline-color:#fff; }
     </div>
   </div>
 
+  <!-- Independent splash failsafe: never let a startup error trap the visitor on the welcome screen. -->
+  <script>
+    (function () {
+      var hideSarahSplash = function () {
+        var splash = document.getElementById('splashScreen');
+        if (!splash) return;
+        splash.style.opacity = '0';
+        window.setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 550);
+      };
+      window.setTimeout(hideSarahSplash, 3500);
+      window.addEventListener('load', function () { window.setTimeout(hideSarahSplash, 1800); }, { once: true });
+    })();
+  </script>
+
   <!-- TOP STICKY NAVBAR (Sarah TV Branding) -->
   <!-- TOP STICKY NAVBAR (Sarah TV Branding) -->
   <header class="sticky top-0 z-30 bg-[#000000]/95 backdrop-blur-md border-b border-white/5">
