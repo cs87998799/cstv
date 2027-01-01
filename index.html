@@ -3240,7 +3240,7 @@ const finalList = [].concat(...lists.map(x => x || []));
     const ROOT_FILES = [
       'aynaott_data.json', 'toffee_data.json', 'channels.json', 'channels(1).json',
       'm3u_sources.json',
-      'sarah.json', 'sarah.m3u',
+      'sarah.json', 'sarah.m3u', 'itis_pitis.m3u',
       'sonyLiv.m3u', 'sonyLiv_data.json',
       'bongo_live_tv.m3u',
       'channels(1).json', 'channels.json'
@@ -3256,7 +3256,7 @@ const finalList = [].concat(...lists.map(x => x || []));
       const files = [];
       const add = (n) => {
         n = String(n || '').replace(/^\.?\//, '').replace(/\.dat$/i, '');
-        if (!n || /khusbu|momo|itis_pitis\\.m3u|web_test\.m3u|^cs_data\.json$|^toffee_data\.json$|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
+        if (!n || /khusbu|momo|web_test\.m3u|^cs_data\.json$|^toffee_data\.json$|^(iptvidn|pordax)\.(json|m3u)$/i.test(n) || /[\/\\]/.test(n) || !/\.(json|m3u)$/i.test(n) || ROOT_SKIP.test(n)) return;
         if (!files.includes(n)) files.push(n);
       };
       // 1) Server directory listing (Apache / nginx autoindex / python http.server)
@@ -3312,6 +3312,7 @@ const finalList = [].concat(...lists.map(x => x || []));
       if (/khusbu/i.test(n)) return 'Khusbu';
       if (/bongo/i.test(n)) return 'Bongo';
       if (/momo/i.test(n)) return 'Momo';
+      if (/^itis_pitis\.m3u$/i.test(n)) return 'Itis Pitis';
       if (/sarah/i.test(n)) return 'Sarah';
       return 'Local';
     }
