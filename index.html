@@ -2828,11 +2828,10 @@ html.tv-mode :focus { outline-color:#fff; }
           if (/^(undefined|uncategori[sz]ed|general)$/i.test(category)) category = defaultCat;
           // DVLTV is live-TV only. Xtream uses /live/, /movie/ and /series/ URL paths;
           // group-title may also label VOD without those URL paths.
-          const dvlClassification = [meta && meta.group, meta && meta.title, streamLine].filter(Boolean).join(' ');
           const dvlGroup = String((meta && meta.group) || '').toLowerCase();
-          const dvlVodGroup = /movie|film|cinema|series|serial|vod|video[\\s._-]*on[\\s._-]*demand|tv[\\s._-]*show/i.test(dvlGroup);
-          const dvlVodPath = /\\/(?:movie|movies|series|vod)(?:\\/|$)/i.test(String(streamLine).split('?')[0]);
-          const dvlVodExtension = /\\.(?:mkv|mp4|avi|mov|wmv)(?:$|\\?)/i.test(String(streamLine));
+          const dvlVodGroup = /movie|film|cinema|series|serial|vod|video[\s._-]*on[\s._-]*demand|tv[\s._-]*show/i.test(dvlGroup);
+          const dvlVodPath = /\/(?:movie|movies|series|vod)(?:\/|$)/i.test(String(streamLine).split('?')[0]);
+          const dvlVodExtension = /\.(?:mkv|mp4|avi|mov|wmv)(?:$|\?)/i.test(String(streamLine));
           if (source && source.tvOnly && (dvlVodGroup || dvlVodPath || dvlVodExtension)) {
             meta = null;
             continue;
