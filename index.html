@@ -2842,6 +2842,14 @@ html.tv-mode :focus { outline-color:#fff; }
           const vs = short.match(/^(.+?)\s+vs\s+(.+?)(?:\s+-|$)/i);
           const activeDrm = (meta && meta.drm && (Object.keys(meta.drm.clearKeys).length || meta.drm.licenseUrl)) ? meta.drm : null;
           const activeHdr = (hdr.referer || hdr.ua || hdr.cookie) ? Object.assign({}, hdr) : null;
+          // DVLTV streams must always pass through the HTTPS HLS proxy, even when
+          // the provider returns an HTTPS URL; this also supplies the provider Referer.
+          const playbackHdr = source && source.prefix === 'dvltv'
+            ? Object.assign({}, hdr, { referer: hdr.referer || 'http://dvltv.cc/', origin: hdr.origin || 'http://dvltv.cc' })
+            : hdr;
+          const playbackUrl = source && source.prefix === 'dvltv'
+            ? workerProxyUrl(streamLine, playbackHdr)
+            : proxify(streamLine, hdr);
           const eventFlag = Boolean(
             (source && source.isEvent) ||
             prefix === 'sm-sports' ||
@@ -2855,10 +2863,10 @@ html.tv-mode :focus { outline-color:#fff; }
             subLabel: category.toUpperCase().slice(0, 10),
             category,
             logo: normalizeLogoUrl(meta && meta.logo),
-            streamUrl: proxify(streamLine, hdr),
+            streamUrl: playbackUrl,
             servers: [{
               name: sourceName || 'Server 1',
-              url: proxify(streamLine, hdr),
+              url: playbackUrl,
               rawUrl: streamLine,
               iframe: '',
               drm: activeDrm,
