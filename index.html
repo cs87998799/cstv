@@ -2714,7 +2714,7 @@ html.tv-mode :focus { outline-color:#fff; }
     };
     let DVL_CHANNELS = [];
     async function fetchDvlChannels() {
-      const base = DVL_XTREAM.server.replace(/\\/+$/, '') + '/player_api.php';
+      const base = DVL_XTREAM.server.replace(/\/+$/, '') + '/player_api.php';
       const params = '?username=' + encodeURIComponent(DVL_XTREAM.username) +
         '&password=' + encodeURIComponent(DVL_XTREAM.password);
       const requestJson = async (action) => {
@@ -2741,9 +2741,9 @@ html.tv-mode :focus { outline-color:#fff; }
         const list = (streams || []).filter(x => x && x.stream_id != null && String(x.stream_type || 'live').toLowerCase() === 'live');
         const out = list.map((x, i) => {
           const id = String(x.stream_id);
-          const rawUrl = DVL_XTREAM.server.replace(/\\/+$/, '') + '/live/' +
+          const rawUrl = DVL_XTREAM.server.replace(/\/+$/, '') + '/live/' +
             encodeURIComponent(DVL_XTREAM.username) + '/' + encodeURIComponent(DVL_XTREAM.password) + '/' + encodeURIComponent(id) +
-            (String(x.container_extension || 'ts').replace(/^\\./, '') === 'm3u8' ? '.m3u8' : '.' + String(x.container_extension || 'ts').replace(/^\\./, ''));
+            (String(x.container_extension || 'ts').replace(/^\./, '') === 'm3u8' ? '.m3u8' : '.' + String(x.container_extension || 'ts').replace(/^\./, ''));
           const category = catMap.get(String(x.category_id)) || 'DVLtv';
           const name = String(x.name || ('DVLtv Channel ' + (i + 1))).trim();
           const streamUrl = proxify(rawUrl);
