@@ -2632,17 +2632,6 @@ html.tv-mode :focus { outline-color:#fff; }
         noMerge: true,
         corsFallback: true,
       },
-      // IPTV Network — auto update every hour
-      {
-        url: 'https://liljnnprtqwoimmsjuhy.supabase.co/storage/v1/object/public/IPTV-Network/Auto%20Update/auto_update.m3u',
-        prefix: 'iptv-network-auto',
-        sourceName: 'iptv',
-        defaultCategory: 'Iptv',
-        forceCategory: true,
-        noMerge: true,
-        corsFallback: true,
-        refreshEveryMs: 60 * 60 * 1000,
-      },
       // 🔞 Adult IPTV playlist — route all channels into Itis Pitis
       {
         url: 'https://adultiptv.net/chs.m3u',
@@ -3033,34 +3022,9 @@ html.tv-mode :focus { outline-color:#fff; }
         }
         if (typeof onProgress === 'function') {
           const snapshot = lists.map(x => x || []);
-          const iptvIndex = M3U_SOURCES.findIndex(src => src.prefix === 'iptv-network-auto');
-          if (iptvIndex >= 0 && snapshot[iptvIndex].length) {
-            const others = snapshot.filter((list, i) => i !== iptvIndex).flat().filter(Boolean)
-              .concat(REMOTE_JSON_CHANNELS || [], JSON_CHANNELS || [], DEFAULT_CHANNELS_JSON || []);
-            const shared = new Set(others.map(ch => nameKey(ch && ch.name)).filter(Boolean));
-            snapshot[iptvIndex] = snapshot[iptvIndex].filter(ch =>
-              /^(?:mycam(?:tv)?|m3u)/i.test(String(ch && ch.name || '').trim()) || shared.has(nameKey(ch && ch.name))
-            );
-          }
-          onProgress([].concat(...snapshot));
         }
       }));
-      // Filter IPTV Network once every source has finished, preserving its raw hourly cache.
-      const iptvIndex = M3U_SOURCES.findIndex(src => src.prefix === 'iptv-network-auto');
-      if (iptvIndex >= 0) {
-        const iptvRaw = lists[iptvIndex] || [];
-        const otherChannels = lists.filter((list, i) => i !== iptvIndex).flat().filter(Boolean)
-          .concat(REMOTE_JSON_CHANNELS || [], JSON_CHANNELS || [], DEFAULT_CHANNELS_JSON || []);
-        const sharedNames = new Set(otherChannels.map(ch => nameKey(ch && ch.name)).filter(Boolean));
-        const iptvFiltered = iptvRaw.filter(ch =>
-          /^(?:mycam(?:tv)?|m3u)/i.test(String(ch && ch.name || '').trim()) || sharedNames.has(nameKey(ch && ch.name))
-        );
-        lists[iptvIndex] = iptvFiltered;
-        M3U_STATUS['iptv-network-auto'] = Object.assign({}, M3U_STATUS['iptv-network-auto'], {
-          filtered: true, rawCount: iptvRaw.length, count: iptvFiltered.length
-        });
-      }
-      const finalList = [].concat(...lists.map(x => x || []));
+const finalList = [].concat(...lists.map(x => x || []));
       if (typeof onProgress === 'function') onProgress(finalList);
       return finalList;
     }
