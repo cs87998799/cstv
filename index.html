@@ -2692,7 +2692,7 @@ html.tv-mode :focus { outline-color:#fff; }
       return needs ? workerProxyUrl(url, headers) : url;
     }
     let M3U_CHANNELS = [];
-    let M3U_CHANNELS = [];
+
 
     function parseM3U(text, prefix = 'm3u', offset = 0) {
       const lines = String(text || '').split(/\r?\n/);
@@ -3195,7 +3195,7 @@ const finalList = [].concat(...lists.map(x => x || []));
       // Order matters: SonyLiv & Live Sports events first, then M3U, then local base
       // Hide source-prefix labels from the channel list (e.g. "BD ..." and "IN| ...").
       const hasHiddenSourcePrefix = (c) => /^(?:BD|IN\s*[:|])/i.test(String(c && c.name || '').trim());
-      let all = REMOTE_JSON_CHANNELS.concat(DVL_CHANNELS || [], M3U_CHANNELS, base)
+      let all = REMOTE_JSON_CHANNELS.concat(M3U_CHANNELS, base)
         .filter(c => (!isBlockedTitle(c) || isToffeeChannel(c)) && !hasHiddenSourcePrefix(c) && (!!String(c && c.logo || '').trim() || c.separateSource === 'ticktack'));
       const isAyna = (c) => !!c.localAyna || /ayna/i.test((c.sourceName || '') + ' ' + (c.id || '') + ' ' + (c.category || ''));
       if (AYNA_MODE === 'off') all = all.filter(c => !isAyna(c));
@@ -3221,15 +3221,13 @@ const finalList = [].concat(...lists.map(x => x || []));
     }
 
     async function refreshDynamicSources() {
-      const [m3uList, remoteList, dvlList] = await Promise.all([
+      const [m3uList, remoteList] = await Promise.all([
         fetchM3UChannels(),
-        fetchRemoteJsonPlaylists(),
-        fetchDvlChannels()
+        fetchRemoteJsonPlaylists()
       ]);
       let changed = false;
       if (m3uList && m3uList.length) { M3U_CHANNELS = m3uList; changed = true; }
       if (remoteList && remoteList.length) { REMOTE_JSON_CHANNELS = remoteList; changed = true; }
-      if (Array.isArray(dvlList)) { DVL_CHANNELS = dvlList; changed = true; }
       if (changed && rebuildChannels()) renderAllFromChannelsJson();
       return true;
     }
@@ -3367,7 +3365,7 @@ const finalList = [].concat(...lists.map(x => x || []));
         if (partialRenderTimer) clearTimeout(partialRenderTimer);
         partialRenderTimer = setTimeout(() => {
           partialRenderTimer = null;
-          if (!REMOTE_JSON_CHANNELS.length && !M3U_CHANNELS.length && !DVL_CHANNELS.length) return;
+          if (!REMOTE_JSON_CHANNELS.length && !M3U_CHANNELS.length) return;
           rebuildChannels();
           statusLabel.textContent = `● ${CHANNELS.length} চ্যানেল লোড হচ্ছে…`;
           statusLabel.className = 'text-[9px] text-emerald-400 font-semibold tracking-tight';
@@ -3387,8 +3385,7 @@ const finalList = [].concat(...lists.map(x => x || []));
           } catch (err) { return null; }
         })),
         fetchRemoteJsonPlaylists(partial => schedulePartialRender('json', partial)),
-        fetchM3UChannels(partial => schedulePartialRender('m3u', partial)),
-        fetchDvlChannels()
+        fetchM3UChannels(partial => schedulePartialRender('m3u', partial))
       ]);
 
       const merged = [];
@@ -3418,10 +3415,9 @@ const finalList = [].concat(...lists.map(x => x || []));
 
       if (remoteJsonLists && remoteJsonLists.length) REMOTE_JSON_CHANNELS = remoteJsonLists;
       if (m3uList && m3uList.length) M3U_CHANNELS = m3uList;
-      if (Array.isArray(DVL_CHANNELS)) DVL_CHANNELS = DVL_CHANNELS;
       if (extraM3u) { try { const again = await fetchM3UChannels(); if (again && again.length) M3U_CHANNELS = again; } catch (e) {} }
 
-      if (merged.length > 0 || REMOTE_JSON_CHANNELS.length > 0 || M3U_CHANNELS.length > 0 || DVL_CHANNELS.length > 0) {
+      if (merged.length > 0 || REMOTE_JSON_CHANNELS.length > 0 || M3U_CHANNELS.length > 0) {
         if (merged.length) JSON_CHANNELS = merged;
         rebuildChannels();
         if (state.currentChannelIndex >= CHANNELS.length) state.currentChannelIndex = 0;
@@ -5135,7 +5131,6 @@ const finalList = [].concat(...lists.map(x => x || []));
       const plainToffee = isToffee && !hasDrm && type !== 'dash';
       const baseType = plainToffee ? 'hls' : type;
       const c = buildEngineChainBase(baseType, channel); // Toffee source identify kore DRM/HLS engine priority thik rakhe
-      if (isDvl && (type === 'ts' || type === 'flv')) return ['mpegts'];
       // Akamai/SonyLIV/Toffee: hls.js XHR CORS e atke, tai browser er nijer HLS player (CORS lage na) age try
       try {
         const v = document.createElement('video');
