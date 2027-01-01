@@ -2741,16 +2741,24 @@ html.tv-mode :focus { outline-color:#fff; }
         const list = (streams || []).filter(x => x && x.stream_id != null && String(x.stream_type || 'live').toLowerCase() === 'live');
         const out = list.map((x, i) => {
           const id = String(x.stream_id);
-          const rawUrl = DVL_XTREAM.server.replace(/\/+$/, '') + '/live/' +
-            encodeURIComponent(DVL_XTREAM.username) + '/' + encodeURIComponent(DVL_XTREAM.password) + '/' + encodeURIComponent(id) +
-            (String(x.container_extension || 'ts').replace(/^\./, '') === 'm3u8' ? '.m3u8' : '.' + String(x.container_extension || 'ts').replace(/^\./, ''));
+          const liveBase = DVL_XTREAM.server.replace(/\/+$/, '') + '/live/' +
+            encodeURIComponent(DVL_XTREAM.username) + '/' + encodeURIComponent(DVL_XTREAM.password) + '/' + encodeURIComponent(id);
+          const rawUrl = liveBase + '.' + String(x.container_extension || 'ts').replace(/^\./, '');
+          // Xtream servers commonly expose the same live stream as both TS and HLS.
+          // Prefer HLS in browsers/WebViews, while keeping the original TS endpoint as fallback.
+          const hlsRawUrl = liveBase + '.m3u8';
           const category = catMap.get(String(x.category_id)) || 'DVLtv';
           const name = String(x.name || ('DVLtv Channel ' + (i + 1))).trim();
+          const hlsUrl = proxify(hlsRawUrl);
           const streamUrl = proxify(rawUrl);
+          const servers = [
+            { name: 'DVLtv HLS', url: hlsUrl, rawUrl: hlsRawUrl, iframe: '', sourceName: 'DVLtv' }
+          ];
+          if (rawUrl !== hlsRawUrl) servers.push({ name: 'DVLtv TS', url: streamUrl, rawUrl, iframe: '', sourceName: 'DVLtv' });
           return {
             id: 'dvltv-' + id, name, shortLabel: name.slice(0, 10), subLabel: category.toUpperCase().slice(0, 10),
-            category, logo: normalizeLogoUrl(x.stream_icon || ''), streamUrl,
-            servers: [{ name: 'DVLtv', url: streamUrl, rawUrl, iframe: '', sourceName: 'DVLtv' }],
+            category, logo: normalizeLogoUrl(x.stream_icon || ''), streamUrl: hlsUrl,
+            servers, srv: 0,
             iframeUrl: '', premium: false, fromM3U: true, noMerge: false, isEvent: false,
             sourceName: 'DVLtv', badgeColor: BADGE_COLORS[i % BADGE_COLORS.length],
             cardGradient: CARD_GRADIENTS[i % CARD_GRADIENTS.length], themeColor: '#1c1c1e',
