@@ -5191,9 +5191,7 @@ const finalList = [].concat(...lists.map(x => x || []));
       const isHttpOnHttps = (location.protocol === 'https:' && /^http:\/\//i.test(rawU));
       const hintEl = $p('playerSorryHint');
       if (hintEl) {
-        if (/dvltv/i.test(String((CHANNELS[state.currentChannelIndex] || {}).sourceName || (CHANNELS[state.currentChannelIndex] || {}).id || '')) && dvlDiag) {
-          hintEl.style.display = 'block';
-        } else if (isHttpOnHttps && !STREAM_PROXY) {
+        if (isHttpOnHttps && !STREAM_PROXY) {
           hintEl.textContent = 'এই লিংকটি HTTP (:8080/BDIX) হওয়ায় HTTPS ব্রাউজার সিকিউরিটির কারণে সরাসরি ব্লক করে। নিচে VLC / MX / NS Player এ ট্যাপ করুন অথবা Settings → HTTP Stream Proxy বসান।';
           hintEl.style.display = 'block';
         } else {
@@ -5251,11 +5249,6 @@ const finalList = [].concat(...lists.map(x => x || []));
       setSpinner(false);
       const ch = CHANNELS[state.currentChannelIndex];
       try { if (window.__sarahOnFail) window.__sarahOnFail(ch, reason); } catch (e) {}
-
-      if (ch && /dvltv/i.test(String(ch.sourceName || ch.id || ''))) {
-        showSorry();
-        return;
-      }
 
       if (currentIsCustom) {
         showSorry();
