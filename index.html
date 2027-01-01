@@ -3203,6 +3203,15 @@ const finalList = [].concat(...lists.map(x => x || []));
         const others = new Set(all.filter(c => !isAyna(c)).map(c => nameKey(c.name)));
         all = all.filter(c => !isAyna(c) || !others.has(nameKey(c.name)));
       }
+      // Keep the dedicated Itis Pitis playlist pinned to its own category.
+      all.forEach(c => {
+        if (String(c && (c.id || '')).startsWith('itis-pitis-local-') ||
+            String(c && (c.sourceName || '')).trim().toLowerCase() === 'itis pitis') {
+          c.category = 'Itis Pitis';
+          c.sourceName = 'Itis Pitis';
+          c.noMerge = true;
+        }
+      });
       // Give every Ayna OTT channel the dedicated AYNA category before grouping.
       if (AYNA_MODE === 'all') all.forEach(c => { if (isAyna(c)) c.category = 'AYNA'; });
       CHANNELS = groupChannels(all);
@@ -3618,7 +3627,7 @@ const finalList = [].concat(...lists.map(x => x || []));
         video.onerror=()=>{video.classList.remove("has-video"); if(poster)poster.classList.remove("hidden-poster");};
       }
     }
-    function isItisPitisChannel(ch) { const name = cleanTxt(ch && ch.name).toLowerCase(); return (ch && ch.category || '').trim().toLowerCase() === 'itis pitis' || /^(?:mycamtv|m3u\.com|pornbox)/i.test(name.trim()) || /(?:^|[^a-z])(?:danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)(?:$|[^a-z])/.test(name); }
+    function isItisPitisChannel(ch) { const name = cleanTxt(ch && ch.name).toLowerCase(); return String(ch && ch.id || '').startsWith('itis-pitis-local-') || (ch && ch.category || '').trim().toLowerCase() === 'itis pitis' || /^(?:mycamtv|m3u\.com|pornbox)/i.test(name.trim()) || /(?:^|[^a-z])(?:danger|texas|white|smalls|heaven|deville|jean|hole|scott|jae|doshi|shea|elle|khalifa|reid)(?:$|[^a-z])/.test(name); }
     function renderItisPitisSettingsGrid() {
       const grid = document.getElementById('itisPitisSettingsGrid');
       const heroPreview = document.getElementById('itisPitisHeroPreview');
