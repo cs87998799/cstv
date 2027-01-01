@@ -2581,6 +2581,15 @@ html.tv-mode :focus { outline-color:#fff; }
 
     // ===== 🔰 Active M3U Playlists (SonyLiv, Both Toffee, Ayna OTT, Tapmad, Jago BD, SM Combined) 🔰 =====
     const M3U_SOURCES = [
+      // 🔒 Itis Pitis — load the uploaded local playlist directly
+      {
+        url: './itis_pitis.m3u',
+        prefix: 'itis-pitis-local',
+        sourceName: 'Itis Pitis',
+        defaultCategory: 'Itis Pitis',
+        forceCategory: true,
+        noMerge: true,
+      },
       // Root folder er sokol .m3u file auto-discover hoye ekhane add hoy (discoverRootFiles)
       // 📡 Ayna OTT Playlist
       {
@@ -3248,7 +3257,7 @@ const finalList = [].concat(...lists.map(x => x || []));
     // Ayna OTT: 'all' = every Ayna channel shown in its dedicated AYNA category
     const AYNA_MODE = 'all';
     async function discoverRootFiles() {
-      const CK = 'sarah_root_files_v8';
+      const CK = 'sarah_root_files_v9';
       try {
         const c = JSON.parse(sessionStorage.getItem(CK) || 'null');
         if (c && Date.now() - c.t < 5 * 60 * 1000 && c.files && c.files.length) return c.files;
